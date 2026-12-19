@@ -53,7 +53,7 @@ final class PhysicalVerificationAppDelegate: NSObject, UIApplicationDelegate {
         guard !didInstallRegistrationObserver else { return }
         guard let originalMethod = class_getInstanceMethod(
             UIApplication.self,
-            #selector(UIApplication.registerForRemoteNotifications)
+            NSSelectorFromString("registerForRemoteNotifications")
         ),
         let swizzledMethod = class_getInstanceMethod(
             UIApplication.self,
