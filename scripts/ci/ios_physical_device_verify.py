@@ -507,7 +507,10 @@ def verify_physical_apns_112(ui, out_dir: Path, record: dict, details: dict) -> 
     time.sleep(0.9)
     tree_var = capture(ui, out_dir, "02b-apns-variant-selected", record)
     details["variant_texts"] = visible_texts(tree_var)[:40]
-    was_not_determined = any("NotDetermined" in t for t in details["variant_texts"] + details["initial_texts"])
+    was_not_determined = any(
+        ("NotDetermined" in t or "requestability=Requestable" in t)
+        for t in details["variant_texts"] + details["initial_texts"]
+    )
     details["notification_initially_not_determined"] = was_not_determined
 
     # 1. Passive Status Check: must record ZERO registerForRemoteNotifications calls
@@ -540,12 +543,16 @@ def verify_physical_apns_112(ui, out_dir: Path, record: dict, details: dict) -> 
     time.sleep(2.2)
     tree_local_prompt = capture(ui, out_dir, "02d-apns-local-prompt", record)
     details["local_prompt_texts"] = visible_texts(tree_local_prompt)[:30]
-    # Approve iOS notification consent alert if present (either visible in AX or fresh NotDetermined state)
+    # Approve iOS notification consent alert if present (either visible in AX or fresh Requestable state)
     allow_ax = tap_button_by_candidates(ui, ["Allow", "OK"], fallback_xy=None)
     if allow_ax:
         details["local_allow_tap"] = allow_ax
     elif was_not_determined:
-        details["local_allow_tap"] = tap_ios27_standard_allow(ui)
+        details["local_allow_tap"] = tap_button_by_candidates(
+            ui,
+            ["Allow", "OK"],
+            fallback_xy=(0.68, 0.595),
+        )
     time.sleep(2.2)
     tree_local_done = capture(ui, out_dir, "02e-apns-local-granted", record)
     details["local_done_texts"] = visible_texts(tree_local_done)[:35]
@@ -585,7 +592,19 @@ def verify_physical_apns_112(ui, out_dir: Path, record: dict, details: dict) -> 
     tree_disposed = capture(ui, out_dir, "02h-apns-disposed", record)
     details["disposed_texts"] = visible_texts(tree_disposed)[:35]
 
-    details["remount_tap"] = tap_button_by_candidates(ui, ["Remount owner"])
+    details["remount_tap"] = scroll_and_tap(
+        ui,
+        labels=("Remount owner",),
+        max_swipes=8,
+        direction_down=False,
+    )
+    if not details["remount_tap"]:
+        details["remount_tap"] = scroll_and_tap(
+            ui,
+            labels=("Remount owner",),
+            max_swipes=8,
+            direction_down=True,
+        )
     time.sleep(1.5)
     tree_remounted = capture(ui, out_dir, "02i-apns-remounted", record)
     details["remounted_texts"] = visible_texts(tree_remounted)[:40]
