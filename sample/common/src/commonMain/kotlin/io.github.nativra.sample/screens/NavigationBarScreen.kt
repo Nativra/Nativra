@@ -70,6 +70,7 @@ import io.github.nativra.ui.navigation.AdaptiveTopBar
 import io.github.nativra.ui.navigation.UIKitUIBarButtonItem
 import io.github.nativra.ui.navigation.UIKitTabBarConfiguration
 import io.github.nativra.ui.navigation.UIKitUITabBarItem
+import io.github.nativra.ui.search.AdaptiveSearchBar
 import io.github.nativra.ui.uikit.UIKitImage
 import io.github.nativra.sf.symbols.SFSymbol
 import io.github.nativra.ui.toggle.AdaptiveSwitch
@@ -404,30 +405,12 @@ private fun FavoriteTabContent(
         }
 
         item {
-            // iOS-style search bar
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                color = surfaceVariantColor
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Filled.Search,
-                        contentDescription = null,
-                        tint = onSurfaceVariantColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Search Favorites",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = onSurfaceVariantColor
-                    )
-                }
-            }
+            var favoritesQuery by remember { mutableStateOf("") }
+            AdaptiveSearchBar(
+                query = favoritesQuery,
+                onQueryChange = { favoritesQuery = it },
+                placeholder = "Search Favorites",
+            )
         }
 
         item {

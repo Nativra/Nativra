@@ -1,6 +1,8 @@
 package io.github.nativra.sample.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,6 +76,16 @@ fun CupertinoIconsCatalogScreen(
         }
     }
 
+    val gridState = rememberLazyGridState()
+    val isGridScrolled by remember {
+        derivedStateOf { gridState.firstVisibleItemIndex > 0 || gridState.firstVisibleItemScrollOffset > 4 }
+    }
+    val headerShadowAlpha by animateFloatAsState(
+        targetValue = if (isGridScrolled) 1f else 0f,
+        animationSpec = tween(durationMillis = 200),
+        label = "iconsHeaderScrollShadow",
+    )
+
     SampleScreenScaffold(
         title = "Cupertino Icons",
         navigateBack = navigateBack,
@@ -77,39 +95,59 @@ fun CupertinoIconsCatalogScreen(
                 .fillMaxSize()
                 .imePadding(),
         ) {
-            // Native adaptive search bar
-            AdaptiveSearchBar(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                placeholder = "Search icons...",
-                textFieldTestTag = "icons.search",
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        top = padding.calculateTopPadding() + 8.dp,
-                        start = 16.dp,
-                        end = 16.dp,
-                        bottom = 8.dp,
-                    ),
-            )
+                    .drawBehind {
+                        if (headerShadowAlpha > 0.005f) {
+                            val shadowHeight = 12.dp.toPx()
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    0.0f to Color.Black.copy(alpha = 0.20f * headerShadowAlpha),
+                                    1.0f to Color.Transparent,
+                                    startY = size.height,
+                                    endY = size.height + shadowHeight,
+                                ),
+                                topLeft = Offset(0f, size.height),
+                                size = Size(size.width, shadowHeight),
+                            )
+                        }
+                    },
+            ) {
+                // Native adaptive search bar
+                AdaptiveSearchBar(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    placeholder = "Search icons...",
+                    textFieldTestTag = "icons.search",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            top = padding.calculateTopPadding() + 8.dp,
+                            start = 16.dp,
+                            end = 16.dp,
+                            bottom = 8.dp,
+                        ),
+                )
 
-            // Scrollable segmented pill category tabs
-            AdaptiveScrollableTabRow(
-                selectedTabIndex = selectedTabIndex,
-                tabs = tabItems,
-                onTabSelected = { selectedTabIndex = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-            )
+                // Scrollable segmented pill category tabs
+                AdaptiveScrollableTabRow(
+                    selectedTabIndex = selectedTabIndex,
+                    tabs = tabItems,
+                    onTabSelected = { selectedTabIndex = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                )
 
-            // Icon count
-            Text(
-                text = "${displayedIcons.size} icons",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
+                // Icon count
+                Text(
+                    text = "${displayedIcons.size} icons",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
 
             // Selected icon detail
             AnimatedVisibility(visible = selectedIcon != null) {
@@ -154,6 +192,7 @@ fun CupertinoIconsCatalogScreen(
 
             // Icon grid — full edge-to-edge to bottom with safe inset as contentPadding
             LazyVerticalGrid(
+                state = gridState,
                 columns = GridCells.Adaptive(minSize = 72.dp),
                 contentPadding = PaddingValues(
                     start = 12.dp,

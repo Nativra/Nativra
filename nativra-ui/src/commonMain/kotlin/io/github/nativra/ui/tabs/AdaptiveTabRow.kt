@@ -39,7 +39,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -205,6 +209,38 @@ internal fun SegmentedPillTabRow(
         .background(trackColor, trackShape)
         .let { base -> if (trackBorder != null) base.border(trackBorder, trackShape) else base }
         .onSizeChanged { viewportWidthPx = it.width }
+        .drawWithContent {
+            drawContent()
+            if (scrollable) {
+                val fadeStartPx = 18.dp.toPx()
+                val fadeEndPx = 26.dp.toPx()
+                if (scrollState.canScrollBackward && size.width > fadeStartPx) {
+                    drawRect(
+                        brush = Brush.horizontalGradient(
+                            0.0f to trackColor,
+                            1.0f to Color.Transparent,
+                            startX = 0f,
+                            endX = fadeStartPx,
+                        ),
+                        topLeft = Offset.Zero,
+                        size = Size(fadeStartPx, size.height),
+                    )
+                }
+                if (scrollState.canScrollForward && size.width > fadeEndPx) {
+                    val startX = size.width - fadeEndPx
+                    drawRect(
+                        brush = Brush.horizontalGradient(
+                            0.0f to Color.Transparent,
+                            1.0f to trackColor,
+                            startX = startX,
+                            endX = size.width,
+                        ),
+                        topLeft = Offset(startX, 0f),
+                        size = Size(fadeEndPx, size.height),
+                    )
+                }
+            }
+        }
         .let { base -> if (scrollable) base.horizontalScroll(scrollState) else base }
         .padding(contentPadding)
 

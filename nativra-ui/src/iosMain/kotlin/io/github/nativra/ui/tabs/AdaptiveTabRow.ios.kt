@@ -31,7 +31,7 @@ actual fun AdaptiveTabRow(
     } else if (isDark) {
         Color(0xFF25262C)
     } else {
-        Color(0xFFEDF0F5)
+        Color(0xFFE5E9F0)
     }
     val resolvedIndicatorColor = if (indicatorColor.isSpecified) {
         indicatorColor
@@ -63,7 +63,11 @@ actual fun AdaptiveTabRow(
         scrollable = scrollable,
         equalWidth = equalWidth,
         trackColor = resolvedTrackColor,
-        trackBorder = if (isDark) BorderStroke(0.5.dp, Color.White.copy(alpha = 0.08f)) else null,
+        trackBorder = if (isDark) {
+            BorderStroke(0.5.dp, Color.White.copy(alpha = 0.08f))
+        } else {
+            BorderStroke(0.5.dp, Color.Black.copy(alpha = 0.05f))
+        },
         indicatorColor = resolvedIndicatorColor,
         indicatorBorder = if (isDark) {
             BorderStroke(0.5.dp, Color.White.copy(alpha = 0.14f))

@@ -651,7 +651,11 @@ def verify_physical_safari_blob_49(ui, out_dir: Path, record: dict, details: dic
     tree0 = capture(ui, out_dir, "05a-safari-launched", record)
     details["launched_texts"] = visible_texts(tree0)[:30]
 
-    # Focus Safari address bar (bottom capsule TabBarItemTitle on iOS 26/27 or top URL bar), type URL, and submit
+    # Copy the exact ASCII URL to the iPhone pasteboard so keyboard layout (e.g. Arabic) never mangles URLs
+    _safe_action(ui, "clipboard.set", {"text": url})
+    time.sleep(0.5)
+
+    # Focus Safari address bar via long-press -> "Paste and Go" (preferred), with tap -> Clear -> Paste -> Go fallback
     addr_item = _match_item(
         tree0,
         acc_ids=("TabBarItemTitle", "URL", "Address"),
@@ -659,24 +663,43 @@ def verify_physical_safari_blob_49(ui, out_dir: Path, record: dict, details: dic
     )
     if addr_item and _bounds_center(addr_item):
         ax, ay = _bounds_center(addr_item)
-        _safe_action(ui, "pointer.click", {"x": ax, "y": ay})
-        details["url_bar_tap"] = f"ax:{addr_item.get('id') or addr_item.get('text')}@{ax},{ay}"
+        addr_desc = f"ax:{addr_item.get('id') or addr_item.get('text')}@{ax},{ay}"
     else:
         screen = ui.capabilities()["screen"]
         ax, ay = int(screen["width"] * 0.50), int(screen["height"] * 0.93)
+        addr_desc = f"fallback@{ax},{ay}"
+
+    _safe_action(ui, "pointer.long_press", {"x": ax, "y": ay, "duration_ms": 650})
+    details["url_bar_long_press"] = addr_desc
+    time.sleep(1.1)
+    paste_go = tap_button_by_candidates(ui, ["Paste and Go", "Paste & Go", "Paste and Search"], fallback_xy=None)
+    if paste_go:
+        details["url_paste_go"] = paste_go
+    else:
         _safe_action(ui, "pointer.click", {"x": ax, "y": ay})
-        details["url_bar_tap"] = f"fallback@{ax},{ay}"
-    time.sleep(1.2)
-    # Clear existing URL if a Clear button is visible
-    clear_tap = tap_button_by_candidates(ui, ["Clear text", "Clear"], fallback_xy=None)
-    if clear_tap:
-        details["url_clear_tap"] = clear_tap
-    _safe_action(ui, "text.insert", {"text": url, "submit": True})
-    time.sleep(1.2)
-    # If keyboard 'go' / 'Go' is still visible, tap it explicitly
-    go_tap = tap_button_by_candidates(ui, ["Go", "go", "Return"], fallback_xy=None)
-    if go_tap:
-        details["url_go_tap"] = go_tap
+        details["url_bar_tap"] = addr_desc
+        time.sleep(1.0)
+        clear_tap = tap_button_by_candidates(ui, ["Clear text", "Clear"], acc_ids=("ClearTextButton",), fallback_xy=None)
+        if clear_tap:
+            details["url_clear_tap"] = clear_tap
+            time.sleep(0.5)
+        # Tap focused URL field to open Paste callout
+        tree_edit = snapshot_tree(ui)
+        url_field = _match_item(tree_edit, acc_ids=("URL", "Address"), contains=("Address", "Search or enter"))
+        if url_field and _bounds_center(url_field):
+            ux, uy = _bounds_center(url_field)
+            _safe_action(ui, "pointer.click", {"x": ux, "y": uy})
+            time.sleep(0.7)
+        paste_tap = tap_button_by_candidates(ui, ["Paste"], fallback_xy=None)
+        details["url_paste_tap"] = paste_tap
+        if not paste_tap:
+            _safe_action(ui, "text.insert", {"text": url + "\n"})
+        else:
+            time.sleep(0.6)
+            go_tap = tap_button_by_candidates(ui, ["Go", "go", "Return"], fallback_xy=None)
+            details["url_go_tap"] = go_tap
+            if not go_tap:
+                _safe_action(ui, "text.insert", {"text": "\n"})
     time.sleep(4.5)
     tree_loaded = capture(ui, out_dir, "05b-safari-page-loaded", record)
     details["loaded_texts"] = visible_texts(tree_loaded)[:35]
