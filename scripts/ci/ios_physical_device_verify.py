@@ -626,38 +626,58 @@ def verify_physical_apns_112(ui, out_dir: Path, record: dict, details: dict) -> 
         details["clipboard_note"] = repr(exc)
 
 
+def _safe_action(ui, name: str, params: dict, *, retries: int = 2) -> dict:
+    last_exc: Exception | None = None
+    for attempt in range(retries + 1):
+        try:
+            return ui.action(name, params)
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if attempt < retries:
+                time.sleep(1.5)
+                continue
+            raise last_exc
+
+
 def verify_physical_safari_blob_49(ui, out_dir: Path, record: dict, details: dict) -> None:
     """#49: Physical Mobile Safari small (4 KiB) and large (3 MiB) Blob download lifecycle."""
     url = f"{PAGES_BASE}/blob-download.html"
     details["url"] = url
     try:
-        ui.action("app.launch", {"id": "com.apple.mobilesafari", "wait_ready": False})
+        _safe_action(ui, "app.launch", {"id": "com.apple.mobilesafari", "wait_ready": False})
     except Exception:
-        ui.action("app.foreground", {"id": "com.apple.mobilesafari"})
+        _safe_action(ui, "app.foreground", {"id": "com.apple.mobilesafari"})
     time.sleep(2.5)
     tree0 = capture(ui, out_dir, "05a-safari-launched", record)
     details["launched_texts"] = visible_texts(tree0)[:30]
 
-    # Focus Safari address bar (bottom capsule on iOS 26/27 or top URL bar), type URL, and submit
-    url_tap = tap_button_by_candidates(
-        ui,
-        ["Address", "Search or enter website name", "URL", "TabBarItemTitle"],
+    # Focus Safari address bar (bottom capsule TabBarItemTitle on iOS 26/27 or top URL bar), type URL, and submit
+    addr_item = _match_item(
+        tree0,
         acc_ids=("TabBarItemTitle", "URL", "Address"),
-        fallback_xy=(0.45, 0.895),
+        labels=("Address", "Search or enter website name", "URL"),
     )
-    details["url_bar_tap"] = url_tap
-    time.sleep(0.9)
+    if addr_item and _bounds_center(addr_item):
+        ax, ay = _bounds_center(addr_item)
+        _safe_action(ui, "pointer.click", {"x": ax, "y": ay})
+        details["url_bar_tap"] = f"ax:{addr_item.get('id') or addr_item.get('text')}@{ax},{ay}"
+    else:
+        screen = ui.capabilities()["screen"]
+        ax, ay = int(screen["width"] * 0.50), int(screen["height"] * 0.93)
+        _safe_action(ui, "pointer.click", {"x": ax, "y": ay})
+        details["url_bar_tap"] = f"fallback@{ax},{ay}"
+    time.sleep(1.2)
     # Clear existing URL if a Clear button is visible
     clear_tap = tap_button_by_candidates(ui, ["Clear text", "Clear"], fallback_xy=None)
     if clear_tap:
         details["url_clear_tap"] = clear_tap
-    ui.action("text.insert", {"text": url, "submit": True})
-    time.sleep(1.0)
+    _safe_action(ui, "text.insert", {"text": url, "submit": True})
+    time.sleep(1.2)
     # If keyboard 'go' / 'Go' is still visible, tap it explicitly
     go_tap = tap_button_by_candidates(ui, ["Go", "go", "Return"], fallback_xy=None)
     if go_tap:
         details["url_go_tap"] = go_tap
-    time.sleep(4.2)
+    time.sleep(4.5)
     tree_loaded = capture(ui, out_dir, "05b-safari-page-loaded", record)
     details["loaded_texts"] = visible_texts(tree_loaded)[:35]
 
@@ -670,14 +690,14 @@ def verify_physical_safari_blob_49(ui, out_dir: Path, record: dict, details: dic
     )
     if small_item and _bounds_center(small_item):
         sx, sy = _bounds_center(small_item)
-        ui.action("pointer.click", {"x": sx, "y": sy})
+        _safe_action(ui, "pointer.click", {"x": sx, "y": sy})
         details["small_tap"] = f"ax:{small_item.get('text')}@{sx},{sy}"
     else:
         screen = ui.capabilities()["screen"]
         sx, sy = int(screen["width"] * 0.50), int(screen["height"] * 0.17)
-        ui.action("pointer.click", {"x": sx, "y": sy})
+        _safe_action(ui, "pointer.click", {"x": sx, "y": sy})
         details["small_tap"] = f"fallback@{sx},{sy}"
-    time.sleep(2.0)
+    time.sleep(2.2)
     tree_sp = capture(ui, out_dir, "05c-safari-small-prompt", record)
     details["small_prompt_texts"] = visible_texts(tree_sp)[:30]
     details["small_download_confirm"] = tap_button_by_candidates(
@@ -697,12 +717,12 @@ def verify_physical_safari_blob_49(ui, out_dir: Path, record: dict, details: dic
     )
     if large_item and _bounds_center(large_item):
         lx, ly = _bounds_center(large_item)
-        ui.action("pointer.click", {"x": lx, "y": ly})
+        _safe_action(ui, "pointer.click", {"x": lx, "y": ly})
         details["large_tap"] = f"ax:{large_item.get('text')}@{lx},{ly}"
     else:
         screen = ui.capabilities()["screen"]
         lx, ly = int(screen["width"] * 0.50), int(screen["height"] * 0.25)
-        ui.action("pointer.click", {"x": lx, "y": ly})
+        _safe_action(ui, "pointer.click", {"x": lx, "y": ly})
         details["large_tap"] = f"fallback@{lx},{ly}"
     time.sleep(2.5)
     tree_lp = capture(ui, out_dir, "05e-safari-large-prompt", record)
