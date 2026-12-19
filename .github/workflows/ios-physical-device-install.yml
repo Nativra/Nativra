@@ -28,6 +28,11 @@ on:
           - physical-issues
           - audit
           - full
+      physical_suites:
+        description: Optional comma-separated suites for ui_audit_scope=physical-issues
+        type: string
+        required: false
+        default: 'physical-bars-visual,physical-apns-112'
 
 concurrency:
   group: nativra-ios-physical-device-install
@@ -293,6 +298,7 @@ jobs:
           UITA_IOS_PAIRING_BUNDLE: ${{ secrets.UITA_IOS_PAIRING_BUNDLE }}
           IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'io.github.nativra.sample.debug' }}
           UI_AUDIT_SCOPE: ${{ inputs.ui_audit_scope || 'showcase' }}
+          PHYSICAL_SUITES: ${{ inputs.physical_suites || 'physical-bars-visual,physical-apns-112' }}
         run: |
           set +x
           set -euo pipefail
@@ -356,7 +362,8 @@ jobs:
               --client-dir .uita \
               --connection "$conn_file" \
               --token-file "$token_file" \
-              --output-dir "$out_dir/physical-issues" || true
+              --output-dir "$out_dir/physical-issues" \
+              --suites "$PHYSICAL_SUITES" || true
           elif [[ "$UI_AUDIT_SCOPE" == "audit" ]]; then
             python3 -B scripts/ci/ios_sample_ui_audit.py \
               --client-dir .uita \

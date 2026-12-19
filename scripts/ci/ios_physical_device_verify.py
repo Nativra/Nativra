@@ -626,6 +626,100 @@ def verify_physical_apns_112(ui, out_dir: Path, record: dict, details: dict) -> 
         details["clipboard_note"] = repr(exc)
 
 
+def verify_physical_safari_blob_49(ui, out_dir: Path, record: dict, details: dict) -> None:
+    """#49: Physical Mobile Safari small (4 KiB) and large (3 MiB) Blob download lifecycle."""
+    url = f"{PAGES_BASE}/blob-download.html"
+    details["url"] = url
+    try:
+        ui.action("app.launch", {"id": "com.apple.mobilesafari", "wait_ready": False})
+    except Exception:
+        ui.action("app.foreground", {"id": "com.apple.mobilesafari"})
+    time.sleep(2.5)
+    tree0 = capture(ui, out_dir, "05a-safari-launched", record)
+    details["launched_texts"] = visible_texts(tree0)[:30]
+
+    # Focus Safari address bar (bottom capsule on iOS 26/27 or top URL bar), type URL, and submit
+    url_tap = tap_button_by_candidates(
+        ui,
+        ["Address", "Search or enter website name", "URL", "TabBarItemTitle"],
+        acc_ids=("TabBarItemTitle", "URL", "Address"),
+        fallback_xy=(0.45, 0.895),
+    )
+    details["url_bar_tap"] = url_tap
+    time.sleep(0.9)
+    # Clear existing URL if a Clear button is visible
+    clear_tap = tap_button_by_candidates(ui, ["Clear text", "Clear"], fallback_xy=None)
+    if clear_tap:
+        details["url_clear_tap"] = clear_tap
+    ui.action("text.insert", {"text": url, "submit": True})
+    time.sleep(1.0)
+    # If keyboard 'go' / 'Go' is still visible, tap it explicitly
+    go_tap = tap_button_by_candidates(ui, ["Go", "go", "Return"], fallback_xy=None)
+    if go_tap:
+        details["url_go_tap"] = go_tap
+    time.sleep(4.2)
+    tree_loaded = capture(ui, out_dir, "05b-safari-page-loaded", record)
+    details["loaded_texts"] = visible_texts(tree_loaded)[:35]
+
+    # Small Blob Download (4 KiB)
+    tree_now = tree_loaded
+    small_item = _match_item(
+        tree_now,
+        labels=("Run Small Blob Download (4 KiB)", "Run Small Blob Download"),
+        contains=("Run Small Blob Download", "Small Blob"),
+    )
+    if small_item and _bounds_center(small_item):
+        sx, sy = _bounds_center(small_item)
+        ui.action("pointer.click", {"x": sx, "y": sy})
+        details["small_tap"] = f"ax:{small_item.get('text')}@{sx},{sy}"
+    else:
+        screen = ui.capabilities()["screen"]
+        sx, sy = int(screen["width"] * 0.50), int(screen["height"] * 0.17)
+        ui.action("pointer.click", {"x": sx, "y": sy})
+        details["small_tap"] = f"fallback@{sx},{sy}"
+    time.sleep(2.0)
+    tree_sp = capture(ui, out_dir, "05c-safari-small-prompt", record)
+    details["small_prompt_texts"] = visible_texts(tree_sp)[:30]
+    details["small_download_confirm"] = tap_button_by_candidates(
+        ui,
+        ["Download"],
+        fallback_xy=(0.68, 0.595),
+    )
+    time.sleep(2.5)
+    tree_sd = capture(ui, out_dir, "05d-safari-small-done", record)
+    details["small_done_texts"] = visible_texts(tree_sd)[:40]
+
+    # Large Blob Download (3 MiB)
+    large_item = _match_item(
+        tree_sd,
+        labels=("Run Large Blob Download (3 MiB)", "Run Large Blob Download"),
+        contains=("Run Large Blob Download", "Large Blob"),
+    )
+    if large_item and _bounds_center(large_item):
+        lx, ly = _bounds_center(large_item)
+        ui.action("pointer.click", {"x": lx, "y": ly})
+        details["large_tap"] = f"ax:{large_item.get('text')}@{lx},{ly}"
+    else:
+        screen = ui.capabilities()["screen"]
+        lx, ly = int(screen["width"] * 0.50), int(screen["height"] * 0.25)
+        ui.action("pointer.click", {"x": lx, "y": ly})
+        details["large_tap"] = f"fallback@{lx},{ly}"
+    time.sleep(2.5)
+    tree_lp = capture(ui, out_dir, "05e-safari-large-prompt", record)
+    details["large_prompt_texts"] = visible_texts(tree_lp)[:30]
+    details["large_download_confirm"] = tap_button_by_candidates(
+        ui,
+        ["Download"],
+        fallback_xy=(0.68, 0.595),
+    )
+    time.sleep(3.5)
+    tree_ld = capture(ui, out_dir, "05f-safari-large-done", record)
+    details["large_done_texts"] = visible_texts(tree_ld)[:50]
+    joined = "\n".join(details["large_done_texts"])
+    details["report_small_pass"] = "small=PASS" in joined
+    details["report_large_pass"] = "large=PASS" in joined
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client-dir", type=Path, required=True)
@@ -650,6 +744,7 @@ def main() -> int:
     }
 
     all_suites = [
+        ("physical-safari-blob-49", [49], lambda ui, d: verify_physical_safari_blob_49(ui, args.output_dir, record, d)),
         ("physical-bars-visual", [], lambda ui, d: verify_physical_bars_visual(ui, args.output_dir, record, d)),
         ("physical-apns-112", [112], lambda ui, d: verify_physical_apns_112(ui, args.output_dir, record, d)),
         ("physical-camera-80", [80, 77], lambda ui, d: verify_physical_camera_80(ui, args.output_dir, record, d)),
