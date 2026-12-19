@@ -523,6 +523,47 @@ class NativeBarOwnershipTest {
         assertEquals(1, callbacks)
     }
 
+    @Test
+    fun nativeBarHostAndLiquidGlassBarsPreserveTransparentBackgrounds() = runNativeUiTest {
+        val navBar = UINavigationBar()
+        val navHost = NativeBarHost(navBar)
+        assertFalse(navHost.opaque)
+        assertEquals(UIColor.clearColor, navHost.backgroundColor)
+        assertFalse(navHost.clipsToBounds)
+        assertFalse(navBar.opaque)
+        assertEquals(UIColor.clearColor, navBar.backgroundColor)
+
+        val topManager = TopBarManager(navBar)
+        topManager.update(
+            title = "Transparent",
+            leadingItems = emptyList(),
+            trailingItems = emptyList(),
+            configuration = UIKitNavigationBarConfiguration(),
+            isLiquidGlassEnabled = true,
+            density = 2f,
+        )
+        assertEquals(UIBarPositionTop, NavigationBarDelegate().positionForBar(navBar))
+        assertNull(navBar.standardAppearance.backgroundEffect)
+        assertNull(navBar.standardAppearance.backgroundColor)
+        assertNull(navBar.scrollEdgeAppearance?.backgroundEffect)
+        assertNull(navBar.scrollEdgeAppearance?.backgroundColor)
+
+        val tabBar = UITabBar()
+        val tabHost = NativeBarHost(tabBar)
+        val tabManager = TabBarManager(tabBar) {}
+        tabManager.updateConfiguration(UIKitTabBarConfiguration())
+        assertFalse(tabHost.opaque)
+        assertEquals(UIColor.clearColor, tabHost.backgroundColor)
+        assertFalse(tabBar.opaque)
+        assertEquals(UIColor.clearColor, tabBar.backgroundColor)
+        if (isIOS26OrAbove()) {
+            assertNull(tabBar.standardAppearance.backgroundEffect)
+            assertNull(tabBar.standardAppearance.backgroundColor)
+            assertNull(tabBar.scrollEdgeAppearance?.backgroundEffect)
+            assertNull(tabBar.scrollEdgeAppearance?.backgroundColor)
+        }
+    }
+
     /** Deterministic sizing for exercising the host's layout contract; it is a real UIView. */
     private class ControlledBarView : UIView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
         var preferredHeight: Double = 0.0

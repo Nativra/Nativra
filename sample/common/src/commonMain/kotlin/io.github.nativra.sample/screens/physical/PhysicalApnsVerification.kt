@@ -7,14 +7,20 @@ import androidx.compose.runtime.*
 import io.github.nativra.permissions.*
 import io.github.nativra.sample.currentPlatform
 
-/** App-delegate observations only, never a substitute for instrumenting APNs API invocation count. */
+/** Native app-delegate callbacks and runtime registerForRemoteNotifications call counter. */
 internal object ApnsDiagnostics {
     var configuredVariant by mutableStateOf("No native iOS app delegate configuration received")
+        private set
+    var registrationCallCount by mutableStateOf(0)
         private set
     var events by mutableStateOf(emptyList<DiagnosticEvent>())
         private set
     private var sequence = 0
     fun configure(variant: String) { configuredVariant = sanitizeDiagnostic(variant) }
+    fun recordRegistrationAttempt(count: Int, wasMainThread: Boolean, timestamp: String) {
+        registrationCallCount = count
+        receive(timestamp, "apns-register-call", "callCount=$count wasMainThread=$wasMainThread")
+    }
     fun receive(timestamp: String, kind: String, message: String) {
         events = (events + DiagnosticEvent(++sequence, timestamp, kind, sanitizeDiagnostic(message))).takeLast(100)
     }
@@ -49,6 +55,8 @@ fun PhysicalApnsVerification(navigateBack: () -> Unit) {
 
 @Composable
 private fun ApnsScenarioControls(session: VerificationSession, setStatus: (String) -> Unit) {
+    var mounted by remember { mutableStateOf(true) }
+    var ownerNumber by remember { mutableStateOf(1) }
     var states by remember { mutableStateOf<List<PermissionState>>(emptyList()) }
     var lastEvent by remember { mutableStateOf(ApnsDiagnostics.events.lastOrNull()?.sequence ?: 0) }
     var callbackCount by remember { mutableStateOf(0) }
@@ -57,11 +65,16 @@ private fun ApnsScenarioControls(session: VerificationSession, setStatus: (Strin
         nativeEvents.filter { it.sequence > lastEvent }.forEach { e ->
             session.event(e.kind, "Native timestamp=${e.timestamp} ${e.message}")
             lastEvent = e.sequence
-            callbackCount++
+            if (e.kind == "apns-registered" || e.kind == "apns-failed") {
+                callbackCount++
+            }
         }
     }
     LaunchedEffect(Unit) {
-        session.event("build", "Configured: ${ApnsDiagnostics.configuredVariant}; selector is tester-declared, not entitlement inspection")
+        session.event(
+            "build",
+            "Configured: ${ApnsDiagnostics.configuredVariant}; registerForRemoteNotificationsCount=${ApnsDiagnostics.registrationCallCount}",
+        )
     }
     Text("Configured native build: ${ApnsDiagnostics.configuredVariant}")
     Text("Selected case: ${session.variant}. Export before changing; changing case clears scenario results.")
@@ -69,13 +82,30 @@ private fun ApnsScenarioControls(session: VerificationSession, setStatus: (Strin
         FilterChip(selected = session.variant == variant, onClick = { session.selectVariant(variant) }, label = { Text(variant) })
     }
     if (!currentPlatform.isIOS) Text("APNs is iOS-only. Other platforms can inspect the template but cannot run these scenarios.")
-    BindPermissionOwner(session, listOf(Permission.RemoteNotification, Permission.Notification), 1, { states = it })
-    val summary = states.joinToString("\n") { "${it.permission.name}: ${it.status}; ${it.details}" }
+    if (mounted) key(ownerNumber) {
+        BindPermissionOwner(session, listOf(Permission.RemoteNotification, Permission.Notification), ownerNumber, { states = it })
+    }
+    val summary = if (!mounted) {
+        "Owner disposed — no permission state mounted"
+    } else {
+        states.joinToString("\n") { "${it.permission.name}: ${it.status}; ${it.details}" }
+    }
     LaunchedEffect(summary) { setStatus(summary.ifBlank { "Owner initializing" }) }
-    Text("Native callbacks since entering this case: $callbackCount; see session log for this case. Callback count is NOT registration call count.")
-    ScenarioCards(session, enabled = currentPlatform.isIOS && states.size == 2 && session.variant != "Not applicable") { id ->
+    Text("Native registerForRemoteNotifications calls: ${ApnsDiagnostics.registrationCallCount}; callbacks since entering this case: $callbackCount")
+    OutlinedButton(onClick = {
+        if (mounted) {
+            mounted = false
+            states = emptyList()
+            session.event("owner", "Manually disposed; registerForRemoteNotificationsCount=${ApnsDiagnostics.registrationCallCount}")
+        } else {
+            ownerNumber++
+            mounted = true
+            session.event("owner", "Manually remounted owner $ownerNumber; registerForRemoteNotificationsCount=${ApnsDiagnostics.registrationCallCount}")
+        }
+    }) { Text(if (mounted) "Dispose owner now" else "Remount owner") }
+    ScenarioCards(session, enabled = currentPlatform.isIOS && mounted && states.size == 2 && session.variant != "Not applicable") { id ->
         when (id) {
-            "passive" -> session.event("passive-status", "$summary; NO request issued. Check external breakpoint count = 0.")
+            "passive" -> session.event("passive-status", "$summary; NO request issued. registerForRemoteNotificationsCount=${ApnsDiagnostics.registrationCallCount}")
             "settings" -> states[0].openAppSettings()
             else -> {
                 val index = if (id == "local") 1 else 0

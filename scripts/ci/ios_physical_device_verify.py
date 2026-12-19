@@ -156,8 +156,9 @@ def scroll_and_tap(
     labels: tuple[str, ...] = (),
     contains: tuple[str, ...] = (),
     max_swipes: int = 14,
+    direction_down: bool = True,
 ) -> str | None:
-    """Single-snapshot fast-swipe finder that scrolls cleanly down a Compose screen and taps the target."""
+    """Single-snapshot fast-swipe finder that scrolls cleanly along a Compose screen and taps the target."""
     screen = ui.capabilities()["screen"]
     h = int(screen["height"])
     for attempt in range(max_swipes + 1):
@@ -179,7 +180,7 @@ def scroll_and_tap(
             swipe_vertical(ui, down=(y + bh > h - 68), fraction=0.25)
             continue
         if attempt < max_swipes:
-            swipe_vertical(ui, down=True, fraction=0.52)
+            swipe_vertical(ui, down=direction_down, fraction=0.52)
     return None
 
 
@@ -433,12 +434,190 @@ def run_isolated_suite(
     record["suites"].append(entry)
 
 
+def _sample_bar_band_rgb(png_path: Path) -> dict:
+    """Sample dark-mode background pixels in top & bottom bar margins to verify no #000000 cutout bands."""
+    from PIL import Image
+
+    with Image.open(png_path) as img:
+        rgb = img.convert("RGB")
+        w, h = rgb.size
+        # Sample left/right background strips around top bar (y ~ 7.5%-12.5% of height) and bottom bar (y ~ 89%-94%)
+        def sample_points(points: list[tuple[float, float]]) -> list[list[int]]:
+            return [list(rgb.getpixel((int(w * fx), int(h * fy)))) for fx, fy in points]
+
+        top_margin = sample_points([(0.02, 0.085), (0.02, 0.115), (0.98, 0.085), (0.98, 0.115), (0.30, 0.095)])
+        body_ref = sample_points([(0.05, 0.25), (0.95, 0.25)])
+        bottom_margin = sample_points([(0.02, 0.90), (0.02, 0.935), (0.98, 0.90), (0.98, 0.935)])
+        pure_black_top = sum(1 for r, g, b in top_margin if r <= 3 and g <= 3 and b <= 3)
+        pure_black_bottom = sum(1 for r, g, b in bottom_margin if r <= 3 and g <= 3 and b <= 3)
+        return {
+            "size": [w, h],
+            "body_ref_rgb": body_ref,
+            "top_margin_rgb": top_margin,
+            "bottom_margin_rgb": bottom_margin,
+            "pure_black_top_samples": pure_black_top,
+            "pure_black_bottom_samples": pure_black_bottom,
+        }
+
+
+def verify_physical_bars_visual(ui, out_dir: Path, record: dict, details: dict) -> None:
+    """Visual verification of transparent Liquid Glass native iOS top bar, toolbar, and navigation bar."""
+    details["toolbar_opened"] = restart_and_open(ui, "Adaptive Toolbar", acc_ids=("home.entry.Toolbar",))
+    time.sleep(1.0)
+    capture(ui, out_dir, "01a-toolbar-default", record)
+    details["toolbar_default_rgb"] = _sample_bar_band_rgb(out_dir / "01a-toolbar-default.png")
+
+    details["toolbar_flexible_tap"] = tap_button_by_candidates(ui, ["Flexible Space"])
+    time.sleep(0.8)
+    capture(ui, out_dir, "01b-toolbar-flexible", record)
+
+    details["toolbar_spread_tap"] = tap_button_by_candidates(ui, ["Spread"])
+    time.sleep(0.8)
+    capture(ui, out_dir, "01c-toolbar-spread", record)
+
+    details["topbar_opened"] = restart_and_open(ui, "Adaptive Top Bar", acc_ids=("home.entry.TopBarDemo",))
+    time.sleep(1.0)
+    capture(ui, out_dir, "01d-topbar-demo", record)
+    details["topbar_demo_rgb"] = _sample_bar_band_rgb(out_dir / "01d-topbar-demo.png")
+
+    details["showcase_opened"] = restart_and_open(ui, "Component Showcase", acc_ids=("home.entry.Showcase",))
+    time.sleep(1.2)
+    capture(ui, out_dir, "01e-showcase-controls", record)
+    details["showcase_controls_rgb"] = _sample_bar_band_rgb(out_dir / "01e-showcase-controls.png")
+
+    details["showcase_pickers_tap"] = tap_button_by_candidates(ui, ["Pickers"])
+    time.sleep(1.0)
+    capture(ui, out_dir, "01f-showcase-pickers", record)
+    details["showcase_pickers_rgb"] = _sample_bar_band_rgb(out_dir / "01f-showcase-pickers.png")
+
+
+def verify_physical_apns_112(ui, out_dir: Path, record: dict, details: dict) -> None:
+    """#112: Physical iPhone APNs entitled registration, zero passive calls, idempotency, and remount."""
+    details["opened"] = restart_and_open(
+        ui,
+        "Physical APNs Verification",
+        acc_ids=("home.entry.PhysicalApnsVerification",),
+    )
+    time.sleep(1.2)
+    tree0 = capture(ui, out_dir, "02a-apns-initial", record)
+    details["initial_texts"] = visible_texts(tree0)[:35]
+
+    # Scroll down to the variant selector & live call count indicator
+    details["variant_tap"] = scroll_and_tap(ui, labels=("Entitled Build",), max_swipes=8)
+    time.sleep(0.9)
+    tree_var = capture(ui, out_dir, "02b-apns-variant-selected", record)
+    details["variant_texts"] = visible_texts(tree_var)[:40]
+    was_not_determined = any("NotDetermined" in t for t in details["variant_texts"] + details["initial_texts"])
+    details["notification_initially_not_determined"] = was_not_determined
+
+    # 1. Passive Status Check: must record ZERO registerForRemoteNotifications calls
+    details["passive_tap"] = scroll_and_tap(
+        ui,
+        acc_ids=("physical.run.passive",),
+        labels=("Run: Passive Status Check",),
+        max_swipes=14,
+    )
+    time.sleep(1.2)
+    tree_passive = capture(ui, out_dir, "02c-apns-passive", record)
+    details["passive_texts"] = visible_texts(tree_passive)[:35]
+
+    # 2. Local Notification only: must authorize local notifications with ZERO APNs registration calls
+    details["local_tap"] = scroll_and_tap(
+        ui,
+        acc_ids=("physical.run.local",),
+        labels=("Run: Local Notification → Remote Upgrade: local step",),
+        max_swipes=12,
+        direction_down=False,
+    )
+    if not details["local_tap"]:
+        details["local_tap"] = scroll_and_tap(
+            ui,
+            acc_ids=("physical.run.local",),
+            labels=("Run: Local Notification → Remote Upgrade: local step",),
+            max_swipes=12,
+            direction_down=True,
+        )
+    time.sleep(2.2)
+    tree_local_prompt = capture(ui, out_dir, "02d-apns-local-prompt", record)
+    details["local_prompt_texts"] = visible_texts(tree_local_prompt)[:30]
+    # Approve iOS notification consent alert if present (either visible in AX or fresh NotDetermined state)
+    allow_ax = tap_button_by_candidates(ui, ["Allow", "OK"], fallback_xy=None)
+    if allow_ax:
+        details["local_allow_tap"] = allow_ax
+    elif was_not_determined:
+        details["local_allow_tap"] = tap_ios27_standard_allow(ui)
+    time.sleep(2.2)
+    tree_local_done = capture(ui, out_dir, "02e-apns-local-granted", record)
+    details["local_done_texts"] = visible_texts(tree_local_done)[:35]
+
+    # 3. Remote Upgrade: explicit RemoteNotification request after local grant -> invokes APNs registration
+    details["upgrade_tap"] = scroll_and_tap(
+        ui,
+        acc_ids=("physical.run.upgrade",),
+        labels=("Run: Local Notification → Remote Upgrade: remote step",),
+        max_swipes=8,
+        direction_down=True,
+    )
+    time.sleep(4.5)
+    tree_upgrade = capture(ui, out_dir, "02f-apns-remote-upgrade", record)
+    details["upgrade_texts"] = visible_texts(tree_upgrade)[:35]
+
+    # 4. Repeat Re-request: verifies idempotency, main-thread invocation, and no duplicate consent prompt
+    details["rerequest_tap"] = scroll_and_tap(
+        ui,
+        acc_ids=("physical.run.rerequest",),
+        labels=("Run: Already-Authorized Remote Re-request",),
+        max_swipes=8,
+        direction_down=True,
+    )
+    time.sleep(3.5)
+    tree_rereq = capture(ui, out_dir, "02g-apns-rerequest", record)
+    details["rerequest_texts"] = visible_texts(tree_rereq)[:35]
+
+    # 5. Dispose & Remount Owner: must NOT trigger passive registerForRemoteNotifications calls
+    details["dispose_tap"] = scroll_and_tap(
+        ui,
+        labels=("Dispose owner now",),
+        max_swipes=14,
+        direction_down=False,
+    )
+    time.sleep(1.0)
+    tree_disposed = capture(ui, out_dir, "02h-apns-disposed", record)
+    details["disposed_texts"] = visible_texts(tree_disposed)[:35]
+
+    details["remount_tap"] = tap_button_by_candidates(ui, ["Remount owner"])
+    time.sleep(1.5)
+    tree_remounted = capture(ui, out_dir, "02i-apns-remounted", record)
+    details["remounted_texts"] = visible_texts(tree_remounted)[:40]
+
+    # 6. Export full sanitized JSON diagnostic report via Copy -> clipboard.get
+    details["copy_tap"] = scroll_and_tap(ui, labels=("Copy",), max_swipes=18, direction_down=True)
+    time.sleep(1.0)
+    capture(ui, out_dir, "02j-apns-report-copied", record)
+    swipe_vertical(ui, down=True, fraction=0.55)
+    tree_log = capture(ui, out_dir, "02k-apns-log", record)
+    details["log_texts"] = visible_texts(tree_log)[:60]
+    try:
+        clip = ui.action("clipboard.get", {}).get("result", {})
+        if clip.get("text"):
+            report_text = clip["text"][:32000]
+            details["clipboard_report"] = report_text
+            (out_dir / "apns-112-report.json").write_text(report_text + "\n", encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        details["clipboard_note"] = repr(exc)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client-dir", type=Path, required=True)
     parser.add_argument("--connection", type=Path, required=True)
     parser.add_argument("--token-file", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--suites",
+        default="physical-bars-visual,physical-apns-112",
+        help="Comma-separated suites to run (or 'all').",
+    )
     args = parser.parse_args()
 
     LiveUI = tour.load_client(args.client_dir)
@@ -451,9 +630,17 @@ def main() -> int:
         "suites": [],
     }
 
-    run_isolated_suite(LiveUI, args, "physical-camera-80", [80, 77], record, lambda ui, d: verify_physical_camera_80(ui, args.output_dir, record, d))
-    run_isolated_suite(LiveUI, args, "physical-webview-camera-168", [168], record, lambda ui, d: verify_physical_webview_camera_168(ui, args.output_dir, record, d))
-    run_isolated_suite(LiveUI, args, "physical-webview-w1-64", [64], record, lambda ui, d: verify_physical_webview_w1_64(ui, args.output_dir, record, d))
+    all_suites = [
+        ("physical-bars-visual", [], lambda ui, d: verify_physical_bars_visual(ui, args.output_dir, record, d)),
+        ("physical-apns-112", [112], lambda ui, d: verify_physical_apns_112(ui, args.output_dir, record, d)),
+        ("physical-camera-80", [80, 77], lambda ui, d: verify_physical_camera_80(ui, args.output_dir, record, d)),
+        ("physical-webview-camera-168", [168], lambda ui, d: verify_physical_webview_camera_168(ui, args.output_dir, record, d)),
+        ("physical-webview-w1-64", [64], lambda ui, d: verify_physical_webview_w1_64(ui, args.output_dir, record, d)),
+    ]
+    selected = {s.strip() for s in args.suites.split(",") if s.strip()}
+    for name, issues, fn in all_suites:
+        if "all" in selected or name in selected:
+            run_isolated_suite(LiveUI, args, name, issues, record, fn)
 
     summary_path = args.output_dir / "physical-verify-summary.json"
     summary_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")

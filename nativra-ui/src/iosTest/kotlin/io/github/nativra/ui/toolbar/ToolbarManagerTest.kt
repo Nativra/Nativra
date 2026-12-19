@@ -7,9 +7,11 @@ import io.github.nativra.ui.internal.onApplicationMain
 import io.github.nativra.ui.internal.sameNativeObject
 import io.github.nativra.ui.navigation.BarButtonActionHandler
 import io.github.nativra.ui.navigation.UIKitUIBarButtonItem
+import io.github.nativra.ui.utils.isIOS26OrAbove
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
 import platform.UIKit.UIBarButtonItem
+import platform.UIKit.UIColor
 import platform.UIKit.UIToolbar
 import platform.UIKit.UIView
 import platform.UIKit.frame
@@ -165,6 +167,19 @@ class ToolbarManagerTest {
         manager.update(listOf(UIKitUIBarButtonItem.title("Late")), density = 1f)
         assertTrue(view.items.orEmpty().isEmpty())
         assertNull(view.superview)
+    }
+
+    @Test
+    fun toolbarConfiguresTransparentBackdropForLiquidGlass() = withManager { _, view ->
+        assertFalse(view.opaque)
+        assertEquals(UIColor.clearColor, view.backgroundColor)
+        assertTrue(view.translucent)
+        if (isIOS26OrAbove()) {
+            assertNull(view.standardAppearance.backgroundEffect)
+            assertNull(view.standardAppearance.backgroundColor)
+            assertNull(view.scrollEdgeAppearance?.backgroundEffect)
+            assertNull(view.scrollEdgeAppearance?.backgroundColor)
+        }
     }
 
     private fun withManager(block: (ToolbarManager, UIToolbar) -> Unit) = onApplicationMain {

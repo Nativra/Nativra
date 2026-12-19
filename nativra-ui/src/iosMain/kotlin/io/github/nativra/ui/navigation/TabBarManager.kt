@@ -3,6 +3,7 @@ package io.github.nativra.ui.navigation
 
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.unit.LayoutDirection
+import io.github.nativra.ui.utils.isIOS26OrAbove
 import io.github.nativra.ui.utils.toUIColor
 import io.github.nativra.ui.utils.toUIImage
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -35,8 +36,18 @@ internal class TabBarManager(
     private val defaultTintColor: UIColor = tabBar.tintColor
     private val defaultUnselectedItemTintColor: UIColor? = tabBar.unselectedItemTintColor
 
-    private val defaultStandardAppearance = tabBar.standardAppearance.copy()
-    private val defaultScrollEdgeAppearance = tabBar.scrollEdgeAppearance?.copy()
+    private val defaultStandardAppearance: UITabBarAppearance =
+        if (isIOS26OrAbove()) {
+            UITabBarAppearance().apply { configureWithTransparentBackground() }
+        } else {
+            tabBar.standardAppearance.copy()
+        }
+    private val defaultScrollEdgeAppearance: UITabBarAppearance? =
+        if (isIOS26OrAbove()) {
+            defaultStandardAppearance.copy()
+        } else {
+            tabBar.scrollEdgeAppearance?.copy()
+        }
 
     private var currentItems = emptyList<UIKitUITabBarItem>()
     private var currentConfiguration: UIKitTabBarConfiguration? = null
@@ -44,6 +55,12 @@ internal class TabBarManager(
     private var currentLayoutDirection = LayoutDirection.Ltr
 
     init {
+        tabBar.opaque = false
+        tabBar.backgroundColor = UIColor.clearColor
+        if (isIOS26OrAbove()) {
+            tabBar.standardAppearance = defaultStandardAppearance
+            tabBar.scrollEdgeAppearance = defaultScrollEdgeAppearance
+        }
         tabBar.delegate = uiTabBarDelegate
     }
 

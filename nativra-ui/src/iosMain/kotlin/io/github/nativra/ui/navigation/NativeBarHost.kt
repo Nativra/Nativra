@@ -22,6 +22,7 @@ import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
+import platform.UIKit.UIColor
 import platform.UIKit.UITraitCollection
 import platform.UIKit.UIView
 
@@ -47,7 +48,12 @@ internal class NativeBarHost(private val bar: UIView) : UIView(frame = CGRectMak
         }
 
     init {
+        opaque = false
+        backgroundColor = UIColor.clearColor
+        clipsToBounds = false
         // This host owns the frame. Auto Layout must not leave the bar's frame ambiguous.
+        bar.opaque = false
+        bar.backgroundColor = UIColor.clearColor
         bar.translatesAutoresizingMaskIntoConstraints = true
         addSubview(bar)
     }
@@ -131,6 +137,10 @@ internal fun NativeBar(bar: UIView, initialHeight: Dp, modifier: Modifier) {
             properties = UIKitInteropProperties(
                 interactionMode = UIKitInteropInteractionMode.NonCooperative,
                 isNativeAccessibilityEnabled = true,
+                // Render native bars in the foreground interop overlay container so Compose
+                // never punches a BlendMode.Clear cutout through the Skia surface behind
+                // floating Liquid Glass pills (which exposes the black UIWindow in Dark Mode).
+                placedAsOverlay = true,
             ),
         )
     }

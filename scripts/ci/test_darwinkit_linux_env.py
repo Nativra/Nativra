@@ -29,6 +29,22 @@ class DarwinKitLinuxEnvTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dk.extract_mobileprovision_plist(b"not-a-provisioning-profile")
 
+    def test_extract_macho_embedded_entitlements_parses_aps_environment(self):
+        ent = {
+            "application-identifier": "7CGZ2343AA.io.github.nativra.sample.debug",
+            "aps-environment": "development",
+            "get-task-allow": True,
+        }
+        xml = plistlib.dumps(ent, fmt=plistlib.FMT_XML, sort_keys=True)
+        blob = b"\xfa\xde\x71\x71" + (len(xml) + 8).to_bytes(4, "big") + xml
+        parsed = dk.extract_macho_embedded_entitlements(b"\xcf\xfa\xed\xfe" + blob + b"\x00\x00")
+        self.assertEqual(parsed["aps-environment"], "development")
+        self.assertEqual(parsed["application-identifier"], "7CGZ2343AA.io.github.nativra.sample.debug")
+
+    def test_extract_macho_embedded_entitlements_rejects_missing_blob(self):
+        with self.assertRaises(ValueError):
+            dk.extract_macho_embedded_entitlements(b"\xcf\xfa\xed\xfeNO_ENTITLEMENTS")
+
     def test_require_ghcr_token_fails_closed_when_missing(self):
         with mock.patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(SystemExit) as ctx:

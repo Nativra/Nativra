@@ -8,10 +8,13 @@ import io.github.nativra.ui.navigation.BarButtonActionHandler
 import io.github.nativra.ui.navigation.UIKitUIBarButtonItem
 import io.github.nativra.ui.navigation.toUIBarButtonItem
 import io.github.nativra.ui.utils.applyLayoutDirection
+import io.github.nativra.ui.utils.isIOS26OrAbove
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.UIKit.UIBarButtonItem
+import platform.UIKit.UIColor
 import platform.UIKit.UIToolbar
+import platform.UIKit.UIToolbarAppearance
 
 /**
  * Owns items and action targets on the UI thread. UIKitView alone owns the view's
@@ -28,6 +31,21 @@ internal class ToolbarManager {
     private var actionScope: ToolbarActionScope? = null
     private var deactivated = false
     private var released = false
+
+    init {
+        toolbar.opaque = false
+        toolbar.backgroundColor = UIColor.clearColor
+        toolbar.translucent = true
+        if (isIOS26OrAbove()) {
+            val appearance = UIToolbarAppearance().apply {
+                configureWithTransparentBackground()
+            }
+            toolbar.standardAppearance = appearance
+            toolbar.compactAppearance = appearance
+            toolbar.scrollEdgeAppearance = appearance
+            toolbar.compactScrollEdgeAppearance = appearance
+        }
+    }
 
     fun deactivate() {
         deactivated = true

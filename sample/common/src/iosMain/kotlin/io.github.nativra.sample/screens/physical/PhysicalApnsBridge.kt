@@ -4,6 +4,10 @@ package io.github.nativra.sample.screens.physical
 object PhysicalApnsBridge {
     fun configure(variant: String) { ApnsDiagnostics.configure(variant) }
 
+    fun registerAttempted(count: Int, wasMainThread: Boolean, timestamp: String) {
+        ApnsDiagnostics.recordRegistrationAttempt(count, wasMainThread, timestamp)
+    }
+
     fun registered(byteLength: Int, sha256Prefix: String, wasMainThread: Boolean, timestamp: String) {
         ApnsDiagnostics.receive(timestamp, "apns-registered", "${sanitizedApnsToken(byteLength, sha256Prefix)} callbackWasMainThread=$wasMainThread")
     }

@@ -142,6 +142,23 @@ def extract_mobileprovision_plist(profile_bytes: bytes) -> dict:
     return plistlib.loads(profile_bytes[start : end + len(b"</plist>")])
 
 
+def extract_macho_embedded_entitlements(executable_bytes: bytes) -> dict:
+    """Parse CSMAGIC_EMBEDDED_ENTITLEMENTS (0xfade7171) XML plist from a signed Mach-O binary."""
+    magic = b"\xfa\xde\x71\x71"
+    offset = 0
+    while True:
+        idx = executable_bytes.find(magic, offset)
+        if idx < 0 or idx + 8 > len(executable_bytes):
+            break
+        blob_len = int.from_bytes(executable_bytes[idx + 4 : idx + 8], "big")
+        if 16 <= blob_len <= 1024 * 1024 and idx + blob_len <= len(executable_bytes):
+            payload = executable_bytes[idx + 8 : idx + blob_len]
+            if b"<plist" in payload:
+                return plistlib.loads(payload)
+        offset = idx + 4
+    raise ValueError("Signed Mach-O binary does not contain an embedded XML entitlements blob (0xfade7171)")
+
+
 def _find_sdk(xcode_app: Path, target: str) -> tuple[Path, str]:
     if target == "ios_arm64":
         platform_name = "iPhoneOS"
@@ -509,6 +526,14 @@ def cmd_sign_ipa(args: argparse.Namespace) -> int:
             str(app_dir),
         ])
         _run([rcodesign, "verify", str(app_dir / executable_name)])
+        embedded_ent = extract_macho_embedded_entitlements((app_dir / executable_name).read_bytes())
+        print(f"Verified signed Mach-O embedded entitlements: {json.dumps(embedded_ent, sort_keys=True)}", flush=True)
+        for key, expected_val in dev_ent.items():
+            if embedded_ent.get(key) != expected_val:
+                raise ValueError(
+                    f"Signed Mach-O embedded entitlement mismatch for {key!r}: "
+                    f"{embedded_ent.get(key)!r} != {expected_val!r}"
+                )
 
     out_ipa = args.output.resolve()
     out_ipa.parent.mkdir(parents=True, exist_ok=True)

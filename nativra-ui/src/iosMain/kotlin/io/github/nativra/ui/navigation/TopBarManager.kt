@@ -38,7 +38,7 @@ import platform.UIKit.UINavigationBar
 import platform.UIKit.UINavigationBarAppearance
 import platform.UIKit.UINavigationBarDelegateProtocol
 import platform.UIKit.UINavigationItem
-import platform.UIKit.UIBarPositionTopAttached
+import platform.UIKit.UIBarPositionTop
 import platform.UIKit.UIBarPositioningProtocol
 import platform.UIKit.setAccessibilityLabel
 import platform.darwin.NSObject
@@ -76,6 +76,8 @@ internal class TopBarManager(
     private var trailingActionHandlers: List<BarButtonActionHandler> = emptyList()
 
     init {
+        navBar.opaque = false
+        navBar.backgroundColor = UIColor.clearColor
         navBar.delegate = delegate
     }
 
@@ -137,8 +139,8 @@ internal class TopBarManager(
             val largeTitleFont = configuration.largeTitleTypography?.toUIFont()
             fun appearance(defaults: NavigationBarTitleAttributes, transparentEdge: Boolean = false) =
                 UINavigationBarAppearance().apply {
-                    if (transparentEdge) configureWithTransparentBackground()
-                    else if (!isLiquidGlassEnabled) configureWithDefaultBackground()
+                    if (transparentEdge || isLiquidGlassEnabled) configureWithTransparentBackground()
+                    else configureWithDefaultBackground()
                     titleTextAttributes = defaults.regular.withOverrides(titleColor, titleFont)
                     largeTitleTextAttributes = defaults.large.withOverrides(titleColor, largeTitleFont)
                 }
@@ -348,10 +350,11 @@ internal fun UIKitUIBarButtonSystemItem.toUIBarButtonSystemItem(): UIBarButtonSy
     }
 
 /**
- * Delegate for UINavigationBar that positions the bar at the top.
+ * Delegate for UINavigationBar that positions the bar at the top without extending
+ * behind the status bar, because Compose applies top safe-area insets to the host.
  */
 internal class NavigationBarDelegate : NSObject(), UINavigationBarDelegateProtocol {
     override fun positionForBar(bar: UIBarPositioningProtocol): Long {
-        return UIBarPositionTopAttached
+        return UIBarPositionTop
     }
 }

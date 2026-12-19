@@ -170,11 +170,11 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Check out pinned ui-test-actions (v5.7.0)
+      - name: Check out pinned ui-test-actions (v5.7.1)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ui-test-actions/ui-test-actions
-          ref: dd05e0ce109d30ab8c048ea5a8b80a5c1a037d74
+          ref: 936657fbdf19b53eaa9e8a80c973671ad1b2e4ac
           path: .uita
           persist-credentials: false
 
@@ -227,6 +227,7 @@ jobs:
               app_installs={bundle_id: ipa_path},
               transport_label="tailscale",
               wan_tuning=True,
+              auto_launch=False,
           )
           try:
               driver.start()
@@ -263,11 +264,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out pinned ui-test-actions (v5.7.0)
+      - name: Check out pinned ui-test-actions (v5.7.1)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ui-test-actions/ui-test-actions
-          ref: dd05e0ce109d30ab8c048ea5a8b80a5c1a037d74
+          ref: 936657fbdf19b53eaa9e8a80c973671ad1b2e4ac
           path: .uita
           persist-credentials: false
 

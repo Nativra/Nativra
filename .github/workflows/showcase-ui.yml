@@ -43,7 +43,7 @@ env:
   GRADLE_OPTS: >-
     -Dorg.gradle.internal.repository.max.retries=10
     -Dorg.gradle.internal.repository.initial.backoff=5000
-  UI_TEST_ACTIONS_REF: dd05e0ce109d30ab8c048ea5a8b80a5c1a037d74
+  UI_TEST_ACTIONS_REF: 936657fbdf19b53eaa9e8a80c973671ad1b2e4ac
   DARWINKIT_REF: 7aeb3aec0f2c71bc880bfdb3f8019395b745ce2b
   DARWINKIT_IOS_BUILD: '24B8117'
   ANDROID_APP_ID: io.github.nativra.sample
@@ -392,7 +392,7 @@ jobs:
           path: .darwinkit
           persist-credentials: false
 
-      - name: Check out pinned ui-test-actions (v5.7.0 with ios_x86sim)
+      - name: Check out pinned ui-test-actions (v5.7.1 with ios_x86sim)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, allowlisted
         with:
           repository: ui-test-actions/ui-test-actions
