@@ -17,8 +17,9 @@ PINS = {
     "v5.4.3": "dd95dbc3753afdef667c9d6ca12ef0b45ba66c88",
     "v5.6.0": "aade6360de4e7c91c26607ce370ec293f663fd6a",
     "v5.7.0": "dd05e0ce109d30ab8c048ea5a8b80a5c1a037d74",
+    "v5.7.1": "936657fbdf19b53eaa9e8a80c973671ad1b2e4ac",
 }
-CLIENT_PIN = PINS["v5.7.0"]
+CLIENT_PIN = PINS["v5.7.1"]
 
 
 def main() -> None:
@@ -29,7 +30,7 @@ def main() -> None:
     documentation = (ROOT / "docs/development/showcase-port-20261202.md").read_text(encoding="utf-8")
 
     for release, pin in PINS.items():
-        if release in ("v5.4.3", "v5.6.0", "v5.7.0"):
+        if release in ("v5.4.3", "v5.6.0", "v5.7.0", "v5.7.1"):
             continue
         if not re.search(rf"^\| .*{re.escape(release)}.*`{pin}`", documentation, re.M):
             parser.error(f"{release} pin missing from the port record")
