@@ -77,6 +77,30 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
     tour.scroll_to_top(ui)
     capture(ui, out_dir, "00-home-top", record)
 
+    # Exercise Home search bar (typed query + clear/Cancel) and scrolled Home state
+    try:
+        search_obs = tour.find_search(ui, timeout_ms=4000)
+        if search_obs and search_obs.get("nodes"):
+            bounds = search_obs["nodes"][0].get("bounds")
+            if bounds:
+                cx = int(bounds["x"] + bounds["width"] / 2)
+                cy = int(bounds["y"] + bounds["height"] / 2)
+                ui.action("pointer.click", {"x": cx, "y": cy})
+                time.sleep(0.6)
+                ui.action("text.insert", {"text": "Tab"})
+                time.sleep(0.8)
+                capture(ui, out_dir, "00b-home-search-typed", record)
+                try:
+                    tour.click_first(ui, ["Cancel", "Clear"])
+                    time.sleep(0.6)
+                except Exception:
+                    pass
+        tour.scroll_list(ui, 35)
+        capture(ui, out_dir, "00c-home-scrolled", record)
+        tour.scroll_to_top(ui)
+    except Exception as exc:  # noqa: BLE001
+        record["checks"].append({"id": "home-search-check", "status": "failed", "error": repr(exc)})
+
     # Open Component Showcase banner
     tour.click_text(ui, "Component Showcase")
     tour.find(ui, {"text_contains": "AdaptiveButton"}, timeout_ms=10000)
@@ -170,7 +194,30 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
 
 
 def run_extra_screens(ui, out_dir: Path, record: dict, platform: str = "ios") -> None:
-    print("=== Auditing Determinate Progress Bar & Extra Sample Screens ===", flush=True)
+    print("=== Auditing Adaptive Tabs, Search, Determinate Progress & Extra Sample Screens ===", flush=True)
+    # Audit Adaptive Tabs & Search (resting + interacted + scrolled top-shadow)
+    try:
+        tour.open_screen(ui, "Adaptive Tabs & Search", use_search=(platform == "android"))
+        tour.find(ui, {"text_contains": "Pending"}, timeout_ms=8000)
+        capture(ui, out_dir, "extra-tabs-resting", record)
+        try:
+            tour.click_text(ui, "In progress")
+            tour.click_text(ui, "Activity")
+        except Exception:
+            pass
+        tour.scroll_list(ui, 35)
+        capture(ui, out_dir, "extra-tabs-scrolled", record)
+        tour.back(ui, platform)
+        record["checks"].append({"id": "extra-tabs-search", "screen": "Adaptive Tabs & Search", "status": "passed"})
+    except Exception as exc:  # noqa: BLE001
+        record["checks"].append({"id": "extra-tabs-search", "screen": "Adaptive Tabs & Search", "status": "failed", "error": repr(exc)})
+        record["errors"].append({"screen": "Adaptive Tabs & Search", "error": repr(exc)})
+        try:
+            ui.action("app.restart", {"id": tour.APP_ID})
+            tour.find(ui, {"text_contains": "component screens"}, timeout_ms=15000)
+        except Exception:
+            pass
+
     # Interactive check for determinate AdaptiveCircularProgressIndicator
     try:
         tour.open_screen(ui, "Adaptive Progress Bar", use_search=(platform == "android"))

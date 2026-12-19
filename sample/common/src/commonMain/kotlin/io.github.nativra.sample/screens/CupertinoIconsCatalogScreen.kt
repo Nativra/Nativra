@@ -3,7 +3,6 @@ package io.github.nativra.sample.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,27 +11,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,15 +38,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nativra.sample.components.SampleScreenScaffold
 import io.github.nativra.cupertino.icons.CupertinoIcon
+import io.github.nativra.ui.ExperimentalNativraUiApi
+import io.github.nativra.ui.search.AdaptiveSearchBar
+import io.github.nativra.ui.tabs.AdaptiveScrollableTabRow
+import io.github.nativra.ui.tabs.AdaptiveTabItem
 
 private const val TAB_ALL = "All"
 
+@OptIn(ExperimentalNativraUiApi::class)
 @Composable
 fun CupertinoIconsCatalogScreen(
     navigateBack: () -> Unit,
 ) {
     val tabs = remember { listOf(TAB_ALL) + IconCategories }
-    var selectedTab by remember { mutableStateOf(TAB_ALL) }
+    val tabItems = remember(tabs) { tabs.map { AdaptiveTabItem(label = it) } }
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    val selectedTab = tabs[selectedTabIndex.coerceIn(0, tabs.lastIndex)]
     var searchQuery by remember { mutableStateOf("") }
     var selectedIcon by remember { mutableStateOf<IconEntry?>(null) }
 
@@ -75,51 +74,40 @@ fun CupertinoIconsCatalogScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .imePadding(),
         ) {
-            // Search bar
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = { Text("Search icons...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "Clear")
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+            // Native adaptive search bar
+            AdaptiveSearchBar(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                placeholder = "Search icons...",
+                textFieldTestTag = "icons.search",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(
+                        top = padding.calculateTopPadding() + 8.dp,
+                        start = 16.dp,
+                        end = 16.dp,
+                        bottom = 8.dp,
+                    ),
             )
 
-            // Category tabs — horizontally scrollable
-            Row(
+            // Scrollable segmented pill category tabs
+            AdaptiveScrollableTabRow(
+                selectedTabIndex = selectedTabIndex,
+                tabs = tabItems,
+                onTabSelected = { selectedTabIndex = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                tabs.forEach { tab ->
-                    FilterChip(
-                        selected = selectedTab == tab,
-                        onClick = { selectedTab = tab },
-                        label = { Text(tab, maxLines = 1) },
-                    )
-                }
-            }
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            )
 
             // Icon count
             Text(
                 text = "${displayedIcons.size} icons",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
 
             // Selected icon detail
@@ -163,10 +151,15 @@ fun CupertinoIconsCatalogScreen(
                 }
             }
 
-            // Icon grid
+            // Icon grid — full edge-to-edge to bottom with safe inset as contentPadding
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 72.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(
+                    start = 12.dp,
+                    end = 12.dp,
+                    top = 8.dp,
+                    bottom = padding.calculateBottomPadding() + 16.dp,
+                ),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.fillMaxSize(),

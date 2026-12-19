@@ -64,7 +64,7 @@ internal fun ContactsOtpScreen(navigateBack: () -> Unit) {
 
     SampleScreenScaffold(title = "Contacts Picker & OTP", navigateBack = navigateBack) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text("Contact picker", style = MaterialTheme.typography.titleMedium)

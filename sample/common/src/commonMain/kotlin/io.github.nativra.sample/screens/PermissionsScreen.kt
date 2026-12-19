@@ -1,6 +1,7 @@
 // Modified for nativra (2026-10-24): correctness, lifecycle, testing and build hardening.
 package io.github.nativra.sample.screens
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -86,10 +87,13 @@ fun PermissionScreen(navigateBack: () -> Unit) {
     ) { padding ->
         LazyColumn(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(
+                top = padding.calculateTopPadding() + 8.dp,
+                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = 16.dp,
+                end = 16.dp,
+            ),
+            modifier = Modifier.fillMaxSize(),
         ) {
             item {
                 Text(

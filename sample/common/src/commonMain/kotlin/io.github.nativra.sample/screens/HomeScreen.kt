@@ -1,53 +1,73 @@
 package io.github.nativra.sample.screens
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.nativra.sample.navigation.Screen
 import io.github.nativra.sample.navigation.ScreenCategory
+import io.github.nativra.ui.ExperimentalNativraUiApi
+import io.github.nativra.ui.search.AdaptiveSearchBar
 
+@OptIn(ExperimentalNativraUiApi::class)
 @Composable
 fun HomeScreen(
     navigate: (String) -> Unit,
     onReset: () -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
+    val isScrolled by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 4 }
+    }
+    val headerShadowAlpha by animateFloatAsState(
+        targetValue = if (isScrolled) 1f else 0f,
+        animationSpec = tween(durationMillis = 200),
+        label = "homeHeaderScrollShadow",
+    )
 
     val visibleScreens = Screen.entries
         .filter { it != Screen.Home && it != Screen.Showcase }
@@ -61,69 +81,92 @@ fun HomeScreen(
     val screensByCategory = visibleScreens.groupBy { it.category }
 
     val colorScheme = MaterialTheme.colorScheme
+    val bottomSafePadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
             .background(colorScheme.background)
-            .windowInsetsPadding(WindowInsets.systemBars)
-            .windowInsetsPadding(WindowInsets.ime)
-            .testTag("screen.home")
+            .imePadding()
+            .testTag("screen.home"),
     ) {
-        Text(
-            text = "Nativra",
-            style = MaterialTheme.typography.displayMedium.copy(
-                fontWeight = FontWeight.Bold
-            ),
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier
-                .padding(top = 16.dp, bottom = 4.dp, start = 16.dp, end = 16.dp)
-        )
-
-        Text(
-            text = "Native components for Compose Multiplatform",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier
-                .padding(bottom = 12.dp)
-        )
-
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = { Text("Search components") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            singleLine = true,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp)
-                .testTag("home.search")
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .background(colorScheme.background)
+                .statusBarsPadding()
+                .drawBehind {
+                    if (headerShadowAlpha > 0.005f) {
+                        val shadowHeight = 14.dp.toPx()
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                0.0f to Color.Black.copy(alpha = 0.22f * headerShadowAlpha),
+                                1.0f to Color.Transparent,
+                                startY = size.height,
+                                endY = size.height + shadowHeight,
+                            ),
+                            topLeft = Offset(0f, size.height),
+                            size = Size(size.width, shadowHeight),
+                        )
+                    }
+                },
         ) {
             Text(
-                text = "${visibleScreens.size} component screens",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                text = "Nativra",
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier
+                    .padding(top = 12.dp, bottom = 4.dp, start = 16.dp, end = 16.dp)
             )
-            TextButton(
-                onClick = onReset,
-                modifier = Modifier.testTag("home.reset"),
+
+            Text(
+                text = "Native components for Compose Multiplatform",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier
+                    .padding(bottom = 12.dp)
+            )
+
+            AdaptiveSearchBar(
+                query = query,
+                onQueryChange = { query = it },
+                placeholder = "Search components",
+                textFieldTestTag = "home.search",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Reset state")
+                Text(
+                    text = "${visibleScreens.size} component screens",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    onClick = onReset,
+                    modifier = Modifier.testTag("home.reset"),
+                ) {
+                    Text("Reset state")
+                }
             }
         }
 
         LazyColumn(
+            state = listState,
+            contentPadding = PaddingValues(top = 4.dp, bottom = bottomSafePadding + 16.dp),
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             item(key = "showcase") {
                 ShowcaseBanner(

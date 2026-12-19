@@ -73,8 +73,8 @@ fun GeoMathScreen(navigateBack: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .padding(padding)
                 .padding(16.dp)
                 .testTag("geo.math"),
         ) {

@@ -20,6 +20,7 @@ import androidx.compose.material3.IconButton
 import io.github.nativra.ui.button.AdaptiveIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -27,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.nativra.ui.ExperimentalNativraUiApi
@@ -44,10 +46,13 @@ fun TopBarDemoScreen(
     navigateBack: () -> Unit,
 ) {
     var lastAction by remember { mutableStateOf("No top-bar action") }
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AdaptiveScaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             AdaptiveTopBar(
                 title = { Text("Adaptive Top Bar") },
+                scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(
@@ -102,8 +107,8 @@ fun TopBarDemoScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .padding(padding)
                 .padding(16.dp)
         ) {
             Text(

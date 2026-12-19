@@ -31,6 +31,7 @@ import io.github.nativra.sample.screens.ScaffoldDemoScreen
 import io.github.nativra.sample.screens.ShareScreen
 import io.github.nativra.sample.screens.SliderScreen
 import io.github.nativra.sample.screens.SwitchScreen
+import io.github.nativra.sample.screens.TabsScreen
 import io.github.nativra.sample.screens.TimePickerScreen
 import io.github.nativra.sample.screens.ToolbarScreen
 import io.github.nativra.sample.screens.TopBarDemoScreen
@@ -221,6 +222,13 @@ fun AppNavGraph(
         }
         composable(Screen.TopBarDemo.name) {
             TopBarDemoScreen(
+                navigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable(Screen.Tabs.name) {
+            TabsScreen(
                 navigateBack = {
                     navController.popBackStack()
                 }

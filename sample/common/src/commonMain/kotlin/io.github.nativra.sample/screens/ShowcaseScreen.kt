@@ -26,9 +26,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Card
@@ -43,7 +46,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -69,9 +75,13 @@ import io.github.nativra.ui.navigation.AdaptiveTopBar
 import io.github.nativra.ui.navigation.UIKitUIBarButtonItem
 import io.github.nativra.ui.navigation.UIKitUITabBarItem
 import io.github.nativra.ui.progress.AdaptiveCircularProgressIndicator
+import io.github.nativra.ui.search.AdaptiveSearchBar
 import io.github.nativra.ui.sheet.AdaptiveBottomSheet
 import io.github.nativra.ui.sheet.rememberAdaptiveSheetState
 import io.github.nativra.ui.slider.AdaptiveSlider
+import io.github.nativra.ui.tabs.AdaptiveScrollableTabRow
+import io.github.nativra.ui.tabs.AdaptiveTabItem
+import io.github.nativra.ui.tabs.AdaptiveTabRow
 import io.github.nativra.ui.timepicker.AdaptiveTimePicker
 import io.github.nativra.ui.timepicker.rememberAdaptiveTimePickerState
 import io.github.nativra.ui.toggle.AdaptiveSwitch
@@ -114,11 +124,19 @@ fun ShowcaseScreen(
         Icons.Outlined.Layers,
     )
 
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    LaunchedEffect(selectedTabIndex) {
+        scrollBehavior.state.contentOffset = 0f
+    }
+
     AdaptiveScaffold(
-        modifier = Modifier.testTag("screen.showcase"),
+        modifier = Modifier
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            .testTag("screen.showcase"),
         topBar = {
             AdaptiveTopBar(
                 title = { Text("Component Showcase") },
+                scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(
@@ -338,16 +356,16 @@ fun ShowcaseScreen(
 // Tab: Controls (Buttons, Switch, Slider, Progress)
 // ---------------------------------------------------------------------------
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalNativraUiApi::class)
 @Composable
 private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(paddingValues)
             .verticalScroll(rememberScrollState())
+            .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .padding(bottom = 32.dp)
+            .padding(bottom = 24.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -356,6 +374,53 @@ private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // -- Search & Tabs --
+        ShowcaseSectionHeader(title = "Search & Tabs")
+
+        ShowcaseCard(label = "AdaptiveSearchBar") {
+            var showcaseSearch by remember { mutableStateOf("") }
+            AdaptiveSearchBar(
+                query = showcaseSearch,
+                onQueryChange = { showcaseSearch = it },
+                placeholder = "Search components...",
+                textFieldTestTag = "showcase.search",
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        ShowcaseCard(label = "AdaptiveTabRow & Scrollable Tabs") {
+            var pillIndex by remember { mutableIntStateOf(0) }
+            var scrollTabIndex by remember { mutableIntStateOf(0) }
+            val pillTabs = remember {
+                listOf(
+                    AdaptiveTabItem(label = "Overview", icon = Icons.Outlined.GridView),
+                    AdaptiveTabItem(label = "Activity", icon = Icons.Outlined.BarChart),
+                    AdaptiveTabItem(label = "Alerts", icon = Icons.Outlined.Notifications),
+                )
+            }
+            val manyTabs = remember {
+                listOf("All", "Buttons", "Tabs", "Search", "Pickers", "Sheets", "Dialogs", "Glass")
+                    .map { AdaptiveTabItem(label = it) }
+            }
+            AdaptiveTabRow(
+                selectedTabIndex = pillIndex,
+                tabs = pillTabs,
+                onTabSelected = { pillIndex = it },
+                scrollable = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            AdaptiveScrollableTabRow(
+                selectedTabIndex = scrollTabIndex,
+                tabs = manyTabs,
+                onTabSelected = { scrollTabIndex = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -560,10 +625,10 @@ private fun ShowcasePickersTab(paddingValues: PaddingValues) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(paddingValues)
             .verticalScroll(rememberScrollState())
+            .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .padding(bottom = 32.dp)
+            .padding(bottom = 24.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -699,10 +764,10 @@ private fun ShowcaseOverlaysTab(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(paddingValues)
             .verticalScroll(rememberScrollState())
+            .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .padding(bottom = 32.dp)
+            .padding(bottom = 24.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 

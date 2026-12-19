@@ -210,6 +210,12 @@ enum class Screen(
         icon = Icons.Outlined.WebAsset,
         category = ScreenCategory.Navigation,
     ),
+    Tabs(
+        title = "Adaptive Tabs & Search",
+        description = "Segmented pill tabs, auto-centering scrollable tabs, and native adaptive search",
+        icon = Icons.Outlined.ViewCompact,
+        category = ScreenCategory.Navigation,
+    ),
     ExpandableFAB(
         title = "Adaptive Expandable FAB",
         description = "Expandable floating action button with Liquid Glass on iOS and Material3 animation",

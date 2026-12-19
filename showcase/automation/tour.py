@@ -38,6 +38,7 @@ SCREENS = [
     ("Adaptive Drop Down", "ui-adaptive-dropdown", "overview"),
     ("Adaptive Scaffold", "ui-adaptive-scaffold", "overview"),
     ("Adaptive Top Bar", "ui-adaptive-top-bar", "overview"),
+    ("Adaptive Tabs & Search", "ui-adaptive-tabs", "overview"),
     ("Adaptive Navigation Bar", "ui-adaptive-navigation-bar", "overview"),
     ("Adaptive Toolbar", "ui-adaptive-toolbar", "overview"),
     ("Cupertino Icons", "ui-cupertino-icons", "overview"),

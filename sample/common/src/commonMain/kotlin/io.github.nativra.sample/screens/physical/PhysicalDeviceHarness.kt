@@ -56,7 +56,7 @@ internal fun PhysicalDeviceHarness(
     LaunchedEffect(session) { session.event("environment", session.platform) }
     SampleScreenScaffold(title = session.title, navigateBack = navigateBack) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Issue #${session.issue} · Physical Device Verification", style = MaterialTheme.typography.titleMedium)

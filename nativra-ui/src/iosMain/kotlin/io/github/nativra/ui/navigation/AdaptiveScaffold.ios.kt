@@ -7,8 +7,10 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import io.github.nativra.ui.ExperimentalNativraUiApi
 import io.github.nativra.ui.utils.LocalBackdrop
@@ -28,10 +30,24 @@ actual fun AdaptiveScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val backdrop = LocalBackdrop.current ?: rememberLayerBackdrop()
-    CompositionLocalProvider(LocalBackdrop provides backdrop) {
+    val scrollEdgeState = remember { AdaptiveScrollEdgeState() }
+    CompositionLocalProvider(
+        LocalBackdrop provides backdrop,
+        LocalAdaptiveScrollEdgeState provides scrollEdgeState,
+    ) {
         // Native bars now participate in this layout. No root overlays, global caches, or
         // second padding channel can outlive a nested/transitioning scaffold.
-        Scaffold(modifier, topBar, bottomBar, snackbarHost, floatingActionButton,
-            floatingActionButtonPosition, containerColor, contentColor, contentWindowInsets, content)
+        Scaffold(
+            modifier = modifier.nestedScroll(scrollEdgeState.nestedScrollConnection),
+            topBar = topBar,
+            bottomBar = bottomBar,
+            snackbarHost = snackbarHost,
+            floatingActionButton = floatingActionButton,
+            floatingActionButtonPosition = floatingActionButtonPosition,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            contentWindowInsets = contentWindowInsets,
+            content = content,
+        )
     }
 }

@@ -740,6 +740,65 @@ def verify_physical_safari_blob_49(ui, out_dir: Path, record: dict, details: dic
     details["report_large_pass"] = "large=PASS" in joined
 
 
+def verify_physical_ui_overhaul(ui, out_dir: Path, record: dict, details: dict) -> None:
+    """Phase 2/3 physical iPhone verification: iOS Search Bar, Segmented/Scrollable Tabs, Edge-to-Edge, Top Scroll Shadow."""
+    try:
+        ui.action("app.restart", {"id": tour.APP_ID, "wait_ready": True, "timeout_ms": 20000})
+    except Exception:
+        ui.action("app.launch", {"id": tour.APP_ID, "wait_ready": False})
+    time.sleep(2.2)
+    tree_home = capture(ui, out_dir, "06a-home-top", record)
+    details["home_top_texts"] = visible_texts(tree_home)[:20]
+
+    # Exercise native iOS search bar on Home: focus -> type "Tab" -> capture Cancel + Clear -> tap Cancel
+    search_tap = tap_button_by_candidates(
+        ui,
+        ["Search components"],
+        acc_ids=("home.search",),
+        fallback_xy=(0.50, 0.20),
+    )
+    details["home_search_tap"] = search_tap
+    time.sleep(0.8)
+    ui.action("text.insert", {"text": "Tab"})
+    time.sleep(1.0)
+    tree_search = capture(ui, out_dir, "06b-home-search-typed", record)
+    details["home_search_texts"] = visible_texts(tree_search)[:25]
+    details["home_cancel_tap"] = tap_button_by_candidates(ui, ["Cancel", "Clear"], fallback_xy=None)
+    time.sleep(0.8)
+
+    # Scroll Home down to verify top header scroll-under shadow and edge-to-edge bottom
+    swipe_vertical(ui, down=True, fraction=0.55)
+    capture(ui, out_dir, "06c-home-scrolled", record)
+
+    # Open Adaptive Tabs & Search screen
+    details["tabs_opened"] = restart_and_open(ui, "Adaptive Tabs & Search", acc_ids=("home.entry.Tabs",))
+    time.sleep(1.0)
+    capture(ui, out_dir, "06d-tabs-resting", record)
+    tap_button_by_candidates(ui, ["In progress"], fallback_xy=None)
+    tap_button_by_candidates(ui, ["Activity"], fallback_xy=None)
+    swipe_vertical(ui, down=True, fraction=0.50)
+    time.sleep(0.8)
+    tap_button_by_candidates(ui, ["Controls", "Pickers", "Navigation"], fallback_xy=None)
+    time.sleep(0.8)
+    capture(ui, out_dir, "06e-tabs-scrolled-shadow", record)
+
+    # Open Component Showcase: capture resting AND mid-scroll (edge-to-edge + top scroll shadow + bottom tab bar)
+    details["showcase_opened"] = restart_and_open(ui, "Component Showcase", acc_ids=("home.entry.Showcase",))
+    time.sleep(1.2)
+    capture(ui, out_dir, "06f-showcase-resting", record)
+    swipe_vertical(ui, down=True, fraction=0.52)
+    time.sleep(0.8)
+    capture(ui, out_dir, "06g-showcase-scrolled-shadow", record)
+
+    # Open Cupertino Icons: native search bar + scrollable tabs + edge-to-edge icon grid
+    details["icons_opened"] = restart_and_open(ui, "Cupertino Icons", acc_ids=("home.entry.CupertinoIconsCatalog",))
+    time.sleep(1.2)
+    capture(ui, out_dir, "06h-icons-resting", record)
+    swipe_vertical(ui, down=True, fraction=0.52)
+    time.sleep(0.8)
+    capture(ui, out_dir, "06i-icons-scrolled", record)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client-dir", type=Path, required=True)
@@ -765,6 +824,7 @@ def main() -> int:
 
     all_suites = [
         ("physical-safari-blob-49", [49], lambda ui, d: verify_physical_safari_blob_49(ui, args.output_dir, record, d)),
+        ("physical-ui-overhaul", [], lambda ui, d: verify_physical_ui_overhaul(ui, args.output_dir, record, d)),
         ("physical-bars-visual", [], lambda ui, d: verify_physical_bars_visual(ui, args.output_dir, record, d)),
         ("physical-apns-112", [112], lambda ui, d: verify_physical_apns_112(ui, args.output_dir, record, d)),
         ("physical-camera-80", [80, 77], lambda ui, d: verify_physical_camera_80(ui, args.output_dir, record, d)),

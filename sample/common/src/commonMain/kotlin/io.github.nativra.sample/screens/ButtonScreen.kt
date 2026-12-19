@@ -54,9 +54,9 @@ fun ButtonScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(padding)
                 .padding(16.dp)
-                .verticalScroll(rememberScrollState())
         ) {
             Text(
                 text = "Buttons rendered with Cupertino style on iOS and Material3 on other platforms.",

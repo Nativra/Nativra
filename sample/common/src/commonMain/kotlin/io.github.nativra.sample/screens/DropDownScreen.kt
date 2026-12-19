@@ -101,8 +101,8 @@ fun DropDownScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .padding(padding)
                 .padding(bottom = 16.dp)
         ) {
             Text(
