@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import io.github.nativra.ui.utils.isDark
 import io.github.nativra.ui.utils.isIOS26OrAbove
 
@@ -27,10 +28,15 @@ actual fun AdaptiveSwitch(
     // parameter get authentic iOS white thumbs and translucent neutral borderless tracks,
     // while any explicit custom color override (e.g. checkedTrackColor) is still honored.
     val materialDefaults = SwitchDefaults.colors()
-    val dark = isDark(MaterialTheme.colorScheme.surface)
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val dark = isDark(surfaceColor)
     val ios26 = isIOS26OrAbove()
     val iosCheckedTrack = if (dark) Color(0xFF30D158) else Color(0xFF34C759)
     val iosUncheckedTrack = if (dark) Color(0x52787880) else Color(0x29787880)
+    // Opaque dimmed capsule for disabled switches: avoids track bleed-through while clearly
+    // conveying non-interactivity in both Light and Dark Mode.
+    val iosDisabledThumb = Color.White.copy(alpha = 0.65f)
+        .compositeOver(if (dark) surfaceColor else Color(0xFFE5E5EA))
 
     fun resolve(actual: Color, materialDefault: Color, iosDefault: Color): Color =
         if (actual == materialDefault) iosDefault else actual
@@ -58,12 +64,12 @@ actual fun AdaptiveSwitch(
     val disabledCheckedThumb = resolve(
         colors.disabledCheckedThumbColor,
         materialDefaults.disabledCheckedThumbColor,
-        checkedThumb,
+        if (checkedThumb == Color.White) iosDisabledThumb else checkedThumb.copy(alpha = 0.5f),
     )
     val disabledUncheckedThumb = resolve(
         colors.disabledUncheckedThumbColor,
         materialDefaults.disabledUncheckedThumbColor,
-        uncheckedThumb,
+        if (uncheckedThumb == Color.White) iosDisabledThumb else uncheckedThumb.copy(alpha = 0.5f),
     )
     val disabledCheckedBorder = resolve(
         colors.disabledCheckedBorderColor,

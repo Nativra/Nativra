@@ -31,7 +31,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import kotlin.time.TimeSource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.click
@@ -44,6 +47,7 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import io.github.nativra.ui.button.LiquidGlassButton
 import io.github.nativra.ui.button.LiquidGlassButtonDefaults
 import io.github.nativra.ui.slider.LiquidGlassSlider
+import io.github.nativra.ui.toggle.AdaptiveSwitch
 import io.github.nativra.ui.toggle.LiquidGlassSwitch
 import kotlinx.coroutines.Job
 import kotlin.test.Test
@@ -345,6 +349,62 @@ class LiquidGlassAccessibilityPolicyTest {
             waitForIdle()
             assertEquals(1, clicks)
             assertEquals(idle, captureOwnedCenterColor("button"))
+        }
+    }
+
+    @Test
+    fun reducedTransparencySwitchAndSliderThumbsAvoidStarkBlackOutlines() {
+        requireUiDragShaderApplication()
+        runUiDragShaderTest {
+            setContent {
+                MaterialTheme(colorScheme = lightColorScheme(surface = Color.White)) {
+                    CompositionLocalProvider(
+                        LocalLiquidGlassEffectsPolicy provides LiquidGlassEffectsPolicy(reducedTransparency = true),
+                    ) {
+                        Column(Modifier.background(Color.White)) {
+                            AdaptiveSwitch(
+                                checked = false,
+                                onCheckedChange = {},
+                                enabled = true,
+                                modifier = Modifier.testTag("switch-enabled"),
+                            )
+                            AdaptiveSwitch(
+                                checked = false,
+                                onCheckedChange = {},
+                                enabled = false,
+                                modifier = Modifier.testTag("switch-disabled"),
+                            )
+                            LiquidGlassSlider(
+                                value = 0.5f,
+                                onValueChange = {},
+                                enabled = false,
+                                modifier = Modifier.size(140.dp, 48.dp).testTag("slider-disabled"),
+                            )
+                        }
+                    }
+                }
+            }
+            waitForIdle()
+            for (tag in listOf("switch-enabled", "switch-disabled", "slider-disabled")) {
+                val screenshot = onNodeWithTag(tag).captureToImage()
+                val darkestLuminance = try {
+                    val pixels = screenshot.toPixelMap()
+                    var minLum = 1f
+                    for (y in 0 until pixels.height) {
+                        for (x in 0 until pixels.width) {
+                            val l = pixels[x, y].luminance()
+                            if (l < minLum) minLum = l
+                        }
+                    }
+                    minLum
+                } finally {
+                    screenshot.asSkiaBitmap().close()
+                }
+                assertTrue(
+                    darkestLuminance > 0.25f,
+                    "Reduced-transparency $tag must not paint a stark black thumb border (min luminance=$darkestLuminance)",
+                )
+            }
         }
     }
 }

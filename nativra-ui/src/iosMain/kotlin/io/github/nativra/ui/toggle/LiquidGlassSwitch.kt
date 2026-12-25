@@ -27,10 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -192,11 +194,25 @@ internal fun LiquidGlassSwitchImpl(
         Box(
             trackLayer.clip(Capsule())
                 .drawBehind { drawRect(solidTrack) }
-                .border(1.dp, trackBorderColor, Capsule())
+                .then(
+                    if (trackBorderColor.alpha > 0.005f) {
+                        Modifier.border(1.dp, trackBorderColor, Capsule())
+                    } else {
+                        Modifier
+                    }
+                )
                 .size(LiquidGlassSwitchDefaults.TrackWidth, LiquidGlassSwitchDefaults.TrackHeight)
         )
         val thumbSurface = if (trackBackdrop == null) {
-            Modifier.background(solidThumb, Capsule())
+            Modifier
+                .shadow(
+                    elevation = if (enabled) 2.dp else 0.5.dp,
+                    shape = Capsule(),
+                    clip = false,
+                    ambientColor = Color.Black.copy(alpha = if (enabled) 0.14f else 0.05f),
+                    spotColor = Color.Black.copy(alpha = if (enabled) 0.20f else 0.07f),
+                )
+                .background(solidThumb, Capsule())
         } else {
             val backdrop = LocalBackdrop.current ?: rememberLayerBackdrop()
             Modifier.drawBackdrop(
@@ -218,13 +234,22 @@ internal fun LiquidGlassSwitchImpl(
                         alpha = pressProgress,
                     )
                 },
-                shadow = { Shadow(radius = 4.dp, color = Color.Black.copy(alpha = .05f)) },
+                shadow = { Shadow(radius = 4.dp, color = Color.Black.copy(alpha = if (enabled) .05f else .02f)) },
                 innerShadow = { InnerShadow(radius = 4.dp * pressProgress, alpha = pressProgress) },
                 layerBlock = { scaleX = thumbScale; scaleY = thumbScale },
                 onDrawSurface = { drawRect(thumbColor.copy(alpha = thumbColor.alpha * (1f - pressProgress))) },
             )
         }
-        val border = if (policy.usesBackdrop) thumbBorderColor else solidThumb.contrastingGlassContent(thumbBorderColor)
+        val border = if (policy.usesBackdrop) {
+            thumbBorderColor
+        } else if (!enabled || thumbBorderColor.alpha <= 0.005f) {
+            // Disabled or borderless thumbs must stay softly separated without a stark dark ink stroke.
+            Color.Transparent
+        } else if (solidThumb.luminance() >= 0.5f) {
+            Color.Black.copy(alpha = 0.08f)
+        } else {
+            Color.White.copy(alpha = 0.14f)
+        }
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -233,7 +258,13 @@ internal fun LiquidGlassSwitchImpl(
                     translationX = (padding + dragWidth * fraction) * if (isLtr) 1f else -1f
                 }
                 .then(thumbSurface)
-                .border(1.dp, border, Capsule())
+                .then(
+                    if (border.alpha > 0.005f) {
+                        Modifier.border(if (policy.usesBackdrop) 1.dp else 0.5.dp, border, Capsule())
+                    } else {
+                        Modifier
+                    }
+                )
                 .size(LiquidGlassSwitchDefaults.ThumbWidth, LiquidGlassSwitchDefaults.ThumbHeight)
         ) {
             if (policy.usesBackdrop) {

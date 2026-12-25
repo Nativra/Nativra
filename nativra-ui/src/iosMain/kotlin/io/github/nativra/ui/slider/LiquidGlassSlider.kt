@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -162,8 +164,29 @@ internal fun LiquidGlassSliderImpl(
         thumb = {
             val thumbModifier = if (trackBackdrop == null) {
                 val thumb = displayedColor(colors.thumbColor)
-                Modifier.background(thumb, Capsule())
-                    .border(1.dp, thumb.contrastingGlassContent(Color.Unspecified), Capsule())
+                val thumbBorder = if (!enabled) {
+                    Color.Transparent
+                } else if (thumb.luminance() >= 0.5f) {
+                    Color.Black.copy(alpha = 0.08f)
+                } else {
+                    Color.White.copy(alpha = 0.14f)
+                }
+                Modifier
+                    .shadow(
+                        elevation = if (enabled) 2.dp else 0.5.dp,
+                        shape = Capsule(),
+                        clip = false,
+                        ambientColor = Color.Black.copy(alpha = if (enabled) 0.14f else 0.05f),
+                        spotColor = Color.Black.copy(alpha = if (enabled) 0.20f else 0.07f),
+                    )
+                    .background(thumb, Capsule())
+                    .then(
+                        if (thumbBorder.alpha > 0.005f) {
+                            Modifier.border(0.5.dp, thumbBorder, Capsule())
+                        } else {
+                            Modifier
+                        }
+                    )
             } else {
                 val backdrop = LocalBackdrop.current ?: rememberLayerBackdrop()
                 Modifier.drawBackdrop(
