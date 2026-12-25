@@ -21,8 +21,8 @@ try:
 except ImportError:  # pragma: no cover - fallback when PyYAML is absent
     yaml = None
 
-PINNED_DARWINKIT_TAG = "v1.2.1"
-PINNED_DARWINKIT_SHA = "cc37c50d2b5fa94e712577b8f4c5a5c4c0f994f0"
+PINNED_DARWINKIT_TAG = "v1.2.2"
+PINNED_DARWINKIT_SHA = "634034c08763f3de3c4d60ad5fc700d63289be6c"
 EXPR_RE = re.compile(r"\$\{\{\s*([^}]+?)\s*\}\}")
 
 

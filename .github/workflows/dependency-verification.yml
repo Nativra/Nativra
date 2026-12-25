@@ -115,7 +115,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: cc37c50d2b5fa94e712577b8f4c5a5c4c0f994f0
+          ref: 634034c08763f3de3c4d60ad5fc700d63289be6c
           path: .darwinkit
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065

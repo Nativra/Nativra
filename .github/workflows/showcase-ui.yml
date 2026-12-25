@@ -44,7 +44,7 @@ env:
     -Dorg.gradle.internal.repository.max.retries=10
     -Dorg.gradle.internal.repository.initial.backoff=5000
   UI_TEST_ACTIONS_REF: 08b217d7d09cf1504d99a7dc920212b2a0a669c5
-  DARWINKIT_REF: cc37c50d2b5fa94e712577b8f4c5a5c4c0f994f0
+  DARWINKIT_REF: 634034c08763f3de3c4d60ad5fc700d63289be6c
   DARWINKIT_IOS_BUILD: '24B8117'
   ANDROID_APP_ID: io.github.nativra.sample
   IOS_BUNDLE_ID: io.github.nativra.sample
@@ -394,7 +394,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out pinned ios-linux/darwinkit (v1.2.1)
+      - name: Check out pinned ios-linux/darwinkit (v1.2.2)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, allowlisted
         with:
           repository: ios-linux/darwinkit
@@ -440,7 +440,7 @@ jobs:
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
 
-      - name: Install darwinkit v1.2.1 Linux toolchain (xtool + x86sim + rcodesign)
+      - name: Install darwinkit v1.2.2 Linux toolchain (xtool + x86sim + rcodesign)
         shell: bash
         run: |
           set -euo pipefail
