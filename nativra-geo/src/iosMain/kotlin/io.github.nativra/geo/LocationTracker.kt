@@ -1,5 +1,5 @@
 // Modified for nativra (2026-10-24): correctness, lifecycle, testing and build hardening.
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.experimental.ExperimentalNativeApi::class)
 
 package io.github.nativra.geo
 
@@ -8,7 +8,6 @@ import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.ref.WeakReference
 import platform.CoreLocation.CLAccuracyAuthorization
 import platform.CoreLocation.CLAuthorizationStatus
@@ -51,7 +50,6 @@ actual class LocationTracker internal constructor(
     private val controller = LocationTrackingController(LocationTrackingCapability.Foreground)
     private val notificationTokens = mutableListOf<NSObjectProtocol>()
 
-    @OptIn(ExperimentalNativeApi::class)
     init {
         controller.bind(backend, restartAllowed = false)
         if (observeAppLifecycle) {
