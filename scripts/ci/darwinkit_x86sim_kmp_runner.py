@@ -50,6 +50,7 @@ APP_EXECUTABLE = "NativraLibraryTests"
 _TC_LINE_RE = re.compile(r"##teamcity\[(\w+)\s+(.*)\]\s*$")
 _TC_ATTR_RE = re.compile(r"(\w+)='((?:[^'|]|\|.)*)'")
 _READY_RE = re.compile(r"NATIVRA_PRIVACY\s+.*phase=ready\s+step=(\d+)\b")
+_APPEARANCE_REQ_RE = re.compile(r"NATIVRA_SYSTEM_APPEARANCE\s+phase=request\s+step=([12])\s+style=(light|dark)\b")
 
 PRIVACY_USAGE_DESCRIPTIONS = {
     "NSCalendarsFullAccessUsageDescription": "Observe synthetic calendar full access in this disposable test app.",
@@ -62,7 +63,7 @@ PRIVACY_USAGE_DESCRIPTIONS = {
     "NSMicrophoneUsageDescription": "Verify microphone permission state in disposable test app.",
 }
 
-# Privacy scenarios supported by x86sim v1.2.0 PRIVACY_SERVICES.
+# Privacy scenarios supported by x86sim v1.2.1 PRIVACY_SERVICES.
 PRIVACY_SCENARIOS: dict[str, dict] = {
     "calendar-full": {
         "filter": "io.github.nativra.permissions.helper.IosCalendarConfiguredPrivacyTest.configuredEventKitStateMatchesBothPublicCalendarCapabilities",
@@ -590,12 +591,20 @@ def run_app_on_x86sim(
             "error": f"Missing linked application binary: {abs_kexe}",
         }
 
+    needs_webview_request_fixture = (
+        module == "nativra-webview"
+        and (ktest_filter is None or "IosWebViewRequestAcceptanceTest" in ktest_filter)
+    )
     nonce = uuid.uuid4().hex[:12]
-    bundle_id = f"io.github.nativra.verification.app.{_slugify(module).replace('-', '').replace('/', '')[:24]}.{nonce}"
+    if needs_webview_request_fixture:
+        bundle_id = f"io.github.nativra.verification.ui.r{nonce}.t{uuid.uuid4().hex}"
+    else:
+        bundle_id = f"io.github.nativra.verification.app.{_slugify(module).replace('-', '').replace('/', '')[:24]}.{nonce}"
     ps_before = capture_x86sim_ps(x86sim_bin, device)
     output = ""
     returncode = 1
     installed = False
+    appearance_changed = False
     input_events: list[dict] = []
     input_error: list[str] = []
 
@@ -605,6 +614,7 @@ def run_app_on_x86sim(
         )
         stop_event = threading.Event()
         driver_thread: threading.Thread | None = None
+        request_fixture = None
         try:
             _run_checked([x86sim_bin, "--phone", device, "install", str(app_dir)], timeout=180)
             installed = True
@@ -612,6 +622,22 @@ def run_app_on_x86sim(
             launch_env = os.environ.copy()
             for key, value in (extra_env or {}).items():
                 launch_env[f"SIMCTL_CHILD_{key}"] = value
+
+            if needs_webview_request_fixture:
+                ci_dir = str(Path(__file__).resolve().parent)
+                if ci_dir not in sys.path:
+                    sys.path.insert(0, ci_dir)
+                import ios_webview_request_fixture
+                request_fixture = ios_webview_request_fixture.RequestFixture(
+                    root=root,
+                    bundle_id=bundle_id,
+                    signed_hash=_sha256_file(app_dir / APP_EXECUTABLE),
+                    plist_hash=_sha256_file(app_dir / "Info.plist"),
+                )
+                fixture_env = request_fixture.prepare()
+                for key, value in fixture_env.items():
+                    if key.startswith("SIMCTL_CHILD_NATIVRA_WEBVIEW_REQUEST_"):
+                        launch_env[key] = value
 
             if native_input_scope is not None:
                 token = secrets.token_hex(16)
@@ -645,22 +671,54 @@ def run_app_on_x86sim(
                 cmd.append(f"--ktest_gradle_filter={ktest_filter}")
 
             print(f"+ {' '.join(cmd)}", flush=True)
-            proc = subprocess.run(
+            proc = subprocess.Popen(
                 cmd,
                 cwd=str(root),
                 env=launch_env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
-                timeout=timeout + 60,
-                check=False,
+                bufsize=1,
             )
-            output = proc.stdout or ""
-            returncode = proc.returncode
+            watchdog = threading.Timer(timeout + 60, proc.kill)
+            watchdog.start()
+            output_lines: list[str] = []
+            applied_appearance_steps: set[tuple[str, str]] = set()
+            try:
+                assert proc.stdout is not None
+                for line in proc.stdout:
+                    output_lines.append(line)
+                    appearance_req = _APPEARANCE_REQ_RE.search(line)
+                    if appearance_req:
+                        step_key = (appearance_req.group(1), appearance_req.group(2))
+                        if step_key not in applied_appearance_steps:
+                            applied_appearance_steps.add(step_key)
+                            appearance_changed = True
+                            subprocess.run(
+                                [x86sim_bin, "--phone", device, "ui", "appearance", appearance_req.group(2)],
+                                timeout=30,
+                                check=False,
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL,
+                            )
+                returncode = proc.wait(timeout=30)
+            finally:
+                watchdog.cancel()
+            output = "".join(output_lines)
         finally:
             stop_event.set()
             if driver_thread is not None:
                 driver_thread.join(timeout=10)
+            if request_fixture is not None:
+                request_fixture.close()
+            if appearance_changed:
+                subprocess.run(
+                    [x86sim_bin, "--phone", device, "ui", "appearance", "light"],
+                    timeout=30,
+                    check=False,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
             if installed:
                 subprocess.run(
                     [x86sim_bin, "--phone", device, "uninstall", bundle_id],

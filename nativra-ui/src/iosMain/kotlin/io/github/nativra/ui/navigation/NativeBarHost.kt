@@ -39,6 +39,8 @@ import platform.UIKit.UIImageView
 import platform.UIKit.UITraitCollection
 import platform.UIKit.UIView
 import platform.UIKit.isAccessibilityElement
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 import kotlin.math.roundToInt
 
 /**
@@ -165,6 +167,10 @@ private class NativeBarClipContainer(
     private var clipHorizontally = false
     private var clipLeftPt = 0.0
     private var visibleWidthPt = 0.0
+    private var appliedClipHorizontally = false
+    private var appliedClipLeftPt = 0.0
+    private var appliedVisibleWidthPt = 0.0
+    private var clipGeneration = 0L
     private var scrimSpec: NativeBarScrimSpec? = null
     private var cachedScrimKey: ScrimImageKey? = null
 
@@ -192,7 +198,31 @@ private class NativeBarClipContainer(
         clipHorizontally = isClipped
         clipLeftPt = leftPt
         visibleWidthPt = widthPt
-        applyClipFrames()
+        val generation = ++clipGeneration
+
+        // onGloballyPositioned runs during Compose layout before UIKitInteropTransaction
+        // commits the container's new UIKit frame origin. When sliding back onto screen
+        // (widening the visible clip region or unclipping), defer the widen until the next
+        // main-queue turn (after the frame move commits) so the rendered clip bounds never
+        // momentarily extend past the Compose clip edge. Shrinking applies immediately.
+        val isWidening = when {
+            !appliedClipHorizontally -> false
+            !isClipped -> true
+            else -> {
+                val prevRight = appliedClipLeftPt + appliedVisibleWidthPt
+                val nextRight = leftPt + widthPt
+                leftPt < appliedClipLeftPt - 0.25 || nextRight > prevRight + 0.25
+            }
+        }
+        if (isWidening) {
+            dispatch_async(dispatch_get_main_queue()) {
+                if (clipGeneration == generation) {
+                    applyClipFrames()
+                }
+            }
+        } else {
+            applyClipFrames()
+        }
     }
 
     override fun layoutSubviews() {
@@ -209,10 +239,18 @@ private class NativeBarClipContainer(
             clipView.clipsToBounds = true
             clipView.setFrame(CGRectMake(clampedLeft, 0.0, clampedWidth, fullH))
             host.setFrame(CGRectMake(-clampedLeft, 0.0, fullW, fullH))
+            appliedClipHorizontally = true
+            appliedClipLeftPt = clampedLeft
+            appliedVisibleWidthPt = clampedWidth
         } else {
             clipView.clipsToBounds = false
             clipView.setFrame(CGRectMake(0.0, 0.0, fullW, fullH))
             host.setFrame(CGRectMake(0.0, 0.0, fullW, fullH))
+            if (fullW > 0.0) {
+                appliedClipHorizontally = false
+                appliedClipLeftPt = 0.0
+                appliedVisibleWidthPt = fullW
+            }
         }
         applyScrim()
     }
