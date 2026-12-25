@@ -451,7 +451,7 @@ def cmd_prepare_x86sim(args: argparse.Namespace) -> int:
             "X86SIM_AOT_AUTOUPDATE=0",
             "X86SIM_APP_AOT=0",
             "X86SIM_OCR=0",
-            "A64_BOOTWATCH=0",
+            "A64_BOOTWATCH=1",
             "A64_DROP=com.apple.PosterBoard",
             f"XCODE_APP={xcode_app}",
             f"DARWINKIT_INPUTS_DIR={inputs_dir}",
