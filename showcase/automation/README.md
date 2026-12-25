@@ -1,8 +1,8 @@
 # Showcase automation
 
 The Python clients drive an already running Android emulator or iOS Simulator
-session using the same [ui-test-actions v5.8.3](https://github.com/ui-test-actions/ui-test-actions/releases/tag/v5.8.3)
-commit as its server, `b0e34eebf6c77f0c501a9a637739b1de0032e3bd`. Both apps use
+session using the same [ui-test-actions v5.9.0](https://github.com/ui-test-actions/ui-test-actions/releases/tag/v5.9.0)
+commit as its server, `08b217d7d09cf1504d99a7dc920212b2a0a669c5`. Both apps use
 `io.github.nativra.sample`. The shared Xcode scheme and
 framework are named `Nativra`.
 
