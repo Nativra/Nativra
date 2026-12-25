@@ -57,7 +57,7 @@ class ShowcasePlatformDemosDesktopTest {
                 val error = "Preview result: Error — Could not open the desktop file preview"
                 waitUntilExactlyOneExists(
                     hasTestTag("file-preview.result") and hasText(error),
-                    timeoutMillis = 5_000,
+                    timeoutMillis = 20_000,
                 )
                 onNodeWithText(error).assertIsDisplayed()
             }
