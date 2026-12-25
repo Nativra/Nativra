@@ -59,7 +59,7 @@ actual fun AdaptiveSwitch(
     val disabledUncheckedTrack = resolve(
         colors.disabledUncheckedTrackColor,
         materialDefaults.disabledUncheckedTrackColor,
-        uncheckedTrack.copy(alpha = uncheckedTrack.alpha * 0.50f),
+        uncheckedTrack.copy(alpha = uncheckedTrack.alpha * 0.62f),
     )
     val disabledCheckedThumb = resolve(
         colors.disabledCheckedThumbColor,

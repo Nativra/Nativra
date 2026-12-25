@@ -160,6 +160,8 @@ jobs:
           fi
           x86sim device create --model "$device_model" --ios "$DARWINKIT_IOS_BUILD" ci-device
           x86sim --phone ci-device fidelity 1x
+          x86sim --phone ci-device ui reduce_transparency disabled
+          x86sim --phone ci-device ui reduce_motion disabled
           timeout 300 x86sim start ci-device --wait 120 > "$out_dir/sim-boot.log" 2>&1
           timeout 620 x86sim --phone ci-device wait home 600
           x86sim --phone ci-device ui reduce_transparency disabled

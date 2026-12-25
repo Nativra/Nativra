@@ -130,7 +130,8 @@ internal fun LiquidGlassSwitchImpl(
     val thumbColor = lerp(colors.thumbColor(enabled, false), colors.thumbColor(enabled, true), fraction)
     val base = MaterialTheme.colorScheme.surface
     val darkSurface = isDark(base)
-    val solidTrack = if (policy.usesBackdrop) trackColor else trackColor.opaqueGlassColor(base)
+    val trackCompositeBase = if (darkSurface) base else Color(0xFFE5E5EA)
+    val solidTrack = if (policy.usesBackdrop) trackColor else trackColor.opaqueGlassColor(trackCompositeBase)
     val thumbCompositeBase = if (!enabled) {
         if (darkSurface) base else Color(0xFFE5E5EA)
     } else {

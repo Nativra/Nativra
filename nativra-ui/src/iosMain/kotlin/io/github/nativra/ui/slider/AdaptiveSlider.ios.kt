@@ -55,7 +55,7 @@ actual fun AdaptiveSlider(
     val disabledInactiveTrackColor = resolve(
         colors.disabledInactiveTrackColor,
         materialDefaults.disabledInactiveTrackColor,
-        inactiveTrackColor.copy(alpha = inactiveTrackColor.alpha * 0.50f),
+        inactiveTrackColor.copy(alpha = inactiveTrackColor.alpha * 0.60f),
     )
     val activeTickColor = resolve(colors.activeTickColor, materialDefaults.activeTickColor, Color.White.copy(alpha = 0.75f))
     val inactiveTickColor = resolve(colors.inactiveTickColor, materialDefaults.inactiveTickColor, iosActiveTrack.copy(alpha = 0.45f))

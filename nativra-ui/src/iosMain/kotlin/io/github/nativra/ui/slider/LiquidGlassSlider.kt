@@ -111,10 +111,12 @@ internal fun LiquidGlassSliderImpl(
     }
     val controlAlpha = if (enabled) 1f else disabledAlpha
     val solidBase = MaterialTheme.colorScheme.surface
+    val darkSurface = isDark(solidBase)
+    val trackCompositeBase = if (darkSurface) solidBase else Color(0xFFE5E5EA)
     fun displayedColor(color: Color): Color = when {
         policy.usesBackdrop -> color
-        !color.isSpecified -> Color.Unspecified.opaqueGlassColor(solidBase)
-        else -> color.copy(alpha = color.alpha * controlAlpha).opaqueGlassColor(solidBase)
+        !color.isSpecified -> Color.Unspecified.opaqueGlassColor(trackCompositeBase)
+        else -> color.copy(alpha = color.alpha * controlAlpha).opaqueGlassColor(trackCompositeBase)
     }
     val trackColor = if (policy.usesBackdrop) {
         if (enabled || disabledAlpha >= 0.99f) colors.trackColor
@@ -130,7 +132,6 @@ internal fun LiquidGlassSliderImpl(
     }
     val activeMark = if (policy.usesBackdrop) activeTickColor else activeTickColor.opaqueGlassColor(activeTrackColor)
     val inactiveMark = if (policy.usesBackdrop) inactiveTickColor else inactiveTickColor.opaqueGlassColor(trackColor)
-    val darkSurface = isDark(solidBase)
     val resolvedThumbColor = if (!enabled && disabledAlpha < 0.99f && colors.thumbColor == Color.White) {
         Color.White.copy(alpha = 0.65f).compositeOver(if (darkSurface) solidBase else Color(0xFFE5E5EA))
     } else if (!policy.usesBackdrop) {
