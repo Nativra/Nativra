@@ -5,6 +5,7 @@ package io.github.nativra.ui.datepicker
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import kotlinx.cinterop.CValue
+import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGSize
 import platform.CoreGraphics.CGSizeMake
@@ -36,7 +37,7 @@ internal class CompactDatePickerContainer(
      * does not reserve an oversized ~220pt rectangular slab with trailing-aligned content.
      */
     internal fun measureCompactSize(): DpSize {
-        val compressed = picker.systemLayoutSizeFittingSize(UILayoutFittingCompressedSize)
+        val compressed = picker.systemLayoutSizeFittingSize(UILayoutFittingCompressedSize.readValue())
         val (cw, ch) = compressed.useContents { width to height }
         if (cw.isFinite() && ch.isFinite() && cw > 0.0 && ch > 0.0) {
             return DpSize(cw.dp, ch.dp)

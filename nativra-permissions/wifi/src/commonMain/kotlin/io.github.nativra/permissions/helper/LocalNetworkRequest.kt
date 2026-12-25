@@ -12,8 +12,8 @@ internal interface LocalNetworkProbe {
 internal class LocalNetworkRequest(
     private val probe: LocalNetworkProbe,
     private val scheduleTimeout: (() -> Unit) -> (() -> Unit),
-    private var onComplete: ((LocalNetworkRequest, PermissionRequestOutcome) -> Unit)?,
     private val observeBackground: (() -> Unit) -> (() -> Unit) = { {} },
+    private var onComplete: ((LocalNetworkRequest, PermissionRequestOutcome) -> Unit)?,
 ) {
     private var cancelTimeout: (() -> Unit)? = null
     private var cancelBackgroundObserver: (() -> Unit)? = null

@@ -180,7 +180,11 @@ class AlertDialogManager internal constructor(
                                 field.autocorrectionType = UITextAutocorrectionType.UITextAutocorrectionTypeNo
                                 field.autocapitalizationType = UITextAutocapitalizationType.UITextAutocapitalizationTypeNone
                             }
-                            field.returnKeyType = if (index < fieldCount - 1) UIReturnKeyNext else UIReturnKeyDone
+                            field.returnKeyType = if (index < fieldCount - 1) {
+                                UIReturnKeyType.UIReturnKeyNext
+                            } else {
+                                UIReturnKeyType.UIReturnKeyDone
+                            }
                             field.addTarget(target, textFieldChangeSelector, UIControlEventEditingChanged)
                         }
                     }

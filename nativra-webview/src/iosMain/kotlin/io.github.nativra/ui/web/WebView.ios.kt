@@ -29,6 +29,7 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSMutableURLRequest
 import platform.Foundation.NSError
 import platform.Foundation.addObserver
+import platform.Foundation.allHTTPHeaderFields
 import platform.Foundation.removeObserver
 import platform.WebKit.*
 import platform.darwin.NSObject
