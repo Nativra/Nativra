@@ -206,12 +206,9 @@ private suspend fun NSItemProvider.loadFileRepresentationForTypeIdentifierSuspen
     }
     val primaryFile = loadSingleFileRepresentationSuspend(primary)
     if (primaryFile != null) return primaryFile
-    val expectedBase = if (type == FilePickerFileType.Video) UTTypeMovie else UTTypeImage
     val fallback = registeredTypeIdentifiers
         .filterIsInstance<String>()
-        .firstOrNull { id ->
-            id != primary && UTType.typeWithIdentifier(id)?.conformsToType(expectedBase) == true
-        }
+        .firstOrNull { id -> id != primary && hasItemConformingToTypeIdentifier(id) }
         ?: return null
     return loadSingleFileRepresentationSuspend(fallback)
 }
