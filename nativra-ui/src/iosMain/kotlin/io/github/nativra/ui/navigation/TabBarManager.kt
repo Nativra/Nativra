@@ -64,6 +64,15 @@ internal class TabBarManager(
         tabBar.delegate = uiTabBarDelegate
     }
 
+    fun release() {
+        tabBar.delegate = null
+        tabBar.selectedItem = null
+        tabBar.setItems(emptyList<UITabBarItem>())
+        uiTabBarDelegate.release()
+        currentItems = emptyList()
+        currentConfiguration = null
+    }
+
     fun setItems(
         items: List<UIKitUITabBarItem>,
         selectedIndex: Int,
@@ -141,8 +150,12 @@ private fun UIKitUITabBarItem.toUITabBarItem(tag: Long, density: Float, layoutDi
 
 @OptIn(ExperimentalForeignApi::class)
 internal class UITabBarDelegate(
-    private val onItemSelected: (Int) -> Unit,
+    private var onItemSelected: ((Int) -> Unit)?,
 ) : NSObject(), UITabBarDelegateProtocol {
+    fun release() {
+        onItemSelected = null
+    }
+
     override fun tabBar(tabBar: UITabBar, didSelectItem: UITabBarItem) {
         // UIKit callbacks may arrive after a caller cleared/reordered the items
         // or replaced the manager. A tag is mutable metadata, not ownership or
@@ -154,6 +167,6 @@ internal class UITabBarDelegate(
         }
         if (index < 0) return
         tabBar.selectedItem = didSelectItem
-        onItemSelected(index)
+        onItemSelected?.invoke(index)
     }
 }

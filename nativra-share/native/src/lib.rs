@@ -8,6 +8,7 @@ use jni::objects::{JClass, JObjectArray, JString};
 use jni::sys::{jboolean, jint, jlong, JNI_FALSE};
 use jni::JNIEnv;
 use operation::{Registry, UNAVAILABLE};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Mutex, OnceLock};
 
 static REGISTRY: OnceLock<Mutex<Registry>> = OnceLock::new();
@@ -36,18 +37,21 @@ pub extern "system" fn Java_io_github_nativra_share_platform_NativeShareBridge_i
     _env: JNIEnv,
     _class: JClass,
 ) -> jboolean {
-    #[cfg(target_os = "macos")]
-    {
-        if macos::is_supported() {
-            jni::sys::JNI_TRUE
-        } else {
+    catch_unwind(AssertUnwindSafe(|| {
+        #[cfg(target_os = "macos")]
+        {
+            if macos::is_supported() {
+                jni::sys::JNI_TRUE
+            } else {
+                JNI_FALSE
+            }
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
             JNI_FALSE
         }
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        JNI_FALSE
-    }
+    }))
+    .unwrap_or(JNI_FALSE)
 }
 
 #[no_mangle]
@@ -60,11 +64,14 @@ pub extern "system" fn Java_io_github_nativra_share_platform_NativeShareBridge_b
     subject: JString,
     parent_window: jlong,
 ) -> jlong {
-    let data = read_inputs(&mut env, &text, &url, &file_paths, &subject);
-    match data {
-        Some(data) => begin_share(data, parent_window),
-        None => 0,
-    }
+    catch_unwind(AssertUnwindSafe(|| {
+        let data = read_inputs(&mut env, &text, &url, &file_paths, &subject);
+        match data {
+            Some(data) => begin_share(data, parent_window),
+            None => 0,
+        }
+    }))
+    .unwrap_or(0)
 }
 #[no_mangle]
 pub extern "system" fn Java_io_github_nativra_share_platform_NativeShareBridge_takeShareResult(
@@ -72,7 +79,7 @@ pub extern "system" fn Java_io_github_nativra_share_platform_NativeShareBridge_t
     _class: JClass,
     id: jlong,
 ) -> jint {
-    registry().take(id)
+    catch_unwind(AssertUnwindSafe(|| registry().take(id))).unwrap_or(operation::FAILED)
 }
 #[no_mangle]
 pub extern "system" fn Java_io_github_nativra_share_platform_NativeShareBridge_cancelShare(
@@ -80,28 +87,31 @@ pub extern "system" fn Java_io_github_nativra_share_platform_NativeShareBridge_c
     _class: JClass,
     id: jlong,
 ) {
-    cancel_share(id);
+    let _ = catch_unwind(AssertUnwindSafe(|| cancel_share(id)));
 }
 #[no_mangle]
 pub extern "system" fn Java_io_github_nativra_share_platform_NativeShareBridge_activeRequestCount(
     _env: JNIEnv,
     _class: JClass,
 ) -> jint {
-    registry().active_count() as jint
+    catch_unwind(AssertUnwindSafe(|| registry().active_count() as jint)).unwrap_or(0)
 }
 #[no_mangle]
 pub extern "system" fn Java_io_github_nativra_share_platform_NativeShareBridge_liveUiOperationCount(
     _env: JNIEnv,
     _class: JClass,
 ) -> jint {
-    #[cfg(target_os = "macos")]
-    {
-        macos::live_count() as jint
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        0
-    }
+    catch_unwind(AssertUnwindSafe(|| {
+        #[cfg(target_os = "macos")]
+        {
+            macos::live_count() as jint
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            0
+        }
+    }))
+    .unwrap_or(0)
 }
 
 /// ABI-compatible legacy adapter. New Kotlin code uses nonblocking begin/take/cancel. The adapter
@@ -115,30 +125,33 @@ pub extern "system" fn Java_io_github_nativra_share_platform_NativeShareBridge_s
     file_paths: JObjectArray,
     parent_window: jlong,
 ) -> jint {
-    #[cfg(target_os = "macos")]
-    if objc2::MainThreadMarker::new().is_some() {
-        return UNAVAILABLE;
-    }
-    let empty_subject = JString::default();
-    let Some(data) = read_inputs(&mut env, &text, &url, &file_paths, &empty_subject) else {
-        return UNAVAILABLE;
-    };
-    let id = begin_share(data, parent_window);
-    if id <= 0 {
-        return UNAVAILABLE;
-    }
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(300);
-    loop {
-        let result = registry().take(id);
-        if result != operation::PENDING {
-            return result;
+    catch_unwind(AssertUnwindSafe(|| {
+        #[cfg(target_os = "macos")]
+        if objc2::MainThreadMarker::new().is_some() {
+            return UNAVAILABLE;
         }
-        if std::time::Instant::now() >= deadline {
-            cancel_share(id);
-            return operation::FAILED;
+        let empty_subject = JString::default();
+        let Some(data) = read_inputs(&mut env, &text, &url, &file_paths, &empty_subject) else {
+            return UNAVAILABLE;
+        };
+        let id = begin_share(data, parent_window);
+        if id <= 0 {
+            return UNAVAILABLE;
         }
-        std::thread::sleep(std::time::Duration::from_millis(25));
-    }
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(300);
+        loop {
+            let result = registry().take(id);
+            if result != operation::PENDING {
+                return result;
+            }
+            if std::time::Instant::now() >= deadline {
+                cancel_share(id);
+                return operation::FAILED;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+    }))
+    .unwrap_or(operation::FAILED)
 }
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]

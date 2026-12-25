@@ -63,7 +63,7 @@ fun TabsScreen(
         listOf(
             AdaptiveTabItem(label = "Overview", icon = Icons.Outlined.GridView),
             AdaptiveTabItem(label = "Activity", icon = Icons.Outlined.BarChart),
-            AdaptiveTabItem(label = "Notifications", icon = Icons.Outlined.Notifications),
+            AdaptiveTabItem(label = "Alerts", icon = Icons.Outlined.Notifications),
         )
     }
     val themeTabs = remember {
@@ -113,7 +113,7 @@ fun TabsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            TabDemoCard(title = "Native Search Bar") {
+            TabDemoCard(title = "Adaptive Search Bar") {
                 AdaptiveSearchBar(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
@@ -152,9 +152,10 @@ fun TabsScreen(
                     selectedTabIndex = sectionIndex,
                     tabs = sectionTabs,
                     onTabSelected = { sectionIndex = it },
-                    scrollable = true,
+                    scrollable = false,
+                    equalWidth = true,
                     modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
+                        .fillMaxWidth()
                         .testTag("tabs.section"),
                 )
                 Spacer(modifier = Modifier.height(8.dp))

@@ -377,9 +377,12 @@ private fun CupertinoSliderImpl(
 ) {
     val domain = remember(valueRange, steps) { SliderValueDomain(valueRange, steps) }
     val ticks = remember(steps) { sliderTickFractions(steps) }
-    val positions = remember { CupertinoSliderPositions() }
-    positions.activeRange = 0f..domain.fraction(value)
-    positions.tickFractions = ticks
+    val activeRange = 0f..domain.fraction(value)
+    val positions = remember { CupertinoSliderPositions(activeRange, ticks) }
+    androidx.compose.runtime.SideEffect {
+        positions.activeRange = activeRange
+        positions.tickFractions = ticks
+    }
     SliderLayout(
         value = value,
         onValueChange = onValueChange,

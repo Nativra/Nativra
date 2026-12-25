@@ -39,14 +39,14 @@ env:
   GIT_CONFIG_KEY_1: core.longpaths
   GIT_CONFIG_VALUE_1: 'true'
   IOS_BUNDLE_ID: io.github.nativra.sample
-  UI_TEST_ACTIONS_REF: 936657fbdf19b53eaa9e8a80c973671ad1b2e4ac
-  DARWINKIT_VERSION: v1.1.10
-  DARWINKIT_REF: 7aeb3aec0f2c71bc880bfdb3f8019395b745ce2b
+  UI_TEST_ACTIONS_REF: b0e34eebf6c77f0c501a9a637739b1de0032e3bd
+  DARWINKIT_VERSION: v1.2.1
+  DARWINKIT_REF: cc37c50d2b5fa94e712577b8f4c5a5c4c0f994f0
   DARWINKIT_IOS_BUILD: '24B8117'
 
 jobs:
   audit-darwinkit:
-    name: iOS Sample UI Audit on Linux (darwinkit v1.1.10 + x86sim + ui-test-actions v5.7.1)
+    name: iOS Sample UI Audit on Linux (darwinkit v1.2.1 + x86sim + ui-test-actions v5.8.3)
     if: github.repository == 'Nativra/Nativra' && inputs.backend == 'darwinkit'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -61,14 +61,14 @@ jobs:
       X86SIM_AOT_AUTOUPDATE: '0'
       X86SIM_APP_AOT: '0'
       X86SIM_OCR: '0'
-      A64_BOOTWATCH: '0'
+      A64_BOOTWATCH: '1'
       A64_DROP: com.apple.PosterBoard
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
 
-      - name: Check out pinned ios-linux/darwinkit (v1.1.10)
+      - name: Check out pinned ios-linux/darwinkit (v1.2.1)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
@@ -76,7 +76,7 @@ jobs:
           path: .darwinkit
           persist-credentials: false
 
-      - name: Check out pinned ui-test-actions (v5.7.1 with ios_x86sim driver)
+      - name: Check out pinned ui-test-actions (v5.8.3 with ios_x86sim driver)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ui-test-actions/ui-test-actions
@@ -97,7 +97,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
 
-      - name: Install darwinkit v1.1.10 Linux toolchain (xtool + x86sim + rcodesign)
+      - name: Install darwinkit v1.2.1 Linux toolchain (xtool + x86sim + rcodesign)
         run: |
           set -euo pipefail
           sudo install -d -m 700 -o "$(id -u)" -g "$(id -g)" /mnt/darwinkit /mnt/x86sim /mnt/x86sim/data /mnt/x86sim/cache /mnt/x86sim/data/applesim
@@ -162,6 +162,8 @@ jobs:
           x86sim --phone ci-device fidelity 1x
           timeout 300 x86sim start ci-device --wait 120 > "$out_dir/sim-boot.log" 2>&1
           timeout 620 x86sim --phone ci-device wait home 600
+          x86sim --phone ci-device ui reduce_transparency disabled
+          x86sim --phone ci-device ui reduce_motion disabled
           x86sim --phone ci-device install "$SHOWCASE_IOS_APP"
           marker="$RUNNER_TEMP/x86sim-launch.marker"
           touch "$marker"
@@ -214,6 +216,7 @@ jobs:
           }
           trap cleanup EXIT
 
+          TOUR_RC=0
           python3 -B showcase/automation/tour.py \
             --client-dir .uita \
             --connection "$conn_file" \
@@ -221,8 +224,9 @@ jobs:
             --platform ios \
             --device "x86sim-${{ inputs.device_class }}" \
             --output-root "$out_dir/screenshots" \
-            --continue-on-error || true
+            --continue-on-error || TOUR_RC=$?
 
+          FUNC_RC=0
           if [[ "$RUN_FUNCTIONAL" == "true" ]]; then
             python3 -B showcase/automation/functional.py \
               --client-dir .uita \
@@ -230,21 +234,42 @@ jobs:
               --token-file "$token_file" \
               --platform ios \
               --device "x86sim-${{ inputs.device_class }}" \
-              --output-root "$out_dir/functional" || true
+              --output-root "$out_dir/functional" || FUNC_RC=$?
           fi
 
+          AUDIT_RC=0
           python3 -B scripts/ci/ios_sample_ui_audit.py \
             --client-dir .uita \
             --connection "$conn_file" \
             --token-file "$token_file" \
             --output-dir "$out_dir/extra" \
-            --continue-on-error || true
+            --continue-on-error || AUDIT_RC=$?
 
+          DARK_AUDIT_RC=0
+          if x86sim --phone ci-device ui appearance dark; then
+            sleep 2
+            python3 -B scripts/ci/ios_sample_ui_audit.py \
+              --client-dir .uita \
+              --connection "$conn_file" \
+              --token-file "$token_file" \
+              --output-dir "$out_dir/extra-dark" \
+              --showcase-only \
+              --continue-on-error || DARK_AUDIT_RC=$?
+            x86sim --phone ci-device ui appearance light || true
+          fi
+
+          GALLERY_RC=0
           python3 -B scripts/ci/generate_visual_gallery.py \
             --root "$out_dir" \
             --title "Nativra iOS Sample UI Visual Audit (x86sim ${{ inputs.device_class }})" \
             --platform "ios-x86sim-${{ inputs.device_class }}" \
-            --step-summary
+            --step-summary \
+            --fail-on-errors || GALLERY_RC=$?
+
+          echo "Audit exit codes: tour=$TOUR_RC functional=$FUNC_RC audit=$AUDIT_RC dark_audit=$DARK_AUDIT_RC gallery=$GALLERY_RC"
+          if [[ "$TOUR_RC" -ne 0 || "$AUDIT_RC" -ne 0 || "$DARK_AUDIT_RC" -ne 0 || "$GALLERY_RC" -ne 0 || "$FUNC_RC" -eq 2 ]]; then
+            exit 1
+          fi
 
       - name: Scrub temporary Apple SDK/simulator inputs
         if: always()

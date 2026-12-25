@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import io.github.nativra.ui.utils.rememberLiquidGlassEffectsPolicy
 
 @Composable
 actual fun Modifier.adaptiveClickable(
@@ -27,8 +28,10 @@ actual fun Modifier.adaptiveClickable(
     hapticFeedbackEnabled: Boolean,
     onClick: () -> Unit
 ): Modifier {
+    val policy = rememberLiquidGlassEffectsPolicy()
     val isPressed by interactionSource.collectIsPressedAsState()
-    val targetScale = if (isPressed) IOS_BUTTON_SCALE_WHEN_PRESSED else 1f
+    val shouldScale = enabled && isPressed && policy.animatesDeformation
+    val targetScale = if (shouldScale) IOS_BUTTON_SCALE_WHEN_PRESSED else 1f
     val scale by animateFloatAsState(targetValue = targetScale)
 
     return this

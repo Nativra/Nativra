@@ -6,8 +6,31 @@ use jni::JNIEnv;
 use libloading::Library;
 use std::ffi::c_void;
 use std::path::Path;
+use std::sync::OnceLock;
 
 type GetAwt = unsafe extern "system" fn(*mut RawEnv, *mut Awt) -> jboolean;
+
+struct LoadedJawt {
+    _lib: Library,
+    get_awt: GetAwt,
+}
+
+// Keep libjawt.so / jawt.dll loaded for the JVM lifetime instead of repeatedly dlopen/dlclosing
+// a core JDK native runtime library on every parented dialog invocation.
+static JAWT_LIBRARY: OnceLock<Result<LoadedJawt, ()>> = OnceLock::new();
+
+fn load_get_awt(path: &Path) -> Option<GetAwt> {
+    JAWT_LIBRARY
+        .get_or_init(|| {
+            // SAFETY: Resolved exclusively from the owning JDK's java.home.
+            let lib = unsafe { Library::new(path) }.map_err(|_| ())?;
+            let get_awt = *unsafe { lib.get::<GetAwt>(b"JAWT_GetAWT\0") }.map_err(|_| ())?;
+            Ok(LoadedJawt { _lib: lib, get_awt })
+        })
+        .as_ref()
+        .ok()
+        .map(|loaded| loaded.get_awt)
+}
 
 #[repr(C)]
 struct Awt {
@@ -80,8 +103,7 @@ pub(super) fn with_platform_info<T>(
     let unsupported =
         || ParentError::Unsupported("The current AWT runtime has no compatible JAWT bridge");
     // Resolve from the JDK that owns this peer, not from the user's native search path.
-    let lib = unsafe { Library::new(path) }.map_err(|_| unsupported())?;
-    let get_awt = unsafe { lib.get::<GetAwt>(b"JAWT_GetAWT\0") }.map_err(|_| unsupported())?;
+    let get_awt = load_get_awt(&path).ok_or_else(unsupported)?;
     let mut awt = Awt {
         version: 0x0001_0004,
         get_surface: None,

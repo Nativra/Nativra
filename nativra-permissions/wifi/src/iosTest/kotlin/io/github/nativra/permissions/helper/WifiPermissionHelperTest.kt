@@ -77,4 +77,61 @@ class WifiPermissionHelperTest {
         }
         helper.dispose()
     }
+
+    @Test
+    fun overlappingAliasesShareOneProbeAndBackgroundingCancelsAsAppInactive() {
+        var probes = 0
+        var stops = 0
+        lateinit var complete: (PermissionRequestOutcome) -> Unit
+        lateinit var fireBackground: () -> Unit
+        val owner = LocalNetworkProbeOwner(
+            createProbe = {
+                probes++
+                object : LocalNetworkProbe {
+                    override fun start(onResult: (PermissionRequestOutcome) -> Unit) { complete = onResult }
+                    override fun stop() { stops++ }
+                }
+            },
+            isConfigured = { true },
+            isActive = { true },
+            scheduleTimeout = { {} },
+            observeBackground = { cb -> fireBackground = cb; {} },
+            dispatch = { it() },
+        )
+        val wifiAccess = WifiPermissionHelper(dispatch = { it() }, probeOwner = owner)
+        val wifiChange = WifiPermissionHelper(dispatch = { it() }, probeOwner = owner)
+        val wifiNearby = WifiPermissionHelper(dispatch = { it() }, probeOwner = owner)
+        val results = mutableListOf<Boolean>()
+
+        wifiAccess.launchPermissionRequest { results += it }
+        wifiChange.launchPermissionRequest { results += it }
+        wifiNearby.launchPermissionRequest { results += it }
+        assertEquals(1, probes)
+        assertEquals(0, stops)
+
+        complete(PermissionRequestOutcome.Granted)
+        assertEquals(listOf(true, true, true), results)
+        assertEquals(1, stops)
+
+        // Second probe interrupted by app backgrounding reports AppInactive (not Denied/TimedOut).
+        var secondResult: Boolean? = null
+        wifiAccess.launchPermissionRequest { secondResult = it }
+        assertEquals(2, probes)
+        fireBackground()
+        assertEquals(false, secondResult)
+        assertEquals(2, stops)
+        wifiAccess.getPermissionSnapshot {
+            assertEquals(PermissionRequestOutcome.AppInactive, it.details.lastRequest)
+            assertEquals(PermissionAccess.Unknown, it.details.access)
+        }
+
+        // Disposing the last active waiter mid-probe stops the underlying NSNetService immediately.
+        wifiAccess.launchPermissionRequest { error("Disposed waiter must not receive callback") }
+        assertEquals(3, probes)
+        wifiAccess.dispose()
+        wifiChange.dispose()
+        wifiNearby.dispose()
+        assertEquals(3, stops)
+        assertFalse(owner.hasActiveProbe)
+    }
 }

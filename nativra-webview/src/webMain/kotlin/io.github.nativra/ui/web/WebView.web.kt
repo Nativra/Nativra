@@ -154,8 +154,15 @@ internal class BrowserWebViewOwner(
         if (content != null) { load(content); return }
         try {
             when (event) {
-                WebViewNavigator.NavigationEvent.Back -> frame.contentWindow?.history?.back()
-                WebViewNavigator.NavigationEvent.Forward -> frame.contentWindow?.history?.forward()
+                WebViewNavigator.NavigationEvent.Back,
+                WebViewNavigator.NavigationEvent.Forward,
+                -> {
+                    // HTML5 session history is shared across the top-level window and all iframes;
+                    // invoking history.back()/forward() here can unload the host Compose app.
+                    state.errorsForCurrentRequest = listOf(
+                        WebViewError(-3, "Iframe back/forward history navigation is unavailable in browser WebView"),
+                    )
+                }
                 WebViewNavigator.NavigationEvent.Reload -> {
                     try {
                         // Rejections and redirects can leave requestedUrl different from the
@@ -215,8 +222,19 @@ actual class WebViewState actual constructor(webContent: WebContent) {
         val result = try { iframe?.contentWindow?.evaluateScript(script)?.toString() } catch (_: Throwable) { null }
         callback?.invoke(result) // Never interpret a user callback exception as a script exception.
     }
-    var iframe by mutableStateOf<HTMLIFrameElement?>(null)
-        internal set
+    private var attachedIframe: HTMLIFrameElement? = null
+    private var attachmentVersion by mutableStateOf(0L)
+    var iframe: HTMLIFrameElement?
+        get() {
+            attachmentVersion
+            return attachedIframe
+        }
+        internal set(value) {
+            if (attachedIframe !== value) {
+                attachedIframe = value
+                attachmentVersion++
+            }
+        }
     internal var owner: BrowserWebViewOwner? = null
 }
 

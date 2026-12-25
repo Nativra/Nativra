@@ -194,14 +194,29 @@ actual fun rememberFilePickerLauncher(
 }
 
 @OptIn(InternalNativraApi::class)
-private suspend fun NSItemProvider.loadFileRepresentationForTypeIdentifierSuspend(type: FilePickerFileType): KmpFile? =
-    suspendCancellableCoroutine { continuation ->
-        val finished = AtomicInt(0)
-        val identifier = when (type) {
-            FilePickerFileType.Image -> UTTypeImage.identifier
-            FilePickerFileType.Video -> UTTypeMovie.identifier
+private suspend fun NSItemProvider.loadFileRepresentationForTypeIdentifierSuspend(type: FilePickerFileType): KmpFile? {
+    val primary = when (type) {
+        FilePickerFileType.Image -> UTTypeImage.identifier
+        FilePickerFileType.Video -> UTTypeMovie.identifier
+        else -> when {
+            hasItemConformingToTypeIdentifier(UTTypeMovie.identifier) -> UTTypeMovie.identifier
+            hasItemConformingToTypeIdentifier(UTTypeImage.identifier) -> UTTypeImage.identifier
             else -> registeredTypeIdentifiers.firstOrNull() as? String ?: UTTypeImage.identifier
         }
+    }
+    val primaryFile = loadSingleFileRepresentationSuspend(primary)
+    if (primaryFile != null) return primaryFile
+    val fallback = registeredTypeIdentifiers
+        .filterIsInstance<String>()
+        .firstOrNull { id -> id != primary && hasItemConformingToTypeIdentifier(id) }
+        ?: return null
+    return loadSingleFileRepresentationSuspend(fallback)
+}
+
+@OptIn(InternalNativraApi::class)
+private suspend fun NSItemProvider.loadSingleFileRepresentationSuspend(identifier: String): KmpFile? =
+    suspendCancellableCoroutine { continuation ->
+        val finished = AtomicInt(0)
         val progress = loadFileRepresentationForTypeIdentifier(identifier) { url, error ->
             if (!finished.compareAndSet(0, 1)) return@loadFileRepresentationForTypeIdentifier
             // The provider's temporary URL expires as soon as this callback returns. Copy here.
@@ -325,7 +340,6 @@ internal fun createPHPickerConfiguration(
 
         FilePickerFileType.Video -> {
             filterList.add(PHPickerFilter.videosFilter())
-            filterList.add(PHPickerFilter.livePhotosFilter())
         }
 
         else -> {

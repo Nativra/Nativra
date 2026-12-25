@@ -17,7 +17,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import io.github.nativra.core.InternalNativraApi
 import io.github.nativra.io.KmpFile
+import io.github.nativra.io.initializeKmpFileContext
 import java.io.File
 import java.io.IOException
 
@@ -155,12 +157,14 @@ actual val isCameraPickerSupported: Boolean get() = true
 actual fun rememberCameraPickerLauncher(onResult: (KmpFile) -> Unit): CameraPickerLauncher =
     rememberCameraPickerResultLauncher { if (it is CameraPickerResult.Captured) onResult(it.file) }
 
+@OptIn(InternalNativraApi::class)
 @Composable
 actual fun rememberCameraPickerResultLauncher(
     options: CameraPickerOptions,
     onResult: (CameraPickerResult) -> Unit,
 ): CameraPickerLauncher {
     val context = LocalContext.current
+    initializeKmpFileContext(context.applicationContext)
     val currentResult by rememberUpdatedState(onResult)
     val currentOptions by rememberUpdatedState(options)
     val request = rememberSaveable(saver = CameraRequestState.Saver) { CameraRequestState() }

@@ -1,12 +1,14 @@
 package io.github.nativra.ui.tabs
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import io.github.nativra.ui.ExperimentalNativraUiApi
 
@@ -25,7 +27,7 @@ actual fun AdaptiveTabRow(
     unselectedContentColor: Color,
     contentPadding: PaddingValues,
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val resolvedTrackColor = if (containerColor.isSpecified) {
         containerColor
     } else if (isDark) {
@@ -50,9 +52,9 @@ actual fun AdaptiveTabRow(
     val resolvedUnselectedColor = if (unselectedContentColor.isSpecified) {
         unselectedContentColor
     } else if (isDark) {
-        Color(0xFF9A9DA8)
+        Color(0xFFB4B7C2)
     } else {
-        Color(0xFF6E7582)
+        Color(0xFF3C3C43)
     }
 
     SegmentedPillTabRow(
@@ -81,5 +83,7 @@ actual fun AdaptiveTabRow(
         unselectedContentColor = resolvedUnselectedColor,
         contentPadding = contentPadding,
         tabIndication = null,
+        trackShape = CircleShape,
+        pillShape = CircleShape,
     )
 }

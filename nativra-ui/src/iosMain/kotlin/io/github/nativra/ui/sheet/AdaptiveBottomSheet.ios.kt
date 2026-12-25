@@ -1,7 +1,6 @@
 // Modified for nativra (2026-10-24): correctness, lifecycle, testing and build hardening.
 package io.github.nativra.ui.sheet
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -9,10 +8,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalAbsoluteTonalElevation
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.isFinite
+import io.github.nativra.ui.utils.isDark
 import io.github.nativra.ui.utils.surfaceColorAtElevation
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,6 +66,7 @@ actual fun AdaptiveBottomSheet(
     val contentColorState = rememberUpdatedState(contentColor)
     val tonalElevationState = rememberUpdatedState(tonalElevation)
     val contentState = rememberUpdatedState(content)
+    val contentWindowInsetsState = rememberUpdatedState(contentWindowInsets)
     val onDismissRequestState = rememberUpdatedState(onDismissRequest)
 
     val defaultSheetShape = BottomSheetDefaults.ExpandedShape
@@ -78,8 +81,6 @@ actual fun AdaptiveBottomSheet(
         }
     }
 
-    val isDark = isSystemInDarkTheme()
-
     val absoluteElevation = LocalAbsoluteTonalElevation.current + tonalElevation
 
     val containerColorAtElevation =
@@ -87,6 +88,12 @@ actual fun AdaptiveBottomSheet(
             color = containerColor,
             elevation = absoluteElevation
         )
+
+    val isDark = if (containerColorAtElevation.alpha > 0.01f) {
+        isDark(containerColorAtElevation)
+    } else {
+        isDark(MaterialTheme.colorScheme.surface)
+    }
 
     val sheetManager = remember(currentUIViewController, adaptiveSheetState) {
         BottomSheetManager(
@@ -125,7 +132,9 @@ actual fun AdaptiveBottomSheet(
                                     Modifier.fillMaxWidth()
                                 }
                                 Column(
-                                    modifier = widthModifier.then(modifierState.value),
+                                    modifier = widthModifier
+                                        .windowInsetsPadding(contentWindowInsetsState.value.invoke())
+                                        .then(modifierState.value),
                                     content = contentState.value,
                                 )
                             }
@@ -149,8 +158,12 @@ actual fun AdaptiveBottomSheet(
      * Update ios sheet manager properties
      */
 
+    LaunchedEffect(sheetManager, dragHandle != null) {
+        sheetManager.applyShowDragHandle(dragHandle != null)
+    }
+
     LaunchedEffect(sheetManager, layoutDirection) {
-        sheetManager.layoutDirection = layoutDirection
+        sheetManager.applyLayoutDirection(layoutDirection)
     }
 
     LaunchedEffect(sheetManager, isDark) {
@@ -166,15 +179,7 @@ actual fun AdaptiveBottomSheet(
     }
 
     /**
-     * Show sheet on init
-     */
-
-    LaunchedEffect(adaptiveSheetState, sheetManager) {
-        adaptiveSheetState.show()
-    }
-
-    /**
-     * Hide sheet on dispose
+     * Bind native manager before show() and hide sheet on dispose
      */
 
     DisposableEffect(adaptiveSheetState, sheetManager) {
@@ -183,5 +188,13 @@ actual fun AdaptiveBottomSheet(
             adaptiveSheetState.detach(sheetManager)
             sheetManager.dispose()
         }
+    }
+
+    /**
+     * Show sheet on init
+     */
+
+    LaunchedEffect(adaptiveSheetState, sheetManager) {
+        adaptiveSheetState.show()
     }
 }

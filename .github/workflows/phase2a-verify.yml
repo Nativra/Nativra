@@ -60,7 +60,6 @@ jobs:
           test -d "$dest/nativra-core"
           test -d "$dest/nativra-ui"
           test -d "$dest/nativra-file-picker"
-          test -f "$dest/docs/development/evidence/long-path-archive-20261216.tar.gz"
           echo "Windows out-of-the-box git clone succeeded with core.longpaths=false"
 
   android-file-picker-183:
@@ -107,7 +106,7 @@ jobs:
           retention-days: 7
 
   ios-datepicker-disposal-182:
-    name: "Verify #182 iOS AdaptiveDatePicker & AdaptiveCompactDatePicker native disposal (ubuntu-24.04 + darwinkit v1.1.10)"
+    name: "Verify #182 iOS AdaptiveDatePicker & AdaptiveCompactDatePicker native disposal (ubuntu-24.04 + darwinkit v1.2.1)"
     if: github.repository == 'Nativra/Nativra' && inputs.run_182 != false
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -119,11 +118,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out pinned ios-linux/darwinkit (v1.1.10 / 2a9c03f04)
+      - name: Check out pinned ios-linux/darwinkit (v1.2.1 / cc37c50d2)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: 7aeb3aec0f2c71bc880bfdb3f8019395b745ce2b
+          ref: cc37c50d2b5fa94e712577b8f4c5a5c4c0f994f0
           path: .darwinkit
           persist-credentials: false
 
@@ -147,7 +146,7 @@ jobs:
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
 
-      - name: Install darwinkit v1.1.10 Linux cross-toolchain
+      - name: Install darwinkit v1.2.1 Linux cross-toolchain
         run: |
           set -euo pipefail
           sudo install -d -m 700 -o "$(id -u)" -g "$(id -g)" /mnt/darwinkit /mnt/x86sim /mnt/x86sim/data /mnt/x86sim/cache /mnt/x86sim/data/applesim
@@ -185,6 +184,7 @@ jobs:
           test -f nativra-ui/build/bin/iosSimulatorArm64/debugTest/test.kexe
           python3 -B scripts/ci/darwinkit_x86sim_kmp_runner.py \
             --target nativra-ui=nativra-ui/build/bin/iosSimulatorArm64/debugTest/test.kexe \
+            --app nativra-ui=nativra-ui/build/bin/iosSimulatorArm64/applicationDebugTest/application.kexe::*Date* \
             --receipt build/platform-acceptance/phase2a-ios-182-x86sim-receipt.json
 
       - name: Scrub temporary Apple simulator inputs

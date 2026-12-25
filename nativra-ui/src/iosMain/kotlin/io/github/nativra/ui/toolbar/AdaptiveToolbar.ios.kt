@@ -2,6 +2,7 @@
 package io.github.nativra.ui.toolbar
 
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -13,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import io.github.nativra.ui.ExperimentalNativraUiApi
 import io.github.nativra.ui.navigation.NativeBar
 import io.github.nativra.ui.navigation.UIKitUIBarButtonItem
+import io.github.nativra.ui.utils.applyTheme
+import io.github.nativra.ui.utils.isDark
 import io.github.nativra.ui.utils.isIOS26OrAbove
 
 @ExperimentalNativraUiApi
@@ -41,11 +44,13 @@ actual fun AdaptiveToolbar(
 private fun NativeToolbar(modifier: Modifier, items: List<UIKitUIBarButtonItem>) {
     val density = LocalDensity.current.density
     val direction = LocalLayoutDirection.current
+    val darkTheme = isDark(MaterialTheme.colorScheme.surface)
     val manager = remember { ToolbarManager() }
     DisposableEffect(manager) { onDispose { manager.release() } }
     SideEffect {
         manager.applyLayoutDirection(direction)
+        manager.toolbar.applyTheme(darkTheme)
         manager.update(items, density, direction)
     }
-    NativeBar(manager.toolbar, 44.dp, modifier)
+    NativeBar(manager.toolbar, 44.dp, modifier, onRelease = { manager.release() })
 }

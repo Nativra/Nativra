@@ -33,9 +33,13 @@ internal class DesktopPreviewStaging(
 
         val parent = directory ?: createDirectory().also { directory = it }
         val staged = parent.resolve("preview-${UUID.randomUUID()}.$extension")
-        if (retained.size == RETAINED_DESKTOP_PREVIEWS) {
-            Files.deleteIfExists(retained.first())
-            retained.removeFirst()
+        if (retained.size >= RETAINED_DESKTOP_PREVIEWS) {
+            // Windows viewers may hold open handles on older previews; evict the first
+            // deletable entry instead of failing all future previews.
+            val removableIndex = retained.indexOfFirst { runCatching { Files.deleteIfExists(it) }.isSuccess }
+            if (removableIndex >= 0) {
+                retained.removeAt(removableIndex)
+            }
         }
 
         val mode = "rw-------"

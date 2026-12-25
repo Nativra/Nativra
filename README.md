@@ -77,8 +77,8 @@ nativra-webview = { module = "io.github.nativra:nativra-webview", version.ref = 
 > [current-identity.json](docs/migration/current-identity.json).
 
 Current contained work: [verified iOS memory-safety and Coil lifecycle fix](docs/development/native-io-verification.md).
-**17 issues closed** as observed on2026-10-27, including [#4](https://github.com/Nativra/Nativra/issues/4)
-after reviewed47/47 native simulator tests and [#5's Android saver fix](docs/development/android-saver-verification.md).
+**17 issues closed** as observed on 2026-10-27, including [#4](https://github.com/Nativra/Nativra/issues/4)
+after reviewed 47/47 native simulator tests and [#5's Android saver fix](docs/development/android-saver-verification.md).
 This is a current development count;
 the migration counts below are historical snapshots.
 Specific verified fixes are not whole-library, native/device or release certification.

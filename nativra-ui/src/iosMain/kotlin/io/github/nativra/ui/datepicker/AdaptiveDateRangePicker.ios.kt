@@ -115,10 +115,11 @@ actual fun AdaptiveDateRangePicker(
                 factory = { backend.view },
                 onRelease = { backend.dispose() },
                 properties = UIKitInteropProperties(
-                    interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                    interactionMode = UIKitInteropInteractionMode.Cooperative(),
+                    placedAsOverlay = true,
                 ),
                 modifier = Modifier
-                    .background(colors.containerColor)
+                    .then(if (colors.containerColor.alpha > 0f) Modifier.background(colors.containerColor) else Modifier)
                     .fillMaxWidth()
                     .aspectRatio(aspectRatio),
             )

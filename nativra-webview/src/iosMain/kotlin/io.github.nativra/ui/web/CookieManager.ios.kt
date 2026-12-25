@@ -26,6 +26,7 @@ public actual class CookieManager internal constructor(
         validateCookieHost(cookie, request.host!!, request.scheme.equals("https", true))
         val expires = cookie.expiresDate?.let { epoch ->
             NSDateFormatter().apply {
+                calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian)
                 locale = NSLocale(localeIdentifier = "en_US_POSIX")
                 timeZone = NSTimeZone.timeZoneForSecondsFromGMT(0)
                 dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"

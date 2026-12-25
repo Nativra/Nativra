@@ -81,7 +81,7 @@ actual class AdaptiveDatePickerState actual constructor(
     @Deprecated(
         message = "Use selectedDateMillis property instead",
         replaceWith = ReplaceWith("selectedDateMillis = dateMillis"),
-        level = DeprecationLevel.ERROR,
+        level = DeprecationLevel.WARNING,
     )
     actual fun setSelection(
         @Suppress("AutoBoxing") dateMillis: Long?,
@@ -100,6 +100,7 @@ actual class AdaptiveDatePickerState actual constructor(
     actual var selectableDates: SelectableDates
         get() = selectableDatesState.value
         set(value) {
+            if (selectableDatesState.value == value) return
             selectableDatesState.value = value
             snapSelectionToSelectable()
         }

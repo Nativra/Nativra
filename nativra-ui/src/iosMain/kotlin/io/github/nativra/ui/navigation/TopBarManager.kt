@@ -40,6 +40,7 @@ import platform.UIKit.UINavigationBarDelegateProtocol
 import platform.UIKit.UINavigationItem
 import platform.UIKit.UIBarPositionTop
 import platform.UIKit.UIBarPositioningProtocol
+import platform.UIKit.UIEdgeInsetsMake
 import platform.UIKit.setAccessibilityLabel
 import platform.darwin.NSObject
 import platform.objc.sel_registerName
@@ -78,7 +79,22 @@ internal class TopBarManager(
     init {
         navBar.opaque = false
         navBar.backgroundColor = UIColor.clearColor
+        // Standalone UINavigationBar defaults to 8pt horizontal layoutMargins,
+        // which shifts Large Titles too close to the screen edge. Align to Apple's
+        // standard 16pt horizontal margin.
+        navBar.layoutMargins = UIEdgeInsetsMake(0.0, 16.0, 0.0, 16.0)
         navBar.delegate = delegate
+    }
+
+    fun release() {
+        navBar.delegate = null
+        navBar.setItems(emptyList<UINavigationItem>(), animated = false)
+        leadingActionHandlers = emptyList()
+        trailingActionHandlers = emptyList()
+        currentLeadingItems = emptyList()
+        currentTrailingItems = emptyList()
+        currentTitle = null
+        currentConfiguration = null
     }
 
     fun update(

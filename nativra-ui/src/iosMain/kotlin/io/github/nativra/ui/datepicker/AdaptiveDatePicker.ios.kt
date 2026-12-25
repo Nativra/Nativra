@@ -9,6 +9,7 @@ import androidx.compose.material3.DatePickerColors
 import androidx.compose.material3.DatePickerFormatter
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalAbsoluteTonalElevation
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -16,11 +17,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
 import io.github.nativra.core.InternalNativraApi
+import io.github.nativra.ui.utils.isDark
 import io.github.nativra.ui.utils.surfaceColorAtElevation
 import kotlinx.cinterop.ExperimentalForeignApi
 
@@ -38,12 +41,13 @@ actual fun AdaptiveDatePicker(
     showModeToggle: Boolean,
     colors: DatePickerColors
 ) {
+    val presentation = when (state.initialUIKitDisplayMode) {
+        UIKitDisplayMode.Picker -> IosDatePickerPresentation.Inline
+        else -> IosDatePickerPresentation.Wheels
+    }
     val datePickerManager = rememberDatePickerManager(
         state = state,
-        presentation = when (state.initialUIKitDisplayMode) {
-            UIKitDisplayMode.Picker -> IosDatePickerPresentation.Inline
-            else -> IosDatePickerPresentation.Wheels
-        },
+        presentation = presentation,
     )
 
     DisposableEffect(datePickerManager) {
@@ -67,10 +71,18 @@ actual fun AdaptiveDatePicker(
                 },
                 onRelease = { datePickerManager.dispose() },
                 properties = UIKitInteropProperties(
-                    interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                    // Inline calendar uses taps/horizontal month paging; Cooperative lets enclosing
+                    // Compose verticalScroll containers scroll smoothly past the calendar instead of
+                    // trapping vertical drags. Keep NonCooperative for Wheels drum dragging.
+                    interactionMode = if (presentation == IosDatePickerPresentation.Inline) {
+                        UIKitInteropInteractionMode.Cooperative()
+                    } else {
+                        UIKitInteropInteractionMode.NonCooperative
+                    },
+                    placedAsOverlay = true,
                 ),
                 modifier = Modifier
-                    .background(colors.containerColor)
+                    .then(if (colors.containerColor.alpha > 0f) Modifier.background(colors.containerColor) else Modifier)
                     .fillMaxWidth()
                     .then(
                         if (datePickerManager.aspectRatio.isFinite() && datePickerManager.aspectRatio > 0f)
@@ -117,13 +129,20 @@ internal fun SyncNativeDatePicker(
     manager: DatePickerManager,
     colors: DatePickerColors,
     enabled: Boolean,
+    overrideContainerColor: Color? = null,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val absoluteElevation = LocalAbsoluteTonalElevation.current
-    val containerColorAtElevation = surfaceColorAtElevation(
-        color = colors.containerColor,
-        elevation = absoluteElevation,
-    )
+    val isDarkTheme = isDark(MaterialTheme.colorScheme.surface)
+    val baseContainerColor = overrideContainerColor ?: colors.containerColor
+    val containerColorAtElevation = if (baseContainerColor.alpha <= 0.01f) {
+        baseContainerColor
+    } else {
+        surfaceColorAtElevation(
+            color = baseContainerColor,
+            elevation = absoluteElevation,
+        )
+    }
 
     LaunchedEffect(manager, layoutDirection) {
         manager.applyLayoutDirection(layoutDirection)
@@ -149,11 +168,12 @@ internal fun SyncNativeDatePicker(
         manager.setEnabled(enabled)
     }
 
-    LaunchedEffect(manager, colors, containerColorAtElevation) {
+    LaunchedEffect(manager, colors, containerColorAtElevation, isDarkTheme) {
         manager.applyColors(
             containerColor = containerColorAtElevation,
             dayContentColor = colors.dayContentColor,
             selectedDayContainerColor = colors.selectedDayContainerColor,
+            isDarkTheme = isDarkTheme,
         )
     }
 }

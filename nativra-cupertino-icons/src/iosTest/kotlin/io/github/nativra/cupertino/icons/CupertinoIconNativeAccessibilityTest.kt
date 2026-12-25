@@ -340,7 +340,7 @@ class CupertinoIconsTestApplicationDelegate : UIResponder, UIApplicationDelegate
 }
 
 fun cupertinoIconsSimulatorMain(args: Array<String>) {
-    val filtered = args + "--ktest_negative_filter=*.CupertinoIconNativeAccessibilityTest*"
+    val filtered = args + "--ktest_negative_gradle_filter=*.CupertinoIconNativeAccessibilityTest*"
     exitProcess(testLauncherEntryPoint(filtered))
 }
 

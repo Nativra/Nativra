@@ -1,5 +1,6 @@
 package io.github.nativra.ui.slider
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.runtime.Composable
@@ -7,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -62,8 +62,8 @@ internal fun SliderLayout(
             Constraints(minWidth = trackWidth, maxWidth = trackWidth, maxHeight = constraints.maxHeight)
         )
         val height = constraints.constrainHeight(max(thumbPlaceable.height, trackPlaceable.height))
-        measuredWidth = width
-        measuredThumbWidth = thumbPlaceable.width
+        if (measuredWidth != width) measuredWidth = width
+        if (measuredThumbWidth != thumbPlaceable.width) measuredThumbWidth = thumbPlaceable.width
         layout(width, height) {
             trackPlaceable.placeRelative(thumbPlaceable.width / 2, (height - trackPlaceable.height) / 2)
             thumbPlaceable.placeRelative((trackWidth * fraction).roundToInt(), (height - thumbPlaceable.height) / 2)

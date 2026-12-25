@@ -91,7 +91,7 @@ internal fun extractNativeLibrary(
     }
     if (hasIdenticalContent(target, bytes)) return target
 
-    val tempFile = Files.createTempFile(cache, TEMP_PREFIX, TEMP_SUFFIX, privateCacheCreationAttribute(cache))
+    val tempFile = Files.createTempFile(cache, TEMP_PREFIX, TEMP_SUFFIX, privateCacheCreationAttribute(cache, directory = false))
     var keepTemporary = false
     try {
         checkPrivateCacheOwnerAndWrites(tempFile)
@@ -227,7 +227,7 @@ private fun setOwnerOnlyPermissions(path: Path) {
     checkPrivateCacheOwnerAndWrites(path)
 }
 
-private fun privateCacheCreationAttribute(parent: Path): FileAttribute<*> =
+private fun privateCacheCreationAttribute(parent: Path, directory: Boolean = true): FileAttribute<*> =
     if (Files.getFileStore(parent).supportsFileAttributeView("posix")) {
         PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"))
     } else {
@@ -236,14 +236,20 @@ private fun privateCacheCreationAttribute(parent: Path): FileAttribute<*> =
         }
         object : FileAttribute<List<AclEntry>> {
             override fun name() = "acl:acl"
-            override fun value() = privateCacheAcl()
+            override fun value() = privateCacheAcl(directory)
         }
     }
 
-private fun privateCacheAcl(): List<AclEntry> = listOf(AclEntry.newBuilder()
-    .setType(AclEntryType.ALLOW).setPrincipal(processFileOwner)
-    .setPermissions(EnumSet.allOf(AclEntryPermission::class.java))
-    .setFlags(AclEntryFlag.FILE_INHERIT, AclEntryFlag.DIRECTORY_INHERIT).build())
+private fun privateCacheAcl(directory: Boolean = true): List<AclEntry> {
+    val builder = AclEntry.newBuilder()
+        .setType(AclEntryType.ALLOW)
+        .setPrincipal(processFileOwner)
+        .setPermissions(EnumSet.allOf(AclEntryPermission::class.java))
+    if (directory) {
+        builder.setFlags(AclEntryFlag.FILE_INHERIT, AclEntryFlag.DIRECTORY_INHERIT)
+    }
+    return listOf(builder.build())
+}
 
 private val CACHE_MUTATION_PERMISSIONS = setOf(AclEntryPermission.WRITE_DATA, AclEntryPermission.APPEND_DATA,
     AclEntryPermission.DELETE, AclEntryPermission.DELETE_CHILD, AclEntryPermission.WRITE_ATTRIBUTES,

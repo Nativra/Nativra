@@ -79,11 +79,11 @@ internal class IOSPermissionBatchOwner(
             val state = byPermission.getValue(permission)
             val representative = stepsByPermission.getValue(permission).representative
             when {
-                permission != representative -> state.resolveAuthorization(true) { callback(Result.success(it)) }
                 authorization.isFailure -> {
                     state.failAuthorization()
                     callback(Result.success(false))
                 }
+                permission != representative -> state.resolveAuthorization(true) { callback(Result.success(it)) }
                 else -> state.resolveAuthorization(authorization.getOrThrow()) { callback(Result.success(it)) }
             }
         },
@@ -98,7 +98,9 @@ internal class IOSPermissionBatchOwner(
         batch.dispose()
         try {
             retirePermissionOwners(
-                authorizationOwners.values.map { it::dispose } + states.map { it::dispose },
+                // Dispose states BEFORE authorizationOwners so cancelling an in-flight
+                // authorization cannot synchronously invoke callbacks on live states.
+                states.map { it::dispose } + authorizationOwners.values.map { it::dispose },
             ) { it() }
         } finally {
             operationJob.cancel()

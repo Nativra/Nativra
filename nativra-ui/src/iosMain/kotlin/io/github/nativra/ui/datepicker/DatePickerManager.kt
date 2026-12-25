@@ -78,6 +78,7 @@ class DatePickerManager internal constructor(
                 style = presentation.toUIDatePickerStyle(),
                 onSelectionChanged = onNativeSelectionChanged,
                 resolveSelection = resolveSelection,
+                onCompactSizeChanged = { remeasureCompactView() },
             )
         }
 
@@ -93,7 +94,7 @@ class DatePickerManager internal constructor(
      * Intrinsic size of the native view in points, which equal dp on iOS. The compact picker
      * resizes with its date label, so it is measured again after every selection change.
      */
-    internal var viewSize: DpSize by mutableStateOf(backend.view.currentSize())
+    internal var viewSize: DpSize by mutableStateOf(measurePreferredSize(backend.view))
         private set
 
     init {
@@ -106,9 +107,11 @@ class DatePickerManager internal constructor(
         containerColor: Color,
         dayContentColor: Color,
         selectedDayContainerColor: Color,
+        isDarkTheme: Boolean = !isDark(dayContentColor),
     ) {
         if (disposed) return
-        applyTheme(isDark = !isDark(dayContentColor))
+        val dark = if (containerColor.alpha > 0.01f) !isDark(dayContentColor) else isDarkTheme
+        applyTheme(isDark = dark)
         backend.applyColors(
             containerColor = containerColor.toUIColor(),
             selectedDayContainerColor = selectedDayContainerColor.toUIColor(),
@@ -150,7 +153,7 @@ class DatePickerManager internal constructor(
     private fun remeasureCompactView() {
         if (disposed || presentation != IosDatePickerPresentation.Compact) return
         backend.view.sizeToFit()
-        viewSize = backend.view.currentSize()
+        viewSize = measurePreferredSize(backend.view)
     }
 
     internal fun setEnabled(enabled: Boolean) {
@@ -171,6 +174,9 @@ private fun IosDatePickerPresentation.toUIDatePickerStyle(): UIDatePickerStyle =
         IosDatePickerPresentation.Wheels -> UIDatePickerStyle.UIDatePickerStyleWheels
         IosDatePickerPresentation.Compact -> UIDatePickerStyle.UIDatePickerStyleCompact
     }
+
+private fun measurePreferredSize(view: UIView): DpSize =
+    if (view is CompactDatePickerContainer) view.measureCompactSize() else view.currentSize()
 
 private fun UIView.currentSize(): DpSize =
     frame.useContents { DpSize(size.width.dp, size.height.dp) }

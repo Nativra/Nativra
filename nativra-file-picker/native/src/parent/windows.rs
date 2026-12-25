@@ -443,18 +443,29 @@ fn show_on_owner(parent: &Arc<Parent>, config: &DialogConfig, guard: &Arc<Reques
             succeeded("SetFileName", dlg.SetFileName(wide(name)?.as_ptr()))?;
         }
         if let Some(directory) = &config.initial_directory {
-            let mut item = null_mut();
-            succeeded(
-                "SHCreateItemFromParsingName",
-                SHCreateItemFromParsingName(
-                    wide(directory)?.as_ptr(),
+            let normalized = directory.replace('/', "\\");
+            let path = std::path::Path::new(&normalized);
+            if path.is_dir() {
+                let resolved = std::fs::canonicalize(path)
+                    .ok()
+                    .and_then(|p| {
+                        let s = p.to_string_lossy().into_owned();
+                        Some(s.strip_prefix(r"\\?\").unwrap_or(&s).to_owned())
+                    })
+                    .unwrap_or(normalized);
+                let mut item = null_mut();
+                if SHCreateItemFromParsingName(
+                    wide(&resolved)?.as_ptr(),
                     null_mut(),
                     &IShellItem::uuidof(),
                     &mut item,
-                ),
-            )?;
-            let item = Com::<IShellItem>::from_out(item.cast())?;
-            succeeded("SetFolder", dlg.SetFolder(item.as_ptr()))?;
+                ) >= 0
+                {
+                    if let Ok(item) = Com::<IShellItem>::from_out(item.cast()) {
+                        let _ = dlg.SetFolder(item.as_ptr());
+                    }
+                }
+            }
         }
         if !config.extensions.is_empty() {
             let name = wide("Selected types")?;

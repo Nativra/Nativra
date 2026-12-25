@@ -25,12 +25,23 @@ internal class AndroidPermissionObservation(private val context: Context) {
         else -> PermissionRequestHistory.Unknown
     }
 
+    @Volatile
+    private var cachedDeclarations: Set<String>? = null
+    @Volatile
+    private var declarationsLoaded = false
+
     @Suppress("DEPRECATION")
-    private fun declarations(): Set<String>? = try {
-        context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
-            .requestedPermissions.orEmpty().toSet()
-    } catch (_: PackageManager.NameNotFoundException) {
-        null
+    private fun declarations(): Set<String>? {
+        if (declarationsLoaded) return cachedDeclarations
+        val loaded = try {
+            context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+                .requestedPermissions.orEmpty().toSet()
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+        cachedDeclarations = loaded
+        declarationsLoaded = true
+        return loaded
     }
 
     @Suppress("DEPRECATION")
@@ -44,8 +55,21 @@ internal class AndroidPermissionObservation(private val context: Context) {
         null
     }
 
-    fun plan(permissions: List<Permission>) = AndroidPermissionRequestPlan(
-        permissions, Build.VERSION.SDK_INT, context.applicationInfo.targetSdkVersion,
-        declarations(), locationEnabled(), ::history,
-    )
+    fun plan(permissions: List<Permission>): AndroidPermissionRequestPlan {
+        val needsLocationObservation = permissions.any {
+            it.name in LOCATION_PERMISSION_NAMES
+        }
+        return AndroidPermissionRequestPlan(
+            permissions,
+            Build.VERSION.SDK_INT,
+            context.applicationInfo.targetSdkVersion,
+            if (needsLocationObservation) declarations() else null,
+            if (needsLocationObservation) locationEnabled() else null,
+            ::history,
+        )
+    }
+
+    private companion object {
+        val LOCATION_PERMISSION_NAMES = setOf("FineLocation", "CoarseLocation", "BackgroundLocation")
+    }
 }

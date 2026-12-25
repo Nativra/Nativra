@@ -79,7 +79,10 @@ internal class CameraPickerLauncherIosImpl(
         // UIKit construction, delegate assignment and presentation all happen on Main, not only present().
         val request = Request(currentOptions)
         val picker = UIImagePickerController().apply { sourceType = source; allowsEditing = false }
-        val delegate = object : NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
+        val delegate = object : NSObject(),
+            UIImagePickerControllerDelegateProtocol,
+            UINavigationControllerDelegateProtocol,
+            UIAdaptivePresentationControllerDelegateProtocol {
             override fun imagePickerController(picker: UIImagePickerController, didFinishPickingMediaWithInfo: Map<Any?, Any?>) = onCameraMain {
                 if (active !== request || request.processing) return@onCameraMain
                 request.processing = true // Claim every terminal input, including a missing image.
@@ -99,12 +102,26 @@ internal class CameraPickerLauncherIosImpl(
                 request.processing = true
                 finish(request, CameraPickerResult.Cancelled)
             }
+            override fun presentationControllerDidDismiss(presentationController: UIPresentationController) = onCameraMain {
+                if (active !== request || request.processing) return@onCameraMain
+                request.processing = true
+                // Sheet was already interactively swiped away by UIKit; clear native handles
+                // directly without issuing a redundant dismissViewControllerAnimated call.
+                active = null
+                request.picker?.presentationController?.delegate = null
+                request.picker?.delegate = null
+                request.picker = null
+                request.delegate = null
+                if (!disposed) onResult(CameraPickerResult.Cancelled)
+            }
         }
         request.picker = picker
         request.delegate = delegate
         picker.delegate = delegate
+        picker.presentationController?.delegate = delegate
         active = request
         viewController.presentViewController(picker, true) {
+            picker.presentationController?.delegate = delegate
             request.presentationCompleted = true
             advanceDismissal(request)
         }
@@ -157,8 +174,10 @@ internal class CameraPickerLauncherIosImpl(
         }
         if (!request.presentationCompleted || request.dismissalStarted) return
         request.dismissalStarted = true // Claim before UIKit; its completion may be synchronous.
+        picker.presentationController?.delegate = null
         picker.delegate = null
         picker.dismissViewControllerAnimated(request.dismissAnimated) {
+            picker.presentationController?.delegate = null
             picker.delegate = null
             request.picker = null
             request.delegate = null

@@ -376,7 +376,7 @@ private fun HomeTabContent(
 private fun FavoriteTabContent(
     paddingValues: PaddingValues,
 ) {
-    val iosRed = Color(0xFFFF2D55)
+    val iosRed = Color(0xFFD70015)
     val surfaceVariantColor = MaterialTheme.colorScheme.surfaceVariant
     val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -857,23 +857,14 @@ fun NavigationBarScreen(
             AdaptiveTopBar(
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    AdaptiveIconButton(
+                        onClick = { navigateBack() }
                     ) {
-                        AdaptiveIconButton(
-                            onClick = { navigateBack() }
-                        ) {
-                            Icon(
-                                Icons.Filled.ArrowBackIosNew,
-                                contentDescription = "Back",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        Text(
-                            text = "Back",
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.bodyMedium
+                        Icon(
+                            Icons.Filled.ArrowBackIosNew,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 },

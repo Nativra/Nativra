@@ -8,17 +8,32 @@ import io.github.nativra.permissions.*
 import platform.Contacts.*
 
 internal class ContactPermissionHelper : PermissionSnapshotHelper {
-    private val store = CNContactStore()
+    private val store by lazy { CNContactStore() }
     private var outcome: PermissionRequestOutcome? = null
+
     override fun launchPermissionRequest(onPermissionResult: (Boolean) -> Unit) {
         outcome = null
         handleLaunchPermissionRequest(onPermissionResult) {
-            store.requestAccessForEntityType(CNEntityType.CNEntityTypeContacts) { _, error ->
+            store.requestAccessForEntityType(CNEntityType.CNEntityTypeContacts) { granted, error ->
                 runOnPermissionMainThread {
+                    val status = CNContactStore.authorizationStatusForEntityType(CNEntityType.CNEntityTypeContacts)
                     if (error != null) {
-                        outcome = PermissionRequestOutcome.Failed
+                        // Apple passes CNErrorCodeAuthorizationDenied (code 100 in CNErrorDomain)
+                        // on ordinary user denial. Inspect the live authorization status so user
+                        // denial / restriction is not misclassified as PermissionRequestOutcome.Failed.
+                        outcome = when (status) {
+                            CNAuthorizationStatusDenied -> PermissionRequestOutcome.Denied
+                            CNAuthorizationStatusRestricted -> PermissionRequestOutcome.Restricted
+                            else -> if (error.domain == CNErrorDomain && error.code == 100L) {
+                                PermissionRequestOutcome.Denied
+                            } else {
+                                PermissionRequestOutcome.Failed
+                            }
+                        }
                         onPermissionResult(false)
-                    } else getPermissionSnapshot { onPermissionResult(it.status.isGranted) }
+                    } else {
+                        getPermissionSnapshot { onPermissionResult(granted && it.status.isGranted) }
+                    }
                 }
             }
         }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,8 +42,11 @@ actual fun rememberContactPickerLauncher(onResult: (ContactPickerResult) -> Unit
         }
         readingContact.value = true
         scope.launch {
-            val result = withContext(Dispatchers.IO) { readContactPickerResult(context, uri) }
-            readingContact.value = false
+            val result = try {
+                withContext(Dispatchers.IO) { readContactPickerResult(context, uri) }
+            } finally {
+                readingContact.value = false
+            }
             callback(result)
         }
     }
@@ -72,6 +76,8 @@ internal fun readContactPickerResult(context: Context, uri: Uri): ContactPickerR
     val canReadContacts = context.checkSelfPermission(Manifest.permission.READ_CONTACTS) ==
         PackageManager.PERMISSION_GRANTED
     ContactPickerResult.Success(readPickedContact(context.contentResolver, uri, canReadContacts))
+} catch (cancellation: CancellationException) {
+    throw cancellation
 } catch (failure: Exception) {
     ContactPickerResult.Error("Could not read the selected contact", failure)
 }

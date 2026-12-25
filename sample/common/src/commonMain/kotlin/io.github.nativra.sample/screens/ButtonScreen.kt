@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -22,6 +23,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -114,7 +116,7 @@ fun ButtonScreen(
                                 tintColor = Color.Unspecified,
                                 surfaceColor = Color.Unspecified,
                                 contentColor = onSurface,
-                                disabledContentColor = onSurface.copy(alpha = 0.4f),
+                                disabledContentColor = onSurface.copy(alpha = 0.55f),
                             ),
                         ) {
                             Text("Filled Glass")
@@ -127,7 +129,7 @@ fun ButtonScreen(
                                 tintColor = Color.Unspecified,
                                 surfaceColor = Color.Unspecified,
                                 contentColor = onSurface,
-                                disabledContentColor = onSurface.copy(alpha = 0.4f),
+                                disabledContentColor = onSurface.copy(alpha = 0.55f),
                             ),
                         ) {
                             Text("Filled Disabled")
@@ -179,6 +181,67 @@ fun ButtonScreen(
                             imageVector = Icons.Outlined.Favorite,
                             contentDescription = "Disabled",
                         )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Icon buttons on colored banners (#184 visual QA)
+            SectionCard(title = "Icon Buttons on Colored Banners") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = "Primary banner",
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            AdaptiveIconButton(
+                                onClick = { lastAction = "Clicked Primary Banner Share" },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Share,
+                                    contentDescription = "Primary Banner Share",
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                )
+                            }
+                        }
+                    }
+
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = "Alert banner",
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            AdaptiveIconButton(
+                                onClick = { lastAction = "Clicked Alert Banner Favorite" },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Favorite,
+                                    contentDescription = "Alert Banner Favorite",
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            }
+                        }
                     }
                 }
             }

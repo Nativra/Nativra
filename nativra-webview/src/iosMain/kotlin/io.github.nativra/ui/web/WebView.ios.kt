@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
+import platform.UIKit.UIScreen
 import platform.UIKit.UISemanticContentAttributeForceLeftToRight
 import platform.UIKit.UISemanticContentAttributeForceRightToLeft
 import io.github.nativra.ui.web.helper.NSKeyValueObservingProtocol
@@ -29,6 +30,7 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSMutableURLRequest
 import platform.Foundation.NSError
 import platform.Foundation.addObserver
+import platform.Foundation.allHTTPHeaderFields
 import platform.Foundation.removeObserver
 import platform.WebKit.*
 import platform.darwin.NSObject
@@ -37,6 +39,8 @@ import platform.darwin.dispatch_get_main_queue
 import platform.Foundation.NSThread
 import platform.Foundation.setValue
 import platform.CoreGraphics.CGRectMake
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.ref.WeakReference
 
 /**
  * A wrapper around WKWebView to provide a basic WebView composable for iOS.
@@ -92,7 +96,7 @@ actual fun WebView(
                     defaultWebpagePreferences.allowsContentJavaScript = state.settings.javaScriptEnabled
                     preferences.javaScriptCanOpenWindowsAutomatically = state.settings.javaScriptCanOpenWindowsAutomatically
                 }
-                val view = WKWebView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0), configuration = configuration)
+                val view = WKWebView(frame = UIScreen.mainScreen.bounds, configuration = configuration)
                 try {
                     view.setUserInteractionEnabled(true)
                     state.captureBackPresses = captureBackPresses
@@ -195,6 +199,13 @@ private fun loadIosContent(view: WKWebView, state: WebViewState, content: WebCon
             val request = NSMutableURLRequest().apply {
                 setURL(url)
                 content.additionalHttpHeaders.forEach { (key, value) -> setValue(value, forHTTPHeaderField = key) }
+            }
+            if (content.additionalHttpHeaders.isNotEmpty()) {
+                state.additionalHeadersOrigin = IosHeaderOrigin.from(url)
+                state.additionalHeaderKeys = content.additionalHttpHeaders.keys.toSet()
+            } else {
+                state.additionalHeadersOrigin = null
+                state.additionalHeaderKeys = emptySet()
             }
             state.bindIosNavigation(view, iosRequest, view.loadRequest(request))
         }
@@ -420,18 +431,66 @@ actual class WebViewState actual constructor(
         )
     }
 
-    // We need access to this in the state saver. An internal DisposableEffect or AndroidView
-    // onDestroy is called after the state saver and so can't be used.
-    var webView by mutableStateOf<WKWebView?>(null)
-        internal set
+    internal var additionalHeadersOrigin: IosHeaderOrigin? = null
+    internal var additionalHeaderKeys: Set<String> = emptySet()
+
+    // Store the native WKWebView outside Compose's MVCC snapshot records so a retained
+    // WebViewState never keeps a disposed WKWebView/WebContent process alive via history records.
+    private var attachedWebView: WKWebView? = null
+    private var attachmentVersion by mutableStateOf(0L)
+    var webView: WKWebView?
+        get() {
+            attachmentVersion
+            return attachedWebView
+        }
+        internal set(value) {
+            if (!hasSameNativeWebView(attachedWebView, value)) {
+                attachedWebView = value
+                attachmentVersion++
+            }
+        }
 
     // Navigator reference for updating canGoBack/canGoForward
     internal var navigator: WebViewNavigator? = null
 
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
     @ObjCSignatureOverride
+    override fun webView(
+        webView: WKWebView,
+        decidePolicyForNavigationAction: WKNavigationAction,
+        decisionHandler: (WKNavigationActionPolicy) -> Unit,
+    ) {
+        val isMainFrame = decidePolicyForNavigationAction.targetFrame?.isMainFrame() != false
+        val origin = additionalHeadersOrigin
+        val targetUrl = decidePolicyForNavigationAction.request.URL
+        if (hasSameNativeWebView(this.webView, webView) && isMainFrame && origin != null && targetUrl != null) {
+            val targetOrigin = IosHeaderOrigin.from(targetUrl)
+            if (targetOrigin != origin) {
+                val requestHeaders = decidePolicyForNavigationAction.request.allHTTPHeaderFields
+                val leakedCustomHeader = requestHeaders?.keys?.any { key ->
+                    val name = key as? String ?: return@any false
+                    additionalHeaderKeys.any { it.equals(name, ignoreCase = true) }
+                } == true
+                additionalHeadersOrigin = null
+                additionalHeaderKeys = emptySet()
+                if (leakedCustomHeader) {
+                    decisionHandler(WKNavigationActionPolicy.WKNavigationActionPolicyCancel)
+                    val cleanRequest = NSMutableURLRequest.requestWithURL(targetUrl)
+                    val iosRequest = prepareIosRequest()
+                    bindIosNavigation(webView, iosRequest, webView.loadRequest(cleanRequest))
+                    return
+                }
+            }
+        }
+        decisionHandler(WKNavigationActionPolicy.WKNavigationActionPolicyAllow)
+    }
+
+    @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
+    @ObjCSignatureOverride
     override fun webView(webView: WKWebView, didFinishNavigation: WKNavigation?) {
         if (!hasSameNativeWebView(this.webView, webView)) return
+        additionalHeadersOrigin = null
+        additionalHeaderKeys = emptySet()
         if (didFinishNavigation == null) {
             // Preserve the untracked current-view bridge check, not successful page evidence.
             if (iosRequest == null) loadingState = LoadingState.Finished
@@ -451,6 +510,9 @@ actual class WebViewState actual constructor(
         loadingState = LoadingState.Finished
         navigator?.canGoBack = webView.canGoBack
         navigator?.canGoForward = webView.canGoForward
+        webView.setNeedsLayout()
+        webView.setNeedsDisplay()
+        webView.scrollView.setNeedsLayout()
     }
 
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
@@ -472,6 +534,8 @@ actual class WebViewState actual constructor(
         pageTitle = webView.title
         navigator?.canGoBack = webView.canGoBack
         navigator?.canGoForward = webView.canGoForward
+        webView.setNeedsLayout()
+        webView.setNeedsDisplay()
     }
 
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
@@ -536,8 +600,11 @@ actual fun WebViewState.evaluateJavascriptResult(script: String, callback: (Java
             view == null || !hasSameNativeWebView(webView, view) -> callback(JavascriptResult.Unavailable("WebView is not attached"))
             !settings.javaScriptEnabled -> callback(JavascriptResult.Unavailable("JavaScript is disabled"))
             else -> view.evaluateJavaScript(javascriptResultScript(script)) { value, error ->
-                val result = if (error != null) JavascriptResult.Error(error.localizedDescription)
-                    else decodeJavascriptResult(value as? String)
+                val result = when {
+                    !hasSameNativeWebView(webView, view) -> JavascriptResult.Unavailable("WebView is not attached")
+                    error != null -> JavascriptResult.Error(error.localizedDescription)
+                    else -> decodeJavascriptResult(value as? String)
+                }
                 callback(result)
             }
         }
@@ -548,10 +615,11 @@ actual fun WebViewState.evaluateJavascriptResult(script: String, callback: (Java
  * KVO observer for WKWebView properties.
  * Observes estimatedProgress, title, URL, canGoBack, and canGoForward.
  */
-@OptIn(ExperimentalForeignApi::class)
+@OptIn(ExperimentalForeignApi::class, ExperimentalNativeApi::class)
 internal class WKWebViewObserver(
-    private val state: WebViewState,
+    state: WebViewState,
 ) : NSObject(), NSKeyValueObservingProtocol {
+    private val weakState = WeakReference(state)
 
     private val observedKeyPaths = listOf(
         "estimatedProgress",
@@ -590,6 +658,7 @@ internal class WKWebViewObserver(
         change: Map<Any?, *>?,
         context: COpaquePointer?,
     ) {
+        val state = weakState.get() ?: return
         val webView = ofObject as? WKWebView ?: return
         if (!hasSameNativeWebView(state.webView, webView)) return
 
@@ -630,3 +699,15 @@ internal class WKWebViewObserver(
 }
 
 actual val WebStateSaver: Saver<WebViewState, Any> = urlReloadWebStateSaver(WebContentPlatform.Ios)
+
+internal data class IosHeaderOrigin(val scheme: String, val host: String, val port: Int) {
+    companion object {
+        fun from(url: NSURL): IosHeaderOrigin? {
+            val scheme = url.scheme?.lowercase() ?: return null
+            val host = url.host?.lowercase() ?: return null
+            if (scheme != "http" && scheme != "https") return null
+            val port = url.port?.intValue ?: if (scheme == "https") 443 else 80
+            return IosHeaderOrigin(scheme, host, port)
+        }
+    }
+}

@@ -124,7 +124,7 @@ AdaptiveCompactDatePicker(
 | Platform | Behaviour |
 |---|---|
 | Material (Android, Desktop, Web) | An outlined button with the formatted date opens a `DatePickerDialog`. The day picked in the dialog reaches the state only on confirm; dismiss, or tapping outside, discards it. |
-| iOS | The system compact `UIDatePicker`, which pops its calendar over the content. Changes apply immediately, as they do everywhere in iOS. Bounds coming from a `DateBounds` apply natively; the control cannot grey out days any other rule rejects, so such a pick snaps to the nearest selectable day. |
+| iOS | The system compact `UIDatePicker`, which pops its calendar over the content. Changes apply immediately, as they do everywhere in iOS. With default `DatePickerDefaults.colors()`, the interop host stays transparent (`placedAsOverlay = true`, leading-aligned) so the system pill blends cleanly onto cards in Light and Dark Mode; passing an explicit custom `containerColor` continues to apply that background. Bounds coming from a `DateBounds` apply natively; the control cannot grey out days any other rule rejects, so such a pick snaps to the nearest selectable day. |
 
 ## Range picker
 

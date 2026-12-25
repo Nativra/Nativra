@@ -1,6 +1,6 @@
 # Nativra
 
-Independent Kotlin Multiplatform native components, derived from Apache-2.0 Nativra.
+Independent Kotlin Multiplatform native components, derived from Apache-2.0 Calf.
 
 **Migration/audit state, not a production certification. No Nativra packages
 or releases have been published.** Original Git history and GitHub metadata are

@@ -17,7 +17,7 @@ internal class DropDownPresentationState {
     private var actionChosen = false
 
     val shouldDismissNative: Boolean
-        get() = active != null && request !== active && ending == null
+        get() = active != null && request !== active && ending == null && !actionChosen
 
     fun setExpanded(expanded: Boolean) {
         if (disposed) return
@@ -28,7 +28,7 @@ internal class DropDownPresentationState {
 
     /** Model replacement retires the old native actions without closing the owner's request. */
     fun replaceMenu() {
-        if (!disposed && requested) request = Presentation()
+        if (!disposed && requested && !actionChosen && ending == null) request = Presentation()
     }
 
     val canConfigure: Boolean

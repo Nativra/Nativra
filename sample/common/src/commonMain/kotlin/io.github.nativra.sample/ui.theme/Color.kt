@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 // Primary
 val Blue400 = Color(0xFF4572E8)
+val Blue600 = Color(0xFF2B5BD7)
 val Blue200 = Color(0xFF90B0F5)
 val Blue700 = Color(0xFF2B52B4)
 val Blue900 = Color(0xFF0D2260)

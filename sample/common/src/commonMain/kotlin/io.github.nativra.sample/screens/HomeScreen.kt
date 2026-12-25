@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -95,6 +96,7 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
+                .zIndex(1f)
                 .background(colorScheme.background)
                 .statusBarsPadding()
                 .drawBehind {
@@ -175,12 +177,14 @@ fun HomeScreen(
                 )
             }
 
-            item(key = "physical-verification-intro") {
-                Text(
-                    "Physical Device Verification · Four guided hardware test screens with exportable evidence. No hardware result is pre-verified.",
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(16.dp).testTag("home.physical-verification"),
-                )
+            if (query.isBlank() || screensByCategory.containsKey(ScreenCategory.PhysicalDeviceVerification)) {
+                item(key = "physical-verification-intro") {
+                    Text(
+                        "Physical Device Verification · Four guided hardware test screens with exportable evidence. No hardware result is pre-verified.",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(16.dp).testTag("home.physical-verification"),
+                    )
+                }
             }
 
             ScreenCategory.entries.forEach { category ->

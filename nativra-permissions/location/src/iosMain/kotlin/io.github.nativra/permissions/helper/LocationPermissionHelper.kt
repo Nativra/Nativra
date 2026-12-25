@@ -21,15 +21,10 @@ internal class LocationPermissionHelper(
     },
 ) : PermissionSnapshotHelper, PermissionLifecycleHelper {
     private var manager: LocationPermissionManager? = null
+    private var managerDelegate: LocationManagerDelegate? = null
     private var pendingRequest: LocationPermissionRequest? = null
     private var disposed = false
     private var outcome: PermissionRequestOutcome? = null
-    private val managerDelegate = LocationManagerDelegate(
-        currentAuthorizationStatus = {
-            if (pendingRequest == null) null else manager?.authorizationStatus()
-        },
-        onAuthorizationChanged = ::authorizationChanged,
-    )
 
     override fun launchPermissionRequest(onPermissionResult: (Boolean) -> Unit) {
         dispatch {
@@ -52,7 +47,20 @@ internal class LocationPermissionHelper(
                     )
                 ) {
                     val cancelTimeout = scheduleTimeout {
-                        complete(request, false, PermissionRequestOutcome.TimedOut)
+                        dispatch timeout@ {
+                            if (disposed || pendingRequest !== request) return@timeout
+                            val currentStatus = currentManager.authorizationStatus()
+                            if (foregroundLocationIsTerminal(foregroundLocationAuthorization(currentStatus))) {
+                                val granted = snapshot(currentManager, currentStatus).status.isGranted
+                                complete(
+                                    request,
+                                    granted,
+                                    if (granted) PermissionRequestOutcome.Granted else PermissionRequestOutcome.Denied,
+                                )
+                            } else {
+                                complete(request, false, PermissionRequestOutcome.TimedOut)
+                            }
+                        }
                     }
                     if (pendingRequest === request) {
                         request.cancelTimeout = cancelTimeout
@@ -86,6 +94,19 @@ internal class LocationPermissionHelper(
     private fun snapshot(manager: LocationPermissionManager, status: CLAuthorizationStatus) =
         foregroundLocationSnapshot(foregroundLocationAuthorization(status), manager.hasPreciseAccuracy(), requirePrecise)
 
+    override fun onRefresh() {
+        dispatch {
+            if (disposed) return@dispatch
+            val request = pendingRequest ?: return@dispatch
+            val currentManager = manager ?: return@dispatch
+            val currentStatus = currentManager.authorizationStatus()
+            if (request.initial != null && foregroundLocationIsTerminal(foregroundLocationAuthorization(currentStatus))) {
+                val granted = snapshot(currentManager, currentStatus).status.isGranted
+                complete(request, granted, if (granted) PermissionRequestOutcome.Granted else PermissionRequestOutcome.Denied)
+            }
+        }
+    }
+
     override fun dispose() {
         dispatch {
             if (disposed) return@dispatch
@@ -97,17 +118,27 @@ internal class LocationPermissionHelper(
             val currentManager = manager
             manager = null
             currentManager?.delegate = null
+            managerDelegate?.detach()
+            managerDelegate = null
         }
     }
 
     private fun getManager(): LocationPermissionManager {
         manager?.let { return it }
         val currentManager = createManager()
+        val delegate = managerDelegate ?: LocationManagerDelegate(
+            currentAuthorizationStatus = {
+                if (pendingRequest == null) null else manager?.authorizationStatus()
+            },
+            onAuthorizationChanged = ::authorizationChanged,
+        ).also { managerDelegate = it }
         manager = currentManager
         try {
-            currentManager.delegate = managerDelegate
+            currentManager.delegate = delegate
         } catch (failure: Throwable) {
             manager = null
+            delegate.detach()
+            managerDelegate = null
             throw failure
         }
         return currentManager
@@ -196,9 +227,14 @@ private class LocationPermissionRequest(val callbacks: MutableList<(Boolean) -> 
 }
 
 internal class LocationManagerDelegate(
-    private val currentAuthorizationStatus: () -> CLAuthorizationStatus?,
-    private val onAuthorizationChanged: (CLAuthorizationStatus) -> Unit,
+    private var currentAuthorizationStatus: (() -> CLAuthorizationStatus?)?,
+    private var onAuthorizationChanged: ((CLAuthorizationStatus) -> Unit)?,
 ) : NSObject(), CLLocationManagerDelegateProtocol {
+    fun detach() {
+        currentAuthorizationStatus = null
+        onAuthorizationChanged = null
+    }
+
     override fun locationManager(
         manager: CLLocationManager,
         didChangeAuthorizationStatus: CLAuthorizationStatus,
@@ -208,9 +244,12 @@ internal class LocationManagerDelegate(
         authorizationChanged()
 
     // Keep both authorization paths callable without a native manager in the test process.
-    fun authorizationChanged(status: CLAuthorizationStatus) = onAuthorizationChanged(status)
+    fun authorizationChanged(status: CLAuthorizationStatus) {
+        onAuthorizationChanged?.invoke(status)
+    }
 
     fun authorizationChanged() {
-        currentAuthorizationStatus()?.let(onAuthorizationChanged)
+        val status = currentAuthorizationStatus?.invoke() ?: return
+        onAuthorizationChanged?.invoke(status)
     }
 }

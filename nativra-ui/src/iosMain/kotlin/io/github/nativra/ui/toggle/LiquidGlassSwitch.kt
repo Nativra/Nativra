@@ -320,8 +320,8 @@ object LiquidGlassSwitchDefaults {
     /** Glass-like translucent track for unchecked state */
     private val UncheckedTrackColor = Color(0x33787878)
 
-    /** Glass-like translucent white thumb */
-    private val ThumbColor = Color(0xCCFFFFFF)
+    /** Crisp white thumb at rest (transitions to translucent glass while pressed/dragged) */
+    private val ThumbColor = Color.White
 
     /** Subtle glass border */
     private val GlassBorder = Color(0x50FFFFFF)
@@ -340,7 +340,7 @@ object LiquidGlassSwitchDefaults {
         uncheckedTrackColor: Color = UncheckedTrackColor,
         checkedThumbColor: Color = ThumbColor,
         uncheckedThumbColor: Color = ThumbColor,
-        checkedTrackBorderColor: Color = CheckedTrackBorder,
+        checkedTrackBorderColor: Color = checkedTrackColor.copy(alpha = 0.20f),
         uncheckedTrackBorderColor: Color = UncheckedTrackBorder,
         checkedThumbBorderColor: Color = ThumbBorder,
         uncheckedThumbBorderColor: Color = ThumbBorder,

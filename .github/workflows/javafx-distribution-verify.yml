@@ -51,12 +51,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Check out pinned ios-linux/darwinkit (v1.1.10) for macOS verification on Linux
+      - name: Check out pinned ios-linux/darwinkit (v1.2.1) for macOS verification on Linux
         if: startsWith(inputs.platform, 'distribution-macos-')
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: 7aeb3aec0f2c71bc880bfdb3f8019395b745ce2b
+          ref: cc37c50d2b5fa94e712577b8f4c5a5c4c0f994f0
           path: .darwinkit
           persist-credentials: false
       - name: Set up Python on Linux ARM64

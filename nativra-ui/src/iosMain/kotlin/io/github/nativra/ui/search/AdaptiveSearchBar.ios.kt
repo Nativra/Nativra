@@ -12,12 +12,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,14 +33,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -65,7 +68,7 @@ actual fun AdaptiveSearchBar(
     onCancel: (() -> Unit)?,
     textFieldTestTag: String?,
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     var isFocused by remember { mutableStateOf(false) }
@@ -81,23 +84,23 @@ actual fun AdaptiveSearchBar(
         BorderStroke(0.5.dp, Color.Black.copy(alpha = if (isFocused) 0.10f else 0.04f))
     }
     val textColor = if (isDark) Color.White else Color(0xFF111318)
-    val secondaryColor = if (isDark) Color(0xFF98989F) else Color(0xFF8E8E93)
-    val iosBlue = if (isDark) Color(0xFF0A84FF) else Color(0xFF007AFF)
+    val secondaryColor = if (isDark) Color(0xFFA8A8B0) else Color(0xFF5A5A5F)
+    val iosBlue = if (isDark) Color(0xFF5CA9FF) else Color(0xFF0055D4)
     val clearCircleColor = if (isDark) Color(0xFF8E8E93).copy(alpha = 0.65f) else Color(0xFF8E8E93).copy(alpha = 0.55f)
     val clearCrossColor = if (isDark) Color(0xFF1C1C1E) else Color.White
 
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.45f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             modifier = Modifier
                 .weight(1f)
-                .height(40.dp)
+                .heightIn(min = 44.dp)
                 .clip(CircleShape)
                 .background(capsuleFill, CircleShape)
                 .border(capsuleBorder, CircleShape)
-                .padding(start = 12.dp, end = 6.dp),
+                .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchMagnifyingGlassGlyph(
@@ -119,6 +122,7 @@ actual fun AdaptiveSearchBar(
                         fontWeight = FontWeight.Normal,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clearAndSetSemantics {},
                     )
                 }
                 BasicTextField(
@@ -142,6 +146,11 @@ actual fun AdaptiveSearchBar(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .semantics {
+                            if (query.isEmpty() && placeholder.isNotEmpty()) {
+                                contentDescription = placeholder
+                            }
+                        }
                         .onFocusChanged { isFocused = it.isFocused }
                         .let { base ->
                             if (!textFieldTestTag.isNullOrBlank()) base.testTag(textFieldTestTag) else base
@@ -155,7 +164,7 @@ actual fun AdaptiveSearchBar(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(30.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .semantics {
                             role = Role.Button
@@ -185,7 +194,7 @@ actual fun AdaptiveSearchBar(
             Box(
                 modifier = Modifier
                     .padding(start = 8.dp)
-                    .height(40.dp)
+                    .heightIn(min = 44.dp)
                     .clip(CircleShape)
                     .semantics { role = Role.Button }
                     .clickable(

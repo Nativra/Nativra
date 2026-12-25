@@ -29,7 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -77,7 +79,7 @@ fun LiquidGlassButton(
     enabled: Boolean = true,
     colors: LiquidGlassButtonColors = LiquidGlassButtonDefaults.filledButtonColors(
         contentColor = MaterialTheme.colorScheme.onSurface,
-        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = LiquidGlassButtonDefaults.DisabledAlpha),
+        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
     ),
     shape: Shape = LiquidGlassButtonDefaults.Shape,
     contentPadding: PaddingValues = LiquidGlassButtonDefaults.ContentPadding,
@@ -110,16 +112,28 @@ internal fun LiquidGlassButtonImpl(
     DisposableEffect(interactiveHighlight) { onDispose { interactiveHighlight.dispose() } }
     LaunchedEffect(enabled, interactiveHighlight) { if (!enabled) interactiveHighlight.cancelGesture() }
 
-    val requestedContentColor = if (enabled) colors.contentColor else colors.disabledContentColor
-    val deformsOnPress = enabled && policy.usesBackdrop && policy.animatesDeformation
+    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val isTransparentSurface =
+        colors.surfaceColor.isSpecified && colors.surfaceColor.alpha == 0f &&
+            (!colors.tintColor.isSpecified || colors.tintColor.alpha == 0f)
+    val rawRequestedContentColor = if (enabled) colors.contentColor else colors.disabledContentColor
+    val requestedContentColor = if (
+        isTransparentSurface && isDarkSurface &&
+        rawRequestedContentColor == LiquidGlassButtonDefaults.AccessibleBlue
+    ) {
+        LiquidGlassButtonDefaults.DarkAccessibleBlue
+    } else {
+        rawRequestedContentColor
+    }
+    val deformsOnPress = enabled && !isTransparentSurface && policy.usesBackdrop && policy.animatesDeformation
     val flatPressed = if (enabled && !deformsOnPress) {
         val pressed by interactionSource.collectIsPressedAsState()
         pressed
     } else {
         false
     }
-    val solidSurface = if (policy.usesBackdrop) {
-        Color.Unspecified
+    val solidSurface = if (isTransparentSurface || policy.usesBackdrop) {
+        Color.Transparent
     } else {
         val scheme = MaterialTheme.colorScheme
         val base = if (enabled) scheme.surface else scheme.surfaceVariant
@@ -132,29 +146,45 @@ internal fun LiquidGlassButtonImpl(
             surface
         }
     }
-    val contentColor = if (policy.usesBackdrop) {
+    val contentColor = if (isTransparentSurface || policy.usesBackdrop) {
         requestedContentColor
     } else {
         solidSurface.contrastingGlassContent(requestedContentColor)
     }
-    val surfaceModifier = if (policy.usesBackdrop) {
-        val backdrop = LocalBackdrop.current ?: rememberLayerBackdrop()
-        Modifier.drawBackdrop(
-            backdrop = backdrop,
-            shape = { shape },
-            effects = {
-                vibrancy()
-                blur(2.dp.toPx())
-                // The public Shape contract is wider than Backdrop's
-                // rounded-rectangle lens shader. Keep caller clipping,
-                // blur and surface colors for every other outline; do
-                // not crash or replace it with a different shape.
-                if (shape is RoundedRectangularShape || shape is CornerBasedShape) {
-                    lens(12.dp.toPx(), 24.dp.toPx())
-                }
-            },
-            layerBlock = when {
-                deformsOnPress -> ({
+    val surfaceModifier = when {
+        isTransparentSurface -> {
+            // Plain / transparent icon & text buttons must never draw a frosted backdrop lens
+            // or an opaque white disc over colored containers. Use native iOS plain press feedback.
+            val pressScale = if (flatPressed && policy.animatesDeformation) 0.94f else 1f
+            val effectiveAlpha = when {
+                !enabled -> if (requestedContentColor.alpha < 0.99f) 1f else disabledAlpha
+                flatPressed -> 0.45f
+                else -> 1f
+            }
+            Modifier.clip(shape).graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+                alpha = effectiveAlpha
+            }
+        }
+        policy.usesBackdrop -> {
+            val backdrop = LocalBackdrop.current ?: rememberLayerBackdrop()
+            val surfaceAlphaScale = if (enabled) 1f else disabledAlpha
+            Modifier.drawBackdrop(
+                backdrop = backdrop,
+                shape = { shape },
+                effects = {
+                    vibrancy()
+                    blur(2.dp.toPx())
+                    // The public Shape contract is wider than Backdrop's
+                    // rounded-rectangle lens shader. Keep caller clipping,
+                    // blur and surface colors for every other outline; do
+                    // not crash or replace it with a different shape.
+                    if (shape is RoundedRectangularShape || shape is CornerBasedShape) {
+                        lens(12.dp.toPx(), 24.dp.toPx())
+                    }
+                },
+                layerBlock = if (deformsOnPress) ({
                     val progress = if (size.width > 0f && size.height > 0f) interactiveHighlight.pressProgress else 0f
                     val width = size.width.coerceAtLeast(1f)
                     val height = size.height.coerceAtLeast(1f)
@@ -178,28 +208,25 @@ internal fun LiquidGlassButtonImpl(
                         scale +
                                 maxDragScale * abs(sin(offsetAngle) * offset.y / size.maxDimension.coerceAtLeast(1f)) *
                                 (height / width).fastCoerceAtMost(1f)
-                })
-                !enabled -> ({ alpha = disabledAlpha })
-                else -> null
-            },
-            onDrawSurface = {
-                val tint = colors.tintColor
-                if (tint.isSpecified) {
-                    drawRect(tint, blendMode = BlendMode.Hue)
-                    drawRect(tint.copy(alpha = tint.alpha * 0.75f))
-                }
-                val surface = colors.surfaceColor
-                if (surface.isSpecified) {
-                    drawRect(surface)
-                }
-                if (flatPressed) {
-                    val feedback = if (requestedContentColor.isSpecified) requestedContentColor else Color.White
-                    drawRect(feedback.copy(alpha = .12f))
-                }
-            },
-        )
-    } else {
-        Modifier.clip(shape).background(solidSurface)
+                }) else null,
+                onDrawSurface = {
+                    val tint = colors.tintColor
+                    if (tint.isSpecified) {
+                        drawRect(tint.copy(alpha = tint.alpha * surfaceAlphaScale), blendMode = BlendMode.Hue)
+                        drawRect(tint.copy(alpha = tint.alpha * 0.75f * surfaceAlphaScale))
+                    }
+                    val surface = colors.surfaceColor
+                    if (surface.isSpecified) {
+                        drawRect(surface.copy(alpha = surface.alpha * surfaceAlphaScale))
+                    }
+                    if (flatPressed) {
+                        val feedback = if (requestedContentColor.isSpecified) requestedContentColor else Color.White
+                        drawRect(feedback.copy(alpha = .12f))
+                    }
+                },
+            )
+        }
+        else -> Modifier.clip(shape).background(solidSurface)
     }
 
     ProvideTextStyle(
@@ -210,7 +237,7 @@ internal fun LiquidGlassButtonImpl(
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
                 content = content,
                 modifier = modifier
@@ -286,6 +313,9 @@ object LiquidGlassButtonDefaults {
         disabledContentColor = disabledContentColor,
     )
 
+    internal val AccessibleBlue = Color(0xFF0055D4)
+    internal val DarkAccessibleBlue = Color(0xFF5CA9FF)
+
     /**
      * Bordered/tinted liquid glass button colors.
      *
@@ -293,10 +323,10 @@ object LiquidGlassButtonDefaults {
      * `drawRect(tint, blendMode = BlendMode.Hue); drawRect(tint.copy(alpha = 0.75f))`
      */
     fun borderedButtonColors(
-        tintColor: Color = Color(0xFF007AFF),
+        tintColor: Color = AccessibleBlue,
         surfaceColor: Color = Color.Unspecified,
         contentColor: Color = Color.White,
-        disabledContentColor: Color = Color.White.copy(alpha = 0.5f),
+        disabledContentColor: Color = Color.White.copy(alpha = 0.65f),
     ): LiquidGlassButtonColors = LiquidGlassButtonColors(
         tintColor = tintColor,
         surfaceColor = surfaceColor,
@@ -306,13 +336,13 @@ object LiquidGlassButtonDefaults {
 
     /**
      * Plain liquid glass button colors.
-     * No glass background, content only, with subtle scale on press.
+     * No glass background, content only, with subtle press feedback.
      */
     fun plainButtonColors(
         tintColor: Color = Color.Unspecified,
-        surfaceColor: Color = Color.Unspecified,
-        contentColor: Color = Color(0xFF007AFF),
-        disabledContentColor: Color = Color(0xFF007AFF).copy(alpha = 0.4f),
+        surfaceColor: Color = Color.Transparent,
+        contentColor: Color = AccessibleBlue,
+        disabledContentColor: Color = AccessibleBlue.copy(alpha = 0.55f),
     ): LiquidGlassButtonColors = LiquidGlassButtonColors(
         tintColor = tintColor,
         surfaceColor = surfaceColor,

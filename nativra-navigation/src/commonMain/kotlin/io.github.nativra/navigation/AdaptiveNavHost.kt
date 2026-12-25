@@ -50,7 +50,7 @@ fun AdaptiveNavHost(
     }
 
     val saveableStateHolder = rememberSaveableStateHolder()
-    ForgetPoppedEntries(entries.map { it.id }.toSet(), saveableStateHolder)
+    ForgetPoppedEntries(navController, entries.map { it.id }.toSet(), saveableStateHolder)
 
     Box(modifier = modifier) {
         entries.lastOrNull()?.let { entry ->
@@ -66,9 +66,14 @@ fun AdaptiveNavHost(
 
 /** Drops state only for removed visits, including same-frame pop/revisit. */
 @Composable
-private fun ForgetPoppedEntries(entryIds: Set<String>, saveableStateHolder: SaveableStateHolder) {
-    // Persist the known IDs as well, so cleanup still works after host state restoration.
+private fun ForgetPoppedEntries(
+    navController: AdaptiveNavHostController,
+    entryIds: Set<String>,
+    saveableStateHolder: SaveableStateHolder,
+) {
+    // Persist the known IDs per controller so swapping controllers does not drop another stack's state.
     val retainedIds = rememberSaveable(
+        navController,
         saver = listSaver<MutableSet<String>, String>(
             save = { it.toList() },
             restore = { it.toMutableSet() },

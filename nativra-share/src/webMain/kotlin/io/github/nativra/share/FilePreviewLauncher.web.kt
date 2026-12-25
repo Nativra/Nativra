@@ -86,7 +86,8 @@ internal fun launchBrowserPreview(
             content.mimeType != null -> previewMimeType(content.mimeType)
             file.type.isBlank() || file.type == "application/octet-stream" ->
                 browserPreviewTypesByExtension[file.name.substringAfterLast('.', "").lowercase()]
-            else -> previewMimeType(file.type)
+            // Strip optional MIME parameters (e.g. ";charset=utf-8", ";codecs=vp9") from browser-supplied File.type.
+            else -> previewMimeType(file.type.substringBefore(';').trim())
         }
         when {
             mime == null || mime !in browserPreviewTypes ->

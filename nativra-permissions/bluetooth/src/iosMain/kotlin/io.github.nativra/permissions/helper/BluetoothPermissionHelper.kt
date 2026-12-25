@@ -72,7 +72,9 @@ internal class AppleBluetoothProbe(
         val native = CBCentralManager(delegate, null)
         val close: () -> Unit = {
             native.delegate = null
-            native.stopScan()
+            if (delegate.scanned && native.state == CBManagerStatePoweredOn) {
+                native.stopScan()
+            }
         }
         close
     },
@@ -111,8 +113,12 @@ internal class AppleBluetoothProbe(
 internal class AppleBluetoothDelegate(
     private var onChange: ((() -> Boolean, () -> Unit) -> Unit)?,
 ) : NSObject(), CBCentralManagerDelegateProtocol {
+    internal var scanned: Boolean = false
+        private set
+
     override fun centralManagerDidUpdateState(central: CBCentralManager) {
         stateChanged({ central.state == CBManagerStatePoweredOn }) {
+            scanned = true
             central.scanForPeripheralsWithServices(null, null)
         }
     }

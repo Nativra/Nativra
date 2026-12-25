@@ -24,6 +24,8 @@ import platform.CoreGraphics.CGRectContainsPoint
 import platform.Foundation.NSThread
 import platform.UIKit.*
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 import platform.objc.sel_registerName
 
 /** Main-confined UIAlertController owner; disposal is not a semantic user dismissal. */
@@ -34,6 +36,7 @@ class AlertDialogManager internal constructor(
     internal var iosProperties: AlertDialogIosProperties,
     internal var properties: DialogProperties,
     internal var layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+    internal var isDark: Boolean? = null,
 ) : NSObject() {
     private val presentation = NativePresentationState()
     private var controller: UIAlertController? = null
@@ -41,7 +44,8 @@ class AlertDialogManager internal constructor(
     private var rebuild = false
     private var notifyDismiss = false
     private var actionChosen = false
-    private val textFieldDelegates = mutableListOf<NSObject>()
+    private val textFieldTargets = mutableListOf<Pair<UITextField, NSObject>>()
+    private val textFieldChangeSelector = sel_registerName("textFieldDidChange:")
     private var outsideTap: UITapGestureRecognizer? = null
     private var ownedPopover: UIPopoverPresentationController? = null
     private var ownedPresentationController: UIPresentationController? = null
@@ -153,6 +157,7 @@ class AlertDialogManager internal constructor(
                 })
             }
             if (iosProperties.style == AlertDialogIosStyle.Alert) {
+                val fieldCount = iosProperties.textFields.size
                 iosProperties.textFields.forEachIndexed { index, descriptor ->
                     addTextFieldWithConfigurationHandler { field ->
                         if (field != null) {
@@ -163,12 +168,24 @@ class AlertDialogManager internal constructor(
                                     }
                                 }
                             }
-                            textFieldDelegates.add(target)
+                            textFieldTargets.add(field to target)
                             field.text = descriptor.initialValue
                             field.placeholder = descriptor.placeholder
                             field.keyboardType = descriptor.keyboardType.toUIKeyboardType()
                             field.setSecureTextEntry(descriptor.isSecure)
-                            field.addTarget(target, sel_registerName("textFieldDidChange:"), UIControlEventEditingChanged)
+                            if (descriptor.isSecure ||
+                                descriptor.keyboardType == io.github.nativra.ui.uikit.IosKeyboardType.EmailAddress ||
+                                descriptor.keyboardType == io.github.nativra.ui.uikit.IosKeyboardType.URL
+                            ) {
+                                field.autocorrectionType = UITextAutocorrectionType.UITextAutocorrectionTypeNo
+                                field.autocapitalizationType = UITextAutocapitalizationType.UITextAutocapitalizationTypeNone
+                            }
+                            field.returnKeyType = if (index < fieldCount - 1) {
+                                UIReturnKeyType.UIReturnKeyNext
+                            } else {
+                                UIReturnKeyType.UIReturnKeyDone
+                            }
+                            field.addTarget(target, textFieldChangeSelector, UIControlEventEditingChanged)
                         }
                     }
                 }
@@ -209,6 +226,7 @@ class AlertDialogManager internal constructor(
         viewController.title = iosProperties.title.ifEmpty { null }
         viewController.message = iosProperties.text.ifEmpty { null }
         viewController.applyLayoutDirection(layoutDirection)
+        isDark?.let { viewController.applyTheme(it) }
         viewController.modalInPresentation = !properties.dismissOnClickOutside &&
             !(actionChosen && viewController.preferredStyle == UIAlertControllerStyleActionSheet)
         viewController.setPreferredAction(null)
@@ -216,6 +234,19 @@ class AlertDialogManager internal constructor(
             (viewController.actions.getOrNull(index) as? UIAlertAction)?.let {
                 it.enabled = descriptor.enabled
                 if (descriptor.isPreferred) viewController.setPreferredAction(it)
+            }
+        }
+        val nativeFields = viewController.textFields
+        if (nativeFields != null && iosProperties.style == AlertDialogIosStyle.Alert) {
+            iosProperties.textFields.forEachIndexed { index, descriptor ->
+                (nativeFields.getOrNull(index) as? UITextField)?.let { field ->
+                    if (field.placeholder != descriptor.placeholder) {
+                        field.placeholder = descriptor.placeholder
+                    }
+                    if (field.isSecureTextEntry() != descriptor.isSecure) {
+                        field.setSecureTextEntry(descriptor.isSecure)
+                    }
+                }
             }
         }
         if (presentation.phase == NativePresentationState.Phase.Presented) {
@@ -297,6 +328,17 @@ class AlertDialogManager internal constructor(
             NativePresentationQueue.acquire(parentUIViewController, this) {
                 // A queued owner's original bounds/anchor may have changed before admission.
                 refreshPopoverAnchor()
+                val canPresent = parentUIViewController.viewIfLoaded?.window != null &&
+                    parentUIViewController.presentedViewController == null
+                if (!canPresent) {
+                    // Fail closed without deadlocking NativePresentationQueue if UIKit would
+                    // silently ignore presentViewController and never invoke its completion block.
+                    presentation.complete(transition)
+                    presentation.dismissedInteractively()
+                    clearController()
+                    NativePresentationQueue.release(parentUIViewController, this)
+                    return@acquire
+                }
                 parentUIViewController.presentViewController(viewController, iosProperties.animated) {
                     if (presentation.complete(transition)) {
                         configureActionSheetPresentation(viewController)
@@ -311,7 +353,7 @@ class AlertDialogManager internal constructor(
                 }
             }
         } else {
-            viewController.dismissViewControllerAnimated(iosProperties.animated) {
+            val finishDismiss = {
                 if (presentation.complete(transition)) {
                     val shouldNotify = notifyDismiss && !presentation.disposed && !actionChosen
                     notifyDismiss = false
@@ -324,6 +366,15 @@ class AlertDialogManager internal constructor(
                     if (shouldNotify) onDismissRequest()
                     pump()
                 }
+            }
+            val alreadyDismissed = viewController.presentingViewController == null &&
+                parentUIViewController.presentedViewController?.objcPtr() != viewController.objcPtr()
+            if (alreadyDismissed) {
+                // UIKit already self-dismissed the alert (e.g. during UIAlertAction tap);
+                // calling dismissViewControllerAnimated would skip completion and deadlock the queue.
+                dispatch_async(dispatch_get_main_queue()) { finishDismiss() }
+            } else {
+                viewController.dismissViewControllerAnimated(iosProperties.animated, completion = finishDismiss)
             }
         }
     }
@@ -342,9 +393,12 @@ class AlertDialogManager internal constructor(
         ownedPopover = null
         ownedAnchorView = null
         ownedAnchorBarButton = null
+        textFieldTargets.forEach { (field, target) ->
+            field.removeTarget(target, textFieldChangeSelector, UIControlEventEditingChanged)
+        }
+        textFieldTargets.clear()
         controller = null
         controllerStructure = null
-        textFieldDelegates.clear()
     }
 
     private fun ownsPopover(popover: UIPopoverPresentationController): Boolean {

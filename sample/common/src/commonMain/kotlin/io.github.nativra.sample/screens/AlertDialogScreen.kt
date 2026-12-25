@@ -15,12 +15,12 @@ import io.github.nativra.sample.currentPlatform
 import io.github.nativra.ui.button.AdaptiveButton
 import io.github.nativra.ui.ExperimentalNativraUiApi
 import io.github.nativra.ui.dialog.AdaptiveAlertDialog
+import io.github.nativra.ui.dialog.AdaptiveAlertDialogTextField
 import io.github.nativra.ui.dialog.AdaptiveBasicAlertDialog
 import io.github.nativra.ui.dialog.uikit.AlertDialogIosAction
 import io.github.nativra.ui.dialog.uikit.AlertDialogIosActionStyle
 import io.github.nativra.ui.dialog.uikit.AlertDialogIosSeverity
 import io.github.nativra.ui.dialog.uikit.AlertDialogIosStyle
-import io.github.nativra.ui.dialog.uikit.AlertDialogIosTextField
 import io.github.nativra.ui.dialog.uikit.rememberAlertDialogIosProperties
 import io.github.nativra.ui.uikit.IosKeyboardType
 import io.github.nativra.ui.progress.AdaptiveCircularProgressIndicator
@@ -36,6 +36,9 @@ fun AlertDialogScreen(
     var showSingleButtonDialog by remember { mutableStateOf(false) }
     var showTextFieldDialog by remember { mutableStateOf(false) }
     var textFieldValue by remember { mutableStateOf("") }
+    var showFormDialog by remember { mutableStateOf(false) }
+    var formAccountName by remember { mutableStateOf("") }
+    var formPassword by remember { mutableStateOf("") }
     var showComplexDialog by remember { mutableStateOf(false) }
     var showActionSheetDialog by remember { mutableStateOf(false) }
 
@@ -106,30 +109,54 @@ fun AlertDialogScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Text(dialogOutcome, style = MaterialTheme.typography.bodyMedium)
 
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "Dialog with Text Field",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Cross-platform native text field dialog; confirm is disabled until text is entered",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            AdaptiveButton(
+                onClick = {
+                    textFieldValue = ""
+                    showTextFieldDialog = true
+                },
+            ) {
+                Text("Show Text Field Dialog")
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Multi-Field Form Dialog",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Native UIAlertController fields on iOS, Material 3 OutlinedTextFields elsewhere",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            AdaptiveButton(
+                onClick = {
+                    formAccountName = ""
+                    formPassword = ""
+                    showFormDialog = true
+                },
+            ) {
+                Text("Show Form Dialog")
+            }
+
             if (currentPlatform.isIOS) {
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = "Dialog with Text Field",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Confirm button is disabled until text is entered",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                AdaptiveButton(
-                    onClick = {
-                        textFieldValue = ""
-                        showTextFieldDialog = true
-                    },
-                ) {
-                    Text("Show Text Field Dialog")
-                }
-
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
@@ -218,51 +245,63 @@ fun AlertDialogScreen(
             )
         }
 
-        val textFieldDialogIosProperties = rememberAlertDialogIosProperties(
-            title = "Enter Name",
-            text = "Please type a name to enable the confirm button.",
-            style = AlertDialogIosStyle.Alert,
-            actions = listOf(
-                AlertDialogIosAction(
-                    title = "Confirm",
-                    style = AlertDialogIosActionStyle.Default,
-                    enabled = textFieldValue.isNotEmpty(),
-                    onClick = {
-                        showTextFieldDialog = false
-                    },
-                ),
-                AlertDialogIosAction(
-                    title = "Cancel",
-                    style = AlertDialogIosActionStyle.Cancel,
-                    onClick = {
-                        showTextFieldDialog = false
-                    },
-                ),
-            ),
-            textFields = listOf(
-                AlertDialogIosTextField(
-                    placeholder = "Name",
-                    initialValue = "",
-                    onValueChange = { textFieldValue = it },
-                ),
-            ),
-        )
-
         if (showTextFieldDialog) {
-            AdaptiveBasicAlertDialog(
-                onDismissRequest = {
+            AdaptiveAlertDialog(
+                onConfirm = {
+                    dialogOutcome = "Entered name: $textFieldValue"
                     showTextFieldDialog = false
                 },
-                iosProperties = textFieldDialogIosProperties,
-                materialContent = {
-                    Button(
-                        onClick = {
-                            showTextFieldDialog = false
-                        }
-                    ) {
-                        Text("Confirm")
-                    }
+                onDismiss = {
+                    dialogOutcome = "Text field dialog cancelled"
+                    showTextFieldDialog = false
                 },
+                confirmText = "Confirm",
+                dismissText = "Cancel",
+                title = "Enter Name",
+                text = "Please type a name to enable the confirm button.",
+                confirmEnabled = textFieldValue.isNotBlank(),
+                textFields = listOf(
+                    AdaptiveAlertDialogTextField(
+                        value = textFieldValue,
+                        onValueChange = { textFieldValue = it },
+                        placeholder = "Name",
+                        label = "Name",
+                    ),
+                ),
+            )
+        }
+
+        if (showFormDialog) {
+            AdaptiveAlertDialog(
+                onConfirm = {
+                    dialogOutcome = "Saved account \"$formAccountName\" (${formPassword.length} chars)"
+                    showFormDialog = false
+                },
+                onDismiss = {
+                    dialogOutcome = "Form dialog cancelled"
+                    showFormDialog = false
+                },
+                confirmText = "Save",
+                dismissText = "Cancel",
+                title = "Sign In",
+                text = "Enter your account name and password.",
+                confirmEnabled = formAccountName.isNotBlank() && formPassword.isNotBlank(),
+                textFields = listOf(
+                    AdaptiveAlertDialogTextField(
+                        value = formAccountName,
+                        onValueChange = { formAccountName = it },
+                        placeholder = "Account name",
+                        label = "Account name",
+                        keyboardType = IosKeyboardType.EmailAddress,
+                    ),
+                    AdaptiveAlertDialogTextField(
+                        value = formPassword,
+                        onValueChange = { formPassword = it },
+                        placeholder = "Password",
+                        label = "Password",
+                        isSecure = true,
+                    ),
+                ),
             )
         }
 

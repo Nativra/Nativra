@@ -15,9 +15,9 @@ python3 -m unittest discover -s scripts/development -p 'test_validate_resolution
 
 Freshness covers only the listed metadata/ledger inputs and generator. Referenced source, tests, logs/XML and evidence files are **not rehashed or certified**. They can change while this ledger index remains `CURRENT`; owner acceptance review must still check exact source/evidence receipts.
 
-Baseline: `af388bd3ad0325b2afdd8c0149cb7ff6f24c5da6`. Input fingerprint: `c910b160c000a9b55be618fe0a631d7db886b1db27a1419811f682ee354a3c38`.
+Baseline: `af388bd3ad0325b2afdd8c0149cb7ff6f24c5da6`. Input fingerprint: `7365dc219d3622c0c77c271bb38c42a93309574c563811a6040c6a593d53b04c`.
 
-Generator SHA256: `0e9d202006900084c4ed3211d5ba469a45719812ce3d836569b52d8229cec54d`.
+Generator SHA256: `4bff8f82029f2d57f3ecd482915767136f6538d1d3ce8b669ece5de0e4bc0869`.
 
 **164/164 unique finding IDs** have a structurally valid owner record and existing issue mapping. **6 separate imported topics** are not miscounted as findings. **Zero statuses promoted; zero automatic closures.**
 
@@ -3601,15 +3601,15 @@ The JSON also preserves all input sets/hashes and the generator hash. `--check` 
 | [docs/audit/findings/NAV.json](../audit/findings/NAV.json) | `6b17a05b029015297887dae425d9860aa9702489ef7a74c848c1fd5cdbb75157` |
 | [docs/audit/findings/PERM.json](../audit/findings/PERM.json) | `27ad1d47cad95bdb5943d6c776febf3e9fb713ba20a4a4b15fd398a968612cc8` |
 | [docs/audit/findings/UI.json](../audit/findings/UI.json) | `9a507808155d4d8c99047a15247f7450042762b985875262a7681dbd39ad8c3a` |
-| [docs/development/resolutions/BUILD.json](resolutions/BUILD.json) | `818e550c64c5aa0f7ebd5092ac1fe4d73824f8a5f1f37f1650d5453c1d82360c` |
-| [docs/development/resolutions/IO.json](resolutions/IO.json) | `3c74252fbf02a26388de7c53a80aaabc190a1e8aeffdbebd54ceb41f251b4dd1` |
-| [docs/development/resolutions/NATIVE.json](resolutions/NATIVE.json) | `a82cd101d2a629e7e83837e6f5e837b9abebcda2ae750ddc38f90032dc17dfa8` |
-| [docs/development/resolutions/NAV.json](resolutions/NAV.json) | `73424c5dffff0f05a981181d53c7edd690d15e7e6c4e60486572de46cd95e5a3` |
-| [docs/development/resolutions/PERM-geo.json](resolutions/PERM-geo.json) | `553cb93d8133e8b3107692bc3075d21d2a8f656ccd5252cd5ad5182fca3dd15b` |
-| [docs/development/resolutions/PERM-permissions.json](resolutions/PERM-permissions.json) | `0bd7764999081afea7b516bf214fef0a55f365d2605656da59012ba9b2767339` |
-| [docs/development/resolutions/UI-controls.json](resolutions/UI-controls.json) | `4815ff0798a380c6ae3ebd4d0092e129ce21bc7282b6621b467027e61a70a453` |
-| [docs/development/resolutions/UI-native.json](resolutions/UI-native.json) | `4e822554dcc612923415263e460524ecbb5da10754f88d7d5c7f1868d7f6e974` |
+| [docs/development/resolutions/BUILD.json](resolutions/BUILD.json) | `7367e186f7a1fe0f44bd9d414425b8355f0f7af2e9b4377c06f82338debdedd1` |
+| [docs/development/resolutions/IO.json](resolutions/IO.json) | `5ab5d0ac04cff7ac0e72811d2f9f486e8e82b967ed7e92e6c1d9d7eb369d5ff6` |
+| [docs/development/resolutions/NATIVE.json](resolutions/NATIVE.json) | `4e8a5fc0dc4e670933f121a37a4e66b5088e0b7c148ede34b3da6bbadfa75148` |
+| [docs/development/resolutions/NAV.json](resolutions/NAV.json) | `e76674df0550ce3bb6f6acbd4870ff959552e42297429a1f1bfa13cdf837b402` |
+| [docs/development/resolutions/PERM-geo.json](resolutions/PERM-geo.json) | `b0aa13b7c6d2db3324cea8329f833ae7394d6a58c3f05b91df9a8262866146e7` |
+| [docs/development/resolutions/PERM-permissions.json](resolutions/PERM-permissions.json) | `90554ca1473c030e93283d9652de627a11a029f34f7b6e50cdaaf63947e559d4` |
+| [docs/development/resolutions/UI-controls.json](resolutions/UI-controls.json) | `acddcd8cbf7a6516c0fcf8783b2e9826788ddde7bf910a9cf2cac8cf90863758` |
+| [docs/development/resolutions/UI-native.json](resolutions/UI-native.json) | `f3c9875f9cefad2e8ae70d5821411421edcd8118f6708f158c562d0d834896b0` |
 | [docs/migration/issue-map.json](../migration/issue-map.json) | `5ebc06ad6e81bd6a6953b9731fd617edfe1d99189bea236d9c2198daa48be861` |
-| [docs/roadmap/backlog.json](../roadmap/backlog.json) | `d74dd0ea37752f1e967dd3bc00533fd5791f27cf777393e28dd1287087592cf6` |
+| [docs/roadmap/backlog.json](../roadmap/backlog.json) | `9785d3e9f721973f891c53299015c20f55362313bc199b8a21e9916cd5c611a9` |
 
 No source/build/GitHub changes, tests, releases or packages are executed by generation. Use the area ledgers and exact archived command/input receipts for human acceptance review.

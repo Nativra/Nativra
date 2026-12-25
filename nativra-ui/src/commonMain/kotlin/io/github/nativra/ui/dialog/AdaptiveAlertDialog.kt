@@ -24,8 +24,8 @@ import io.github.nativra.ui.dialog.uikit.rememberAlertDialogIosProperties
  *
  * @param onConfirm Lambda that is invoked when the confirm button is clicked.
  * If materialConfirmButton is provided, this lambda will not be used for non-iOS platforms.
- * @param onDismiss Lambda that is invoked when the dismiss button is clicked.
- * If materialDismissButton is provided, this lambda will not be used for non-iOS platforms.
+ * @param onDismiss Lambda that is invoked when the dismiss button is clicked or the dialog is
+ * dismissed via outside tap / back press.
  * @param confirmText The text of the confirm button.
  * if materialConfirmButton is provided, this text will not be used for non-iOS platforms.
  * @param dismissText The text of the dismiss button. Pass null, or a blank string, to show a
@@ -84,7 +84,7 @@ expect fun AdaptiveAlertDialog(
 
     iosDialogStyle: AlertDialogIosStyle = AlertDialogIosStyle.Alert,
     iosConfirmButtonStyle: AlertDialogIosActionStyle = AlertDialogIosActionStyle.Default,
-    iosDismissButtonStyle: AlertDialogIosActionStyle = AlertDialogIosActionStyle.Destructive,
+    iosDismissButtonStyle: AlertDialogIosActionStyle = AlertDialogIosActionStyle.Cancel,
     iosConfirmButtonIsPreferred: Boolean = false,
 
     properties: DialogProperties = DialogProperties(),
@@ -105,7 +105,7 @@ expect fun AdaptiveAlertDialog(
  * @param iosProperties The iOS properties of the dialog.
  * This is used to configure the iOS dialog.
  * @param properties The properties of the dialog.
- * @param materialContent The composable that represents the confirm button for non-iOS platforms.
+ * @param materialContent The composable content rendered inside `BasicAlertDialog` on non-iOS platforms.
  * @see [AlertDialogIosProperties]
  */
 @ExperimentalNativraUiApi
@@ -119,4 +119,35 @@ expect fun AdaptiveBasicAlertDialog(
     properties: DialogProperties = DialogProperties(),
 
     materialContent: @Composable () -> Unit,
+)
+
+/**
+ * Displays a cross-platform adaptive alert dialog containing one or more text input fields.
+ *
+ * On iOS, it presents a native `UIAlertController` (`UIAlertControllerStyleAlert`) with native
+ * `UITextField` inputs and dynamic `UIAlertAction.enabled` support bound to [confirmEnabled].
+ * On Android, Desktop, and Web, it presents a Material 3 `AlertDialog` with `OutlinedTextField`s.
+ */
+@Composable
+expect fun AdaptiveAlertDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    confirmText: String,
+    textFields: List<AdaptiveAlertDialogTextField>,
+    dismissText: String? = null,
+    title: String = "",
+    text: String = "",
+    confirmEnabled: Boolean = true,
+    materialIcon: @Composable (() -> Unit)? = null,
+    shape: Shape = AlertDialogDefaults.shape,
+    containerColor: Color = AlertDialogDefaults.containerColor,
+    iconContentColor: Color = AlertDialogDefaults.iconContentColor,
+    titleContentColor: Color = AlertDialogDefaults.titleContentColor,
+    textContentColor: Color = AlertDialogDefaults.textContentColor,
+    tonalElevation: Dp = AlertDialogDefaults.TonalElevation,
+    iosConfirmButtonStyle: AlertDialogIosActionStyle = AlertDialogIosActionStyle.Default,
+    iosDismissButtonStyle: AlertDialogIosActionStyle = AlertDialogIosActionStyle.Cancel,
+    iosConfirmButtonIsPreferred: Boolean = true,
+    properties: DialogProperties = DialogProperties(),
+    modifier: Modifier = Modifier,
 )

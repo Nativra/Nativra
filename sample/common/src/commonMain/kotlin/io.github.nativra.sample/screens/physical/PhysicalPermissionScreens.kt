@@ -16,7 +16,7 @@ internal val wifiScenarios = listOf(
     VerificationScenario("sequential", "Alias Overlap Test — sequential", "Requests the next production alias only after the previous alias callback. Reset privacy if a fresh prompt is needed.", "Consistent statuses and bounded probe lifetime across all three aliases, including already-decided requests."),
     VerificationScenario("delayed", "Delayed >3s Consent Observation", "Starts a request and a six-second observation timer. Wait more than three seconds before answering the OS prompt.", "No premature timeout/false denial at three seconds. Result follows the eventual user choice; timer expiry is observation only."),
     VerificationScenario("dispose", "Disposal / Remount Owner Test", "Starts a request, removes its composable owner after one second, then remounts after a further second. Delay consent; inspect the packet capture.", "Old owner/probe is cleaned up with no callback delivery to the disposed owner. Remount is passive and must not start another advertisement."),
-    VerificationScenario("settings", "Open App Settings", "Change Local Network access in Settings, then return and observe status (do not request).", "Foreground refresh reflects the OS decision without new Bonjour publication."),
+    VerificationScenario("settings", "Open App Settings", "Change Local Network access in Settings, then return and observe status (do not request).", "Foreground refresh invalidates stale cached status back to Unknown/Denied without starting any new Bonjour publication; an explicit request is required to re-probe."),
 )
 
 internal val bluetoothScenarios = listOf(
@@ -34,7 +34,7 @@ internal val bluetoothScenarios = listOf(
 fun PhysicalWifiVerification(navigateBack: () -> Unit) {
     val session = rememberVerificationSession(23, "Wi-Fi & Local Network", wifiScenarios)
     PermissionVerificationScreen(session, false, navigateBack,
-        "Real iOS hardware on an isolated LAN, with Local Network usage text and _lnp._tcp. in NSBonjourServices (bundled). " +
+        "Real iOS hardware on an isolated LAN, with Local Network usage text and _lnp._tcp in NSBonjourServices (bundled). " +
             "On a SECOND machine on that LAN run dns-sd -B _lnp._tcp and tshark -f 'udp port 5353' (or tcpdump -i en0 udp port 5353). " +
             "Capture a baseline before opening this screen, identify this device's traffic and record packet timestamps/counts in scenario notes. " +
             "A browser query itself emits multicast traffic: distinguish queries from this app's service advertisements. " +

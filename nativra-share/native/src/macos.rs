@@ -271,11 +271,13 @@ unsafe extern "C" fn did_choose(
     _picker: *const AnyObject,
     service: *const AnyObject,
 ) {
-    if service.is_null() {
-        if let Some(id) = unsafe { request_id(this) } {
-            finish_later(id, DISMISSED);
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        if service.is_null() {
+            if let Some(id) = unsafe { request_id(this) } {
+                finish_later(id, DISMISSED);
+            }
         }
-    }
+    }));
     // Selection is not delivery. Only didShareItems reports SUCCESS.
 }
 
@@ -321,20 +323,22 @@ unsafe extern "C" fn did_share(
     _service: *const AnyObject,
     _items: *const AnyObject,
 ) {
-    if let Some(id) = unsafe { request_id(this) } {
-        let result = if MainThreadMarker::new().is_some()
-            && UI_OPERATIONS.with(|operations| {
-                operations
-                    .borrow()
-                    .get(&id)
-                    .is_some_and(|op| !op.parent.is_valid())
-            }) {
-            DISMISSED
-        } else {
-            SUCCESS
-        };
-        finish_later(id, result);
-    }
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        if let Some(id) = unsafe { request_id(this) } {
+            let result = if MainThreadMarker::new().is_some()
+                && UI_OPERATIONS.with(|operations| {
+                    operations
+                        .borrow()
+                        .get(&id)
+                        .is_some_and(|op| !op.parent.is_valid())
+                }) {
+                DISMISSED
+            } else {
+                SUCCESS
+            };
+            finish_later(id, result);
+        }
+    }));
 }
 
 unsafe extern "C" fn did_fail(
@@ -342,10 +346,34 @@ unsafe extern "C" fn did_fail(
     _cmd: Sel,
     _service: *const AnyObject,
     _items: *const AnyObject,
-    _error: *const AnyObject,
+    error: *const AnyObject,
 ) {
-    if let Some(id) = unsafe { request_id(this) } {
-        finish_later(id, FAILED);
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        if let Some(id) = unsafe { request_id(this) } {
+            let result = if is_user_cancelled_error(error) {
+                DISMISSED
+            } else {
+                FAILED
+            };
+            finish_later(id, result);
+        }
+    }));
+}
+
+/// Inspect NSError via objc2 msg_send without requiring the NSError cargo feature;
+/// NSUserCancelledError (3072) in NSCocoaErrorDomain represents user cancellation
+/// inside a chosen share service.
+fn is_user_cancelled_error(error: *const AnyObject) -> bool {
+    if error.is_null() {
+        return false;
+    }
+    unsafe {
+        let code: isize = msg_send![error, code];
+        if code != 3072 {
+            return false;
+        }
+        let domain: *const NSString = msg_send![error, domain];
+        !domain.is_null() && (*domain).to_string() == "NSCocoaErrorDomain"
     }
 }
 

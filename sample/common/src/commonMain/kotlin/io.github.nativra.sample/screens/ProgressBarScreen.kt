@@ -1,6 +1,7 @@
 package io.github.nativra.sample.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -90,10 +91,12 @@ fun ProgressBarScreen(
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Bottom,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AdaptiveCircularProgressIndicator()
+                    Box(modifier = Modifier.size(90.dp), contentAlignment = Alignment.Center) {
+                        AdaptiveCircularProgressIndicator()
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Default",
@@ -102,7 +105,9 @@ fun ProgressBarScreen(
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AdaptiveCircularProgressIndicator(modifier = Modifier.size(60.dp))
+                    Box(modifier = Modifier.size(90.dp), contentAlignment = Alignment.Center) {
+                        AdaptiveCircularProgressIndicator(modifier = Modifier.size(60.dp))
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "60dp",
@@ -111,7 +116,9 @@ fun ProgressBarScreen(
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AdaptiveCircularProgressIndicator(modifier = Modifier.size(90.dp))
+                    Box(modifier = Modifier.size(90.dp), contentAlignment = Alignment.Center) {
+                        AdaptiveCircularProgressIndicator(modifier = Modifier.size(90.dp))
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "90dp",

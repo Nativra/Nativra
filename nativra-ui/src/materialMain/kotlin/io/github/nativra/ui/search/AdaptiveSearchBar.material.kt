@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,12 +30,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -57,6 +61,7 @@ actual fun AdaptiveSearchBar(
     textFieldTestTag: String?,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     var isFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(28.dp)
@@ -64,80 +69,110 @@ actual fun AdaptiveSearchBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 50.dp)
-            .clip(shape)
-            .background(scheme.surfaceContainerHigh, shape)
-            .border(
-                BorderStroke(
-                    width = if (isFocused) 1.5.dp else 1.dp,
-                    color = if (isFocused) scheme.primary.copy(alpha = 0.65f) else scheme.outline.copy(alpha = 0.16f),
-                ),
-                shape,
-            )
-            .padding(start = 16.dp, end = 8.dp),
+            .alpha(if (enabled) 1f else 0.45f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SearchMagnifyingGlassGlyph(
-            color = scheme.onSurfaceVariant,
-            modifier = Modifier.size(19.dp),
-            strokeWidthFactor = 0.11f,
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Box(
-            modifier = Modifier.weight(1f),
-            contentAlignment = Alignment.CenterStart,
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 50.dp)
+                .clip(shape)
+                .background(scheme.surfaceContainerHigh, shape)
+                .border(
+                    BorderStroke(
+                        width = if (isFocused) 1.5.dp else 1.dp,
+                        color = if (isFocused) scheme.primary.copy(alpha = 0.65f) else scheme.outline.copy(alpha = 0.16f),
+                    ),
+                    shape,
+                )
+                .padding(start = 16.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (query.isEmpty()) {
-                Text(
-                    text = placeholder,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = scheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+            SearchMagnifyingGlassGlyph(
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.size(19.dp),
+                strokeWidthFactor = 0.11f,
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = placeholder,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = scheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clearAndSetSemantics {},
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    enabled = enabled,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
+                    cursorBrush = SolidColor(scheme.primary),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            onSearch(query)
+                            keyboardController?.hide()
+                        },
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics {
+                            if (query.isEmpty() && placeholder.isNotEmpty()) {
+                                contentDescription = placeholder
+                            }
+                        }
+                        .onFocusChanged { isFocused = it.isFocused }
+                        .let { base ->
+                            if (!textFieldTestTag.isNullOrBlank()) base.testTag(textFieldTestTag) else base
+                        },
                 )
             }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                enabled = enabled,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
-                cursorBrush = SolidColor(scheme.primary),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        onSearch(query)
-                        keyboardController?.hide()
-                    },
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { isFocused = it.isFocused }
-                    .let { base ->
-                        if (!textFieldTestTag.isNullOrBlank()) base.testTag(textFieldTestTag) else base
-                    },
-            )
+            AnimatedVisibility(
+                visible = query.isNotEmpty() && enabled,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Clear"
+                        }
+                        .clickable(onClick = { onQueryChange("") }),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    MaterialCloseGlyph(
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
         }
         AnimatedVisibility(
-            visible = query.isNotEmpty() && enabled,
+            visible = showCancelButton && onCancel != null && (isFocused || query.isNotEmpty()),
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "Clear"
-                    }
-                    .clickable(onClick = { onQueryChange("") }),
-                contentAlignment = Alignment.Center,
+            TextButton(
+                enabled = enabled,
+                onClick = {
+                    onQueryChange("")
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                    onCancel?.invoke()
+                },
             ) {
-                MaterialCloseGlyph(
-                    color = scheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
-                )
+                Text("Cancel")
             }
         }
     }
