@@ -343,6 +343,83 @@ def open_screen(ui, title: str, use_search: bool = True):
     raise RuntimeError(f"Could not open the Home entry for {title!r}") from last
 
 
+HOME_MARKERS = (
+    "component screens",
+    "Reset state",
+    "Native components for Compose Multiplatform",
+)
+
+
+def _node_strings(node: dict) -> tuple[str, ...]:
+    return tuple(
+        str(node.get(field) or "").strip()
+        for field in ("label", "text", "name")
+        if node.get(field)
+    )
+
+
+def _snapshot_has_home_markers(nodes: list[dict]) -> bool:
+    for node in nodes:
+        if node.get("visible") is False:
+            continue
+        for value in _node_strings(node):
+            if any(marker in value for marker in HOME_MARKERS):
+                return True
+    return False
+
+
+def _snapshot_has_back_button(nodes: list[dict]) -> bool:
+    for node in nodes:
+        if node.get("visible") is False:
+            continue
+        if any(value == "Back" for value in _node_strings(node)):
+            return True
+    return False
+
+
+def _snapshot_has_destination(nodes: list[dict], title: str) -> bool:
+    if _snapshot_has_back_button(nodes):
+        return True
+    visible_labeled = 0
+    title_seen = False
+    for node in nodes:
+        if node.get("visible") is False or not node.get("bounds"):
+            continue
+        strings = _node_strings(node)
+        if strings:
+            visible_labeled += 1
+        if any(title == s or s.startswith(title) for s in strings):
+            title_seen = True
+    return title_seen and visible_labeled >= 2
+
+
+def _wait_destination_arrived(ui, title: str, *, use_search: bool, timeout_ms: int = 8000) -> None:
+    find(ui, {"text_contains": "component screens"}, state="absent", timeout_ms=timeout_ms)
+    if use_search:
+        return
+    # On iOS, a transient AX snapshot during LazyColumn scroll can report
+    # "component screens" absent even while the app is still on Home. Require a
+    # fresh post-settle snapshot with zero Home markers and a positive arrival
+    # signal (Back button or destination title) before accepting navigation (#203).
+    deadline = time.monotonic() + max(timeout_ms / 1000.0, 2.0)
+    last_reason = "no snapshot captured"
+    while True:
+        try:
+            nodes = ui.action("tree.snapshot")["result"].get("nodes", [])
+        except Exception as error:  # noqa: BLE001
+            last_reason = f"snapshot error: {error}"
+        else:
+            if _snapshot_has_home_markers(nodes):
+                last_reason = "Home markers still present"
+            elif _snapshot_has_destination(nodes, title):
+                return
+            else:
+                last_reason = f"destination {title!r} / Back button not yet visible"
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"Did not arrive at destination screen {title!r}: {last_reason}")
+        time.sleep(0.4)
+
+
 def _open_screen_once(ui, title: str, use_search: bool = True):
     scroll_to_top(ui)
     search = find_search(ui) if use_search else None
@@ -351,7 +428,7 @@ def _open_screen_once(ui, title: str, use_search: bool = True):
         ui.action("text.insert", {"text": title, "replace": True})
         try:
             click_result(ui, title)
-            find(ui, {"text_contains": "component screens"}, state="absent", timeout_ms=8000)
+            _wait_destination_arrived(ui, title, use_search=True, timeout_ms=8000)
             return
         except Exception:
             pass
@@ -381,7 +458,7 @@ def _open_screen_once(ui, title: str, use_search: bool = True):
                 time.sleep(0.4)
                 _click_entry(ui, node)
                 try:
-                    find(ui, {"text_contains": "component screens"}, state="absent", timeout_ms=6000)
+                    _wait_destination_arrived(ui, title, use_search=use_search, timeout_ms=6000)
                     if not use_search:
                         time.sleep(1.8)
                     return
@@ -391,7 +468,7 @@ def _open_screen_once(ui, title: str, use_search: bool = True):
                     time.sleep(0.8)
                     node = _entry_node(ui, title) or node
                     _click_entry(ui, node)
-                    find(ui, {"text_contains": "component screens"}, state="absent", timeout_ms=8000)
+                    _wait_destination_arrived(ui, title, use_search=use_search, timeout_ms=8000)
                     if not use_search:
                         time.sleep(1.8)
                     return
@@ -411,7 +488,13 @@ def _open_screen_once(ui, title: str, use_search: bool = True):
 
 
 def home_visible(ui) -> bool:
-    return bool(soft_find(ui, {"text_contains": "component screens"}, timeout_ms=1000).get("satisfied"))
+    if soft_find(ui, {"text_contains": "component screens"}, timeout_ms=1000).get("satisfied"):
+        return True
+    try:
+        nodes = ui.action("tree.snapshot")["result"].get("nodes", [])
+    except Exception:  # noqa: BLE001
+        return False
+    return _snapshot_has_home_markers(nodes)
 
 
 def back(ui, platform: str):
@@ -476,6 +559,8 @@ def main() -> None:
     def shot(component: str, scenario: str) -> str:
         if args.platform == "ios":
             time.sleep(1.4)
+            if component != "home" and home_visible(ui):
+                raise RuntimeError(f"Refusing to capture Home screen as {component}/{scenario}")
         try:
             result = ui.screenshot(wait_stable_ms=600, bind_snapshot=True)
             png = result["png"] if isinstance(result, dict) else result

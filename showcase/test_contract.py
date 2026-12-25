@@ -208,17 +208,22 @@ class ShowcaseContractTest(unittest.TestCase):
         ui = Mock()
         bounds = {"x": 10, "y": 320, "width": 350, "height": 52}
         card = {"name": "Adaptive Time Picker, Navigate", "role": "button", "bounds": bounds}
+        dest = [
+            {"visible": True, "label": "Back", "bounds": {"x": 16, "y": 54, "width": 60, "height": 44}},
+            {"visible": True, "label": "Adaptive Time Picker", "bounds": {"x": 120, "y": 54, "width": 160, "height": 44}},
+        ]
         ui.action.side_effect = [
             {"result": {"nodes": [{**card, "occluded": True}]}}, {},
             {"result": {"nodes": [card]}}, {},
             {"result": {"satisfied": True}},
+            {"result": {"nodes": dest}},
         ]
         with patch.object(tour, "screen_size", return_value=(400, 800)), patch.object(
             tour, "scroll_to_top"
         ), patch.object(tour.time, "sleep"):
             tour._open_screen_once(ui, "Adaptive Time Picker", use_search=False)
         self.assertEqual([
-            "tree.snapshot", "pointer.swipe", "tree.snapshot", "pointer.click", "element.wait",
+            "tree.snapshot", "pointer.swipe", "tree.snapshot", "pointer.click", "element.wait", "tree.snapshot",
         ], [request.args[0] for request in ui.action.call_args_list])
 
     def test_ios_recovers_after_failed_share_even_with_no_restart_and_a_skipped_flow(self):
@@ -460,6 +465,40 @@ class ShowcaseContractTest(unittest.TestCase):
                 ["homeSearchOpensKnownLimitations", "progressDialogExposesIndeterminateProgressAndDismissal"],
                 desktop_automation.verified_tests(report, None),
             )
+
+    def test_tour_wait_destination_arrived_rejects_home_markers_and_requires_back_or_title(self):
+        home_nodes = [
+            {"visible": True, "label": "33 component screens", "bounds": {"x": 16, "y": 180, "width": 200, "height": 20}},
+            {"visible": True, "label": "Reset state", "bounds": {"x": 280, "y": 180, "width": 80, "height": 20}},
+        ]
+        dest_nodes = [
+            {"visible": True, "label": "Back", "bounds": {"x": 16, "y": 54, "width": 60, "height": 44}},
+            {"visible": True, "label": "Adaptive Switch", "bounds": {"x": 120, "y": 54, "width": 160, "height": 44}},
+        ]
+
+        ui_stuck = Mock()
+        def stuck_action(cmd, params=None):
+            if cmd == "element.wait":
+                return {"result": {"satisfied": True, "nodes": []}}
+            if cmd == "tree.snapshot":
+                return {"result": {"nodes": home_nodes}}
+            raise AssertionError(cmd)
+        ui_stuck.action.side_effect = stuck_action
+        with patch.object(tour.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "Home markers still present"):
+                tour._wait_destination_arrived(ui_stuck, "Adaptive Switch", use_search=False, timeout_ms=100)
+
+        ui_ok = Mock()
+        snapshots = iter([home_nodes, dest_nodes])
+        def ok_action(cmd, params=None):
+            if cmd == "element.wait":
+                return {"result": {"satisfied": True, "nodes": []}}
+            if cmd == "tree.snapshot":
+                return {"result": {"nodes": next(snapshots)}}
+            raise AssertionError(cmd)
+        ui_ok.action.side_effect = ok_action
+        with patch.object(tour.time, "sleep"):
+            tour._wait_destination_arrived(ui_ok, "Adaptive Switch", use_search=False, timeout_ms=2000)
 
 
 if __name__ == "__main__":
