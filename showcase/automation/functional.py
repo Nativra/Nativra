@@ -104,7 +104,7 @@ def dismiss_from_outside(ui, surface, is_same_surface, *, observe=None):
             raise BlockedFlow("verified outside taps could not dismiss the iOS modal")
         tried.add((x, y))
         ui.action("pointer.click", {"x": x, "y": y})
-        time.sleep(0.6)
+        time.sleep(1.4)
         surface = observe(ui) if observe else ui.action("alert.present")["result"]
         if not surface or not surface.get("present"):
             return
@@ -518,11 +518,15 @@ def find_any(ui, text, timeout_ms=3000):
 
 def click_text_scroll(ui, text, scrolls=14):
     _, height = tour.screen_size(ui)
+    last_y = None
     for _ in range(scrolls):
         observation = find_any(ui, text, timeout_ms=1000)
         if observation.get("satisfied") and observation.get("nodes"):
             bounds = next((n.get("bounds") for n in observation["nodes"] if n.get("bounds")), None)
-            if bounds and bounds.get("y", 0) + bounds.get("height", 0) > height - 110:
+            y = bounds.get("y", 0) if bounds else None
+            bottom = (y + bounds.get("height", 0)) if bounds else 0
+            if bounds and bottom > height - 110 and (last_y is None or abs(y - last_y) > 2):
+                last_y = y
                 tour.scroll_list(ui, 30)
                 time.sleep(0.5)
                 continue

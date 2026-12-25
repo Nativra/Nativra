@@ -113,15 +113,25 @@ internal fun LiquidGlassSliderImpl(
         !color.isSpecified -> Color.Unspecified.opaqueGlassColor(solidBase)
         else -> color.copy(alpha = color.alpha * controlAlpha).opaqueGlassColor(solidBase)
     }
-    val trackColor = displayedColor(colors.trackColor)
-    val activeTrackColor = displayedColor(colors.activeTrackColor)
+    val trackColor = if (policy.usesBackdrop) {
+        if (enabled || disabledAlpha >= 0.99f) colors.trackColor
+        else colors.trackColor.copy(alpha = colors.trackColor.alpha * 0.65f)
+    } else {
+        displayedColor(colors.trackColor)
+    }
+    val activeTrackColor = if (policy.usesBackdrop) {
+        if (enabled || disabledAlpha >= 0.99f) colors.activeTrackColor
+        else colors.activeTrackColor.copy(alpha = colors.activeTrackColor.alpha * controlAlpha)
+    } else {
+        displayedColor(colors.activeTrackColor)
+    }
     val activeMark = if (policy.usesBackdrop) activeTickColor else activeTrackColor.contrastingGlassContent(activeTickColor)
     val inactiveMark = if (policy.usesBackdrop) inactiveTickColor else trackColor.contrastingGlassContent(inactiveTickColor)
 
     SliderLayout(
         value = value,
         onValueChange = onValueChange,
-        modifier = if (policy.usesBackdrop) modifier.graphicsLayer { alpha = controlAlpha } else modifier,
+        modifier = modifier,
         enabled = enabled,
         valueRange = valueRange,
         steps = steps,

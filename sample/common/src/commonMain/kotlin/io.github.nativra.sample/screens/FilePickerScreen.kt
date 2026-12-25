@@ -149,73 +149,78 @@ fun FilePickerScreen(navigateBack: () -> Unit) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(padding)
-                .padding(16.dp),
+                .padding(vertical = 16.dp),
         ) {
-            Text(
-                text = "File selection using platform-native file pickers.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Text(
+                    text = "File selection using platform-native file pickers.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // Dialog title field
-            OutlinedTextField(
-                value = dialogTitle,
-                onValueChange = { dialogTitle = it },
-                label = { Text("Dialog title") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+                // Dialog title field
+                OutlinedTextField(
+                    value = dialogTitle,
+                    onValueChange = { dialogTitle = it },
+                    label = { Text("Dialog title") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
-            Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-            // Initial directory section
-            Text(
-                text = "Initial directory",
-                style = MaterialTheme.typography.labelLarge,
-            )
+                // Initial directory section
+                Text(
+                    text = "Initial directory",
+                    style = MaterialTheme.typography.labelLarge,
+                )
 
-            Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
-                text = initialDirectory ?: "System default",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                Text(
+                    text = initialDirectory ?: "System default",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
 
-            Row {
-                TextButton(
-                    onClick = { initialDirectoryPickerLauncher.launch() },
-                    enabled = currentPlatform != Platform.Web,
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                ) {
-                    Text("Change")
-                }
-
-                if (initialDirectory != null) {
+                Row {
                     TextButton(
-                        onClick = { initialDirectory = null },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        onClick = { initialDirectoryPickerLauncher.launch() },
+                        enabled = currentPlatform != Platform.Web,
+                        contentPadding = PaddingValues(start = 0.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     ) {
-                        Text("Reset")
+                        Text("Change")
+                    }
+
+                    if (initialDirectory != null) {
+                        TextButton(
+                            onClick = { initialDirectory = null },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        ) {
+                            Text("Reset")
+                        }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // File type selector
+                Text(
+                    text = "File type",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // File type selector
-            Text(
-                text = "File type",
-                style = MaterialTheme.typography.labelLarge,
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
             Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
             ) {
+                Spacer(modifier = Modifier.width(16.dp))
                 fileTypeOptions.forEachIndexed { index, option ->
                     FilterChip(
                         selected = selectedTypeIndex == index,
@@ -226,86 +231,89 @@ fun FilePickerScreen(navigateBack: () -> Unit) {
                         Spacer(modifier = Modifier.width(8.dp))
                     }
                 }
+                Spacer(modifier = Modifier.width(16.dp))
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Spacer(modifier = Modifier.height(12.dp))
 
-            // Single/multiple toggle
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+                // Single/multiple toggle
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Select multiple files?",
+                        modifier = Modifier.weight(1f),
+                    )
+                    AdaptiveSwitch(
+                        checked = isMultiple,
+                        onCheckedChange = { isMultiple = it },
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Action buttons
+                AdaptiveButton(
+                    onClick = {
+                        if (isMultiple) {
+                            multiplePickerLauncher.launch()
+                        } else {
+                            singlePickerLauncher.launch()
+                        }
+                    },
+                ) {
+                    Text("Pick Files")
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                AdaptiveButton(
+                    onClick = { directoryPickerLauncher.launch() },
+                    enabled = currentPlatform != Platform.Web,
+                ) {
+                    Text(
+                        text = "Pick Directory" +
+                            if (currentPlatform == Platform.Web) " (Not supported on Web)" else "",
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                HorizontalDivider()
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Results section
                 Text(
-                    text = "Select multiple files?",
-                    modifier = Modifier.weight(1f),
-                )
-                AdaptiveSwitch(
-                    checked = isMultiple,
-                    onCheckedChange = { isMultiple = it },
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Action buttons
-            AdaptiveButton(
-                onClick = {
-                    if (isMultiple) {
-                        multiplePickerLauncher.launch()
+                    text = if (pickedFiles.isEmpty()) {
+                        "No files selected"
                     } else {
-                        singlePickerLauncher.launch()
-                    }
-                },
-            ) {
-                Text("Pick Files")
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            AdaptiveButton(
-                onClick = { directoryPickerLauncher.launch() },
-                enabled = currentPlatform != Platform.Web,
-            ) {
-                Text(
-                    text = "Pick Directory" +
-                        if (currentPlatform == Platform.Web) " (Not supported on Web)" else "",
+                        "Files picked (${pickedFiles.size}):"
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            HorizontalDivider()
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Results section
-            Text(
-                text = if (pickedFiles.isEmpty()) {
-                    "No files selected"
-                } else {
-                    "Files picked (${pickedFiles.size}):"
-                },
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            pickedFiles.forEach { fileInfo ->
-                Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                    Text(
-                        text = fileInfo.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        text = fileInfo.path,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = fileInfo.streamingSummary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                pickedFiles.forEach { fileInfo ->
+                    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                        Text(
+                            text = fileInfo.name,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = fileInfo.path,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = fileInfo.streamingSummary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
         }

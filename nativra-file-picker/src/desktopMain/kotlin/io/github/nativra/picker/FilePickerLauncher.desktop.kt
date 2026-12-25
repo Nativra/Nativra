@@ -12,6 +12,7 @@ import androidx.compose.ui.awt.ComposeWindow
 import io.github.nativra.io.KmpFile
 import io.github.nativra.picker.platform.PlatformFilePicker
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
 import java.io.File

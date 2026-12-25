@@ -86,7 +86,7 @@ private val DUMMY_HTML = """
             }
             h1 { margin-top: 0; }
             .card {
-                background-color: rgba(255,255,255,0.18);
+                background-color: rgba(15, 23, 42, 0.28);
                 border: 1px solid rgba(255,255,255,0.28);
                 border-radius: 12px;
                 padding: 16px;
@@ -193,82 +193,17 @@ fun WebViewScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                actions = {
-                    AdaptiveIconButton(
-                        onClick = {
-                            runCookieOperation {
-                                val url = browserCookieScope()?.url ?: NATIVE_COOKIE_URL
-                                setCookie(url, Cookie(name = DEMO_COOKIE, value = "1"))
-                                val cookie = getCookies(url).firstOrNull { it.name == DEMO_COOKIE }
-                                cookie?.let { "${it.name}=${it.value}" } ?: "Demo cookie is unavailable"
-                            }
-                        },
-                        modifier = Modifier.size(40.dp),
-                    ) {
-                        Icon(Icons.Filled.Check, contentDescription = "Set and read cookie")
-                    }
-                    AdaptiveIconButton(
-                        onClick = { navigator.loadUrl("https://nonexistent.invalid/") },
-                        modifier = Modifier.size(40.dp),
-                    ) {
-                        Icon(Icons.Filled.Warning, contentDescription = "Load invalid URL")
-                    }
-                    AdaptiveIconButton(
-                        onClick = {
-                            state.evaluateJavascript(
-                                """
-                                (() => {
-                                    const heading = document.getElementById("second");
-                                    const rect = heading && heading.getBoundingClientRect();
-                                    if (rect && rect.width > 0 && rect.height > 0 &&
-                                        rect.bottom > 0 && rect.top < window.innerHeight &&
-                                        rect.right > 0 && rect.left < window.innerWidth) {
-                                        return document.title + " · " + heading.innerText;
-                                    }
-                                    return document.title;
-                                })()
-                                """.trimIndent()
-                            ) { result ->
-                                cookieStatus = "JS: ${result ?: "null"}"
-                            }
-                        },
-                        modifier = Modifier.size(40.dp),
-                    ) {
-                        Icon(Icons.Filled.Build, contentDescription = "Evaluate JavaScript title")
-                    }
-                    AdaptiveIconButton(
-                        onClick = {
-                            runCookieOperation {
-                                val browser = browserCookieScope()
-                                if (browser == null) {
-                                    removeAllCookies()
-                                    "Cookies cleared"
-                                } else {
-                                    browser.clear()
-                                    "Cleared cookies set by this demo"
-                                }
-                            }
-                        },
-                        modifier = Modifier.size(40.dp),
-                    ) {
-                        Icon(
-                            Icons.Filled.Delete,
-                            contentDescription = if (currentPlatform.isWeb) "Clear demo cookies" else "Clear cookies",
-                        )
-                    }
-                },
                 title = {
                     Text(
                         text = state.pageTitle ?: "Web View",
                         color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
+                },
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -299,13 +234,11 @@ fun WebViewScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 2.dp),
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                    .padding(horizontal = 12.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -328,6 +261,74 @@ fun WebViewScreen(
                         },
                     )
                 }
+                Spacer(modifier = Modifier.weight(1f))
+                AdaptiveIconButton(
+                    onClick = {
+                        runCookieOperation {
+                            val url = browserCookieScope()?.url ?: NATIVE_COOKIE_URL
+                            setCookie(url, Cookie(name = DEMO_COOKIE, value = "1"))
+                            val cookie = getCookies(url).firstOrNull { it.name == DEMO_COOKIE }
+                            cookie?.let { "${it.name}=${it.value}" } ?: "Demo cookie is unavailable"
+                        }
+                    },
+                ) {
+                    Icon(Icons.Filled.Check, contentDescription = "Set and read cookie")
+                }
+                AdaptiveIconButton(
+                    onClick = { navigator.loadUrl("https://nonexistent.invalid/") },
+                ) {
+                    Icon(Icons.Filled.Warning, contentDescription = "Load invalid URL")
+                }
+                AdaptiveIconButton(
+                    onClick = {
+                        state.evaluateJavascript(
+                            """
+                            (() => {
+                                const heading = document.getElementById("second");
+                                const rect = heading && heading.getBoundingClientRect();
+                                if (rect && rect.width > 0 && rect.height > 0 &&
+                                    rect.bottom > 0 && rect.top < window.innerHeight &&
+                                    rect.right > 0 && rect.left < window.innerWidth) {
+                                    return document.title + " · " + heading.innerText;
+                                }
+                                return document.title;
+                            })()
+                            """.trimIndent()
+                        ) { result ->
+                            cookieStatus = "JS: ${result ?: "null"}"
+                        }
+                    },
+                ) {
+                    Icon(Icons.Filled.Build, contentDescription = "Evaluate JavaScript title")
+                }
+                AdaptiveIconButton(
+                    onClick = {
+                        runCookieOperation {
+                            val browser = browserCookieScope()
+                            if (browser == null) {
+                                removeAllCookies()
+                                "Cookies cleared"
+                            } else {
+                                browser.clear()
+                                "Cleared cookies set by this demo"
+                            }
+                        }
+                    },
+                ) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = if (currentPlatform.isWeb) "Clear demo cookies" else "Clear cookies",
+                    )
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+            ) {
                 TextButton(
                     onClick = {
                         navigator.loadUrl(
@@ -335,7 +336,7 @@ fun WebViewScreen(
                             additionalHttpHeaders = mapOf("X-Nativra-W1" to "1"),
                         )
                     },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(start = 0.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
                 ) {
                     Text("Load W1 HTTPS", maxLines = 1, softWrap = false)
                 }

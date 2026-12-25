@@ -164,8 +164,25 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
         tour.scroll_list(ui, 30)
         tour.scroll_list(ui, 30)
         capture(ui, out_dir, "05-showcase-pickers-scrolled", record)
-        tour.scroll_list(ui, 30)
-        tour.scroll_list(ui, 30)
+        # Scroll until AdaptiveTimePicker is clearly inside the viewport above the bottom tab bar.
+        width, height = tour.screen_size(ui)
+        for _ in range(5):
+            time_obs = tour.soft_find(ui, {"label_contains": "AdaptiveTimePicker"}, timeout_ms=800)
+            if not time_obs.get("nodes"):
+                time_obs = tour.soft_find(ui, {"text_contains": "AdaptiveTimePicker"}, timeout_ms=800)
+            b = next((n.get("bounds") for n in time_obs.get("nodes", []) if n.get("bounds")), None)
+            if b and b.get("y", 9999) < int(height * 0.48):
+                break
+            if platform == "ios":
+                ui.action("pointer.swipe", {
+                    "x": width // 2, "y": int(height * 0.72),
+                    "end_x": width // 2, "end_y": int(height * 0.30),
+                    "duration_ms": 420,
+                })
+            else:
+                tour.scroll_list(ui, 30)
+                tour.scroll_list(ui, 30)
+            time.sleep(0.6)
         capture(ui, out_dir, "05b-showcase-pickers-time", record)
         record["checks"].append({"id": "showcase-tab-pickers", "status": "passed"})
     except Exception as exc:  # noqa: BLE001

@@ -41,12 +41,13 @@ actual fun AdaptiveDatePicker(
     showModeToggle: Boolean,
     colors: DatePickerColors
 ) {
+    val presentation = when (state.initialUIKitDisplayMode) {
+        UIKitDisplayMode.Picker -> IosDatePickerPresentation.Inline
+        else -> IosDatePickerPresentation.Wheels
+    }
     val datePickerManager = rememberDatePickerManager(
         state = state,
-        presentation = when (state.initialUIKitDisplayMode) {
-            UIKitDisplayMode.Picker -> IosDatePickerPresentation.Inline
-            else -> IosDatePickerPresentation.Wheels
-        },
+        presentation = presentation,
     )
 
     DisposableEffect(datePickerManager) {
@@ -70,7 +71,14 @@ actual fun AdaptiveDatePicker(
                 },
                 onRelease = { datePickerManager.dispose() },
                 properties = UIKitInteropProperties(
-                    interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                    // Inline calendar uses taps/horizontal month paging; Cooperative lets enclosing
+                    // Compose verticalScroll containers scroll smoothly past the calendar instead of
+                    // trapping vertical drags. Keep NonCooperative for Wheels drum dragging.
+                    interactionMode = if (presentation == IosDatePickerPresentation.Inline) {
+                        UIKitInteropInteractionMode.Cooperative()
+                    } else {
+                        UIKitInteropInteractionMode.NonCooperative
+                    },
                     placedAsOverlay = true,
                 ),
                 modifier = Modifier

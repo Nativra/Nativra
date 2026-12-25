@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -111,10 +112,19 @@ internal fun LiquidGlassButtonImpl(
     DisposableEffect(interactiveHighlight) { onDispose { interactiveHighlight.dispose() } }
     LaunchedEffect(enabled, interactiveHighlight) { if (!enabled) interactiveHighlight.cancelGesture() }
 
+    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val isTransparentSurface =
         colors.surfaceColor.isSpecified && colors.surfaceColor.alpha == 0f &&
             (!colors.tintColor.isSpecified || colors.tintColor.alpha == 0f)
-    val requestedContentColor = if (enabled) colors.contentColor else colors.disabledContentColor
+    val rawRequestedContentColor = if (enabled) colors.contentColor else colors.disabledContentColor
+    val requestedContentColor = if (
+        isTransparentSurface && isDarkSurface &&
+        rawRequestedContentColor == LiquidGlassButtonDefaults.AccessibleBlue
+    ) {
+        LiquidGlassButtonDefaults.DarkAccessibleBlue
+    } else {
+        rawRequestedContentColor
+    }
     val deformsOnPress = enabled && !isTransparentSurface && policy.usesBackdrop && policy.animatesDeformation
     val flatPressed = if (enabled && !deformsOnPress) {
         val pressed by interactionSource.collectIsPressedAsState()
@@ -303,6 +313,9 @@ object LiquidGlassButtonDefaults {
         disabledContentColor = disabledContentColor,
     )
 
+    internal val AccessibleBlue = Color(0xFF0055D4)
+    internal val DarkAccessibleBlue = Color(0xFF5CA9FF)
+
     /**
      * Bordered/tinted liquid glass button colors.
      *
@@ -310,10 +323,10 @@ object LiquidGlassButtonDefaults {
      * `drawRect(tint, blendMode = BlendMode.Hue); drawRect(tint.copy(alpha = 0.75f))`
      */
     fun borderedButtonColors(
-        tintColor: Color = Color(0xFF007AFF),
+        tintColor: Color = AccessibleBlue,
         surfaceColor: Color = Color.Unspecified,
         contentColor: Color = Color.White,
-        disabledContentColor: Color = Color.White.copy(alpha = 0.5f),
+        disabledContentColor: Color = Color.White.copy(alpha = 0.65f),
     ): LiquidGlassButtonColors = LiquidGlassButtonColors(
         tintColor = tintColor,
         surfaceColor = surfaceColor,
@@ -328,8 +341,8 @@ object LiquidGlassButtonDefaults {
     fun plainButtonColors(
         tintColor: Color = Color.Unspecified,
         surfaceColor: Color = Color.Transparent,
-        contentColor: Color = Color(0xFF007AFF),
-        disabledContentColor: Color = Color(0xFF007AFF).copy(alpha = 0.4f),
+        contentColor: Color = AccessibleBlue,
+        disabledContentColor: Color = AccessibleBlue.copy(alpha = 0.55f),
     ): LiquidGlassButtonColors = LiquidGlassButtonColors(
         tintColor = tintColor,
         surfaceColor = surfaceColor,

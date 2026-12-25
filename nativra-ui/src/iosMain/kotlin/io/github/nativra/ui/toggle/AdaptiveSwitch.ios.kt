@@ -58,12 +58,12 @@ actual fun AdaptiveSwitch(
     val disabledCheckedThumb = resolve(
         colors.disabledCheckedThumbColor,
         materialDefaults.disabledCheckedThumbColor,
-        checkedThumb.copy(alpha = 0.65f),
+        checkedThumb,
     )
     val disabledUncheckedThumb = resolve(
         colors.disabledUncheckedThumbColor,
         materialDefaults.disabledUncheckedThumbColor,
-        uncheckedThumb.copy(alpha = 0.65f),
+        uncheckedThumb,
     )
     val disabledCheckedBorder = resolve(
         colors.disabledCheckedBorderColor,

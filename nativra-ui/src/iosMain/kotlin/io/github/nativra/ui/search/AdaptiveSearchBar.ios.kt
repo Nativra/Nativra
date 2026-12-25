@@ -85,7 +85,7 @@ actual fun AdaptiveSearchBar(
     }
     val textColor = if (isDark) Color.White else Color(0xFF111318)
     val secondaryColor = if (isDark) Color(0xFFA8A8B0) else Color(0xFF5A5A5F)
-    val iosBlue = if (isDark) Color(0xFF0A84FF) else Color(0xFF007AFF)
+    val iosBlue = if (isDark) Color(0xFF5CA9FF) else Color(0xFF0055D4)
     val clearCircleColor = if (isDark) Color(0xFF8E8E93).copy(alpha = 0.65f) else Color(0xFF8E8E93).copy(alpha = 0.55f)
     val clearCrossColor = if (isDark) Color(0xFF1C1C1E) else Color.White
 

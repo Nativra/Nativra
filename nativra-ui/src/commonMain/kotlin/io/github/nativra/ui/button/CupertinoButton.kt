@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 
 /**
@@ -54,8 +56,21 @@ fun CupertinoButton(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     content: @Composable RowScope.() -> Unit,
 ) {
-    val containerColor = if (enabled) colors.containerColor else colors.disabledContainerColor
-    val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val rawContainer = if (enabled) colors.containerColor else colors.disabledContainerColor
+    val rawContent = if (enabled) colors.contentColor else colors.disabledContentColor
+    // Adapt CupertinoButtonDefaults' default light-mode accessible blue for Dark Mode surfaces
+    // without breaking non-@Composable default factory signatures or explicit caller overrides.
+    val containerColor = if (dark && rawContainer == CupertinoButtonDefaults.DefaultBorderedContainer) {
+        CupertinoButtonDefaults.DarkAccessibleBlue.copy(alpha = 0.20f)
+    } else {
+        rawContainer
+    }
+    val contentColor = if (dark && rawContent == CupertinoButtonDefaults.AccessibleBlue) {
+        CupertinoButtonDefaults.DarkAccessibleBlue
+    } else {
+        rawContent
+    }
 
     ProvideTextStyle(
         value = TextStyle(
@@ -107,8 +122,13 @@ object CupertinoButtonDefaults {
     /** iOS system blue */
     val SystemBlue = Color(0xFF007AFF)
 
-    /** High-contrast accessible iOS blue (>= 4.5:1 WCAG AA on white, light cards, and tinted fills) */
-    private val AccessibleBlue = Color(0xFF0055D4)
+    /** High-contrast accessible iOS blue for Light Mode (>= 4.5:1 WCAG AA) */
+    internal val AccessibleBlue = Color(0xFF0055D4)
+
+    /** High-contrast accessible iOS blue for Dark Mode (>= 4.5:1 WCAG AA on dark cards) */
+    internal val DarkAccessibleBlue = Color(0xFF5CA9FF)
+
+    internal val DefaultBorderedContainer = AccessibleBlue.copy(alpha = 0.14f)
 
     /** Capsule shape (fully rounded corners) */
     val Shape: Shape = RoundedCornerShape(50)
@@ -141,8 +161,8 @@ object CupertinoButtonDefaults {
     fun filledButtonColors(
         containerColor: Color = AccessibleBlue,
         contentColor: Color = Color.White,
-        disabledContainerColor: Color = AccessibleBlue.copy(alpha = 0.3f),
-        disabledContentColor: Color = Color.White.copy(alpha = 0.72f),
+        disabledContainerColor: Color = AccessibleBlue.copy(alpha = 0.42f),
+        disabledContentColor: Color = Color.White.copy(alpha = 0.90f),
     ): CupertinoButtonColors = CupertinoButtonColors(
         containerColor = containerColor,
         contentColor = contentColor,
@@ -155,10 +175,10 @@ object CupertinoButtonDefaults {
      * Tinted background with tinted text.
      */
     fun borderedButtonColors(
-        containerColor: Color = AccessibleBlue.copy(alpha = 0.14f),
+        containerColor: Color = DefaultBorderedContainer,
         contentColor: Color = AccessibleBlue,
-        disabledContainerColor: Color = Color.Gray.copy(alpha = 0.1f),
-        disabledContentColor: Color = Color.Gray.copy(alpha = 0.55f),
+        disabledContainerColor: Color = Color.Gray.copy(alpha = 0.14f),
+        disabledContentColor: Color = Color.Gray.copy(alpha = 0.65f),
     ): CupertinoButtonColors = CupertinoButtonColors(
         containerColor = containerColor,
         contentColor = contentColor,

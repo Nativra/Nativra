@@ -115,7 +115,7 @@ actual fun AdaptiveDateRangePicker(
                 factory = { backend.view },
                 onRelease = { backend.dispose() },
                 properties = UIKitInteropProperties(
-                    interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                    interactionMode = UIKitInteropInteractionMode.Cooperative(),
                     placedAsOverlay = true,
                 ),
                 modifier = Modifier

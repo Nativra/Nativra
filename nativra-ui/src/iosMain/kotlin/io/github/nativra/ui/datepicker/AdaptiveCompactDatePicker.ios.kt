@@ -64,7 +64,7 @@ actual fun AdaptiveCompactDatePicker(
             },
             onRelease = { datePickerManager.dispose() },
             properties = UIKitInteropProperties(
-                interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                interactionMode = UIKitInteropInteractionMode.Cooperative(),
                 placedAsOverlay = true,
             ),
             modifier = modifier.size(datePickerManager.viewSize),
