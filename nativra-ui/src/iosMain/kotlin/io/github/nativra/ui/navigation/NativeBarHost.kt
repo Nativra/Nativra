@@ -27,6 +27,7 @@ import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGContextFillRect
 import platform.CoreGraphics.CGContextSetRGBFillColor
+import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.UIKit.UIColor
@@ -39,8 +40,12 @@ import platform.UIKit.UIImageView
 import platform.UIKit.UITraitCollection
 import platform.UIKit.UIView
 import platform.UIKit.isAccessibilityElement
-import platform.darwin.dispatch_async
+import platform.darwin.dispatch_after
 import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_time
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -165,12 +170,15 @@ private class NativeBarClipContainer(
         alpha = 0.0
     }
     private var clipHorizontally = false
+    private var composePosXPt = 0.0
     private var clipLeftPt = 0.0
     private var visibleWidthPt = 0.0
-    private var appliedClipHorizontally = false
-    private var appliedClipLeftPt = 0.0
-    private var appliedVisibleWidthPt = 0.0
+    private var clipLeftBoundRootPt: Double? = null
+    private var clipRightBoundRootPt: Double? = null
+    private var lastActiveClipLeftBoundRootPt: Double? = null
+    private var lastActiveClipRightBoundRootPt: Double? = null
     private var clipGeneration = 0L
+    private var appliedClampedLeftPt = 0.0
     private var scrimSpec: NativeBarScrimSpec? = null
     private var cachedScrimKey: ScrimImageKey? = null
 
@@ -188,41 +196,34 @@ private class NativeBarClipContainer(
         applyScrim()
     }
 
-    fun updateHorizontalClip(isClipped: Boolean, leftPt: Double, widthPt: Double) {
+    fun updateHorizontalClip(
+        isClipped: Boolean,
+        posXPt: Double,
+        leftPt: Double,
+        widthPt: Double,
+        leftBoundRootPt: Double?,
+        rightBoundRootPt: Double?,
+    ) {
         if (clipHorizontally == isClipped &&
-            kotlin.math.abs(clipLeftPt - leftPt) < 0.25 &&
-            kotlin.math.abs(visibleWidthPt - widthPt) < 0.25
+            abs(composePosXPt - posXPt) < 0.25 &&
+            abs(clipLeftPt - leftPt) < 0.25 &&
+            abs(visibleWidthPt - widthPt) < 0.25 &&
+            clipLeftBoundRootPt == leftBoundRootPt &&
+            clipRightBoundRootPt == rightBoundRootPt
         ) {
             return
         }
         clipHorizontally = isClipped
+        composePosXPt = posXPt
         clipLeftPt = leftPt
         visibleWidthPt = widthPt
+        clipLeftBoundRootPt = leftBoundRootPt
+        clipRightBoundRootPt = rightBoundRootPt
+        if (leftBoundRootPt != null) lastActiveClipLeftBoundRootPt = leftBoundRootPt
+        if (rightBoundRootPt != null) lastActiveClipRightBoundRootPt = rightBoundRootPt
         val generation = ++clipGeneration
-
-        // onGloballyPositioned runs during Compose layout before UIKitInteropTransaction
-        // commits the container's new UIKit frame origin. When sliding back onto screen
-        // (widening the visible clip region or unclipping), defer the widen until the next
-        // main-queue turn (after the frame move commits) so the rendered clip bounds never
-        // momentarily extend past the Compose clip edge. Shrinking applies immediately.
-        val isWidening = when {
-            !appliedClipHorizontally -> false
-            !isClipped -> true
-            else -> {
-                val prevRight = appliedClipLeftPt + appliedVisibleWidthPt
-                val nextRight = leftPt + widthPt
-                leftPt < appliedClipLeftPt - 0.25 || nextRight > prevRight + 0.25
-            }
-        }
-        if (isWidening) {
-            dispatch_async(dispatch_get_main_queue()) {
-                if (clipGeneration == generation) {
-                    applyClipFrames()
-                }
-            }
-        } else {
-            applyClipFrames()
-        }
+        applyClipFrames()
+        scheduleFrameSyncIfLagging(generation, remainingChecks = 16)
     }
 
     override fun layoutSubviews() {
@@ -230,26 +231,88 @@ private class NativeBarClipContainer(
         applyClipFrames()
     }
 
+    override fun didMoveToWindow() {
+        super.didMoveToWindow()
+        if (window != null) {
+            applyClipFrames()
+        }
+    }
+
+    private fun currentOriginXInRootPt(): Double? {
+        val refView = window?.rootViewController?.view ?: window ?: return null
+        return convertPoint(CGPointMake(0.0, 0.0), toView = refView).useContents { x }
+    }
+
+    private fun scheduleFrameSyncIfLagging(generation: Long, remainingChecks: Int) {
+        if (remainingChecks <= 0) return
+        val actualX = currentOriginXInRootPt() ?: return
+        if (abs(actualX - composePosXPt) <= 0.5) return
+        val whenTime = dispatch_time(0uL, 25_000_000L)
+        dispatch_after(whenTime, dispatch_get_main_queue()) {
+            if (clipGeneration != generation || window == null) return@dispatch_after
+            applyClipFrames()
+            scheduleFrameSyncIfLagging(generation, remainingChecks - 1)
+        }
+    }
+
     private fun applyClipFrames() {
         val fullW = bounds.useContents { size.width }
         val fullH = bounds.useContents { size.height }
-        if (clipHorizontally && fullW > 0.0) {
-            val clampedLeft = clipLeftPt.coerceIn(0.0, fullW)
-            val clampedWidth = visibleWidthPt.coerceIn(0.0, fullW - clampedLeft)
+        if (fullW <= 0.0) {
+            clipView.clipsToBounds = false
+            clipView.setFrame(CGRectMake(0.0, 0.0, fullW, fullH))
+            host.setFrame(CGRectMake(0.0, 0.0, fullW, fullH))
+            applyScrim()
+            return
+        }
+
+        // Compose's onGloballyPositioned runs during layout before UIKitInteropTransaction
+        // commits the updated UIKit frame origin on Metal present. Intersect Compose's target
+        // clip rect with the live UIKit view position against the root clip edge so the bar's
+        // rendered bounds never overflow past the Compose clip edge even while UIKit lags.
+        val actualX = currentOriginXInRootPt()
+        val isLagging = actualX != null && abs(actualX - composePosXPt) > 0.5
+        val effectiveLeftBound = clipLeftBoundRootPt ?: if (isLagging) lastActiveClipLeftBoundRootPt else null
+        val effectiveRightBound = clipRightBoundRootPt ?: if (isLagging) lastActiveClipRightBoundRootPt else null
+
+        val shouldClip = clipHorizontally || (
+            isLagging && actualX != null && (
+                (effectiveLeftBound != null && actualX < effectiveLeftBound - 0.5) ||
+                    (effectiveRightBound != null && actualX + fullW > effectiveRightBound + 0.5)
+                )
+            )
+
+        if (shouldClip) {
+            val composeLeft = if (clipHorizontally) clipLeftPt.coerceIn(0.0, fullW) else 0.0
+            val composeRight = if (clipHorizontally) (composeLeft + visibleWidthPt).coerceIn(composeLeft, fullW) else fullW
+
+            val actualLeft = if (actualX != null && effectiveLeftBound != null) {
+                (effectiveLeftBound - actualX).coerceIn(0.0, fullW)
+            } else {
+                0.0
+            }
+            val actualRight = if (actualX != null && effectiveRightBound != null) {
+                (effectiveRightBound - actualX).coerceIn(0.0, fullW)
+            } else {
+                fullW
+            }
+
+            val clampedLeft = max(composeLeft, actualLeft).coerceIn(0.0, fullW)
+            val clampedRight = min(composeRight, actualRight).coerceIn(clampedLeft, fullW)
+            val clampedWidth = (clampedRight - clampedLeft).coerceAtLeast(0.0)
+
             clipView.clipsToBounds = true
             clipView.setFrame(CGRectMake(clampedLeft, 0.0, clampedWidth, fullH))
             host.setFrame(CGRectMake(-clampedLeft, 0.0, fullW, fullH))
-            appliedClipHorizontally = true
-            appliedClipLeftPt = clampedLeft
-            appliedVisibleWidthPt = clampedWidth
+            appliedClampedLeftPt = clampedLeft
         } else {
             clipView.clipsToBounds = false
             clipView.setFrame(CGRectMake(0.0, 0.0, fullW, fullH))
             host.setFrame(CGRectMake(0.0, 0.0, fullW, fullH))
-            if (fullW > 0.0) {
-                appliedClipHorizontally = false
-                appliedClipLeftPt = 0.0
-                appliedVisibleWidthPt = fullW
+            appliedClampedLeftPt = 0.0
+            if (!isLagging) {
+                lastActiveClipLeftBoundRootPt = null
+                lastActiveClipRightBoundRootPt = null
             }
         }
         applyScrim()
@@ -271,7 +334,7 @@ private class NativeBarClipContainer(
             scrimView.hidden = true
             return
         }
-        val offsetX = if (clipHorizontally) -clipLeftPt.coerceIn(0.0, fullW) else 0.0
+        val offsetX = -appliedClampedLeftPt
         val originY = if (spec.isTopBar) -extraPt else -featherPt
         scrimView.setFrame(CGRectMake(offsetX, originY, fullW, totalH))
         val solidPct = if (spec.isTopBar) {
@@ -388,11 +451,23 @@ internal fun NativeBar(
                     val pos = coordinates.positionInWindow()
                     val bounds = coordinates.boundsInWindow()
                     val scale = density.density.toDouble().coerceAtLeast(1.0)
+                    val posXPt = pos.x.toDouble() / scale
                     val fullWidthPt = coordinates.size.width.toDouble() / scale
+                    val clippedLeft = bounds.left - pos.x > 0.5f
+                    val clippedRight = (pos.x + coordinates.size.width) - bounds.right > 0.5f
                     val leftPt = (bounds.left - pos.x).coerceAtLeast(0f).toDouble() / scale
                     val visibleWidthPt = (bounds.right - bounds.left).coerceAtLeast(0f).toDouble() / scale
-                    val isClipped = fullWidthPt > 0.0 && (leftPt > 0.5 || visibleWidthPt < fullWidthPt - 0.5)
-                    container.updateHorizontalClip(isClipped, leftPt, visibleWidthPt)
+                    val isClipped = fullWidthPt > 0.0 && (clippedLeft || clippedRight)
+                    val leftBoundRootPt = if (clippedLeft) bounds.left.toDouble() / scale else null
+                    val rightBoundRootPt = if (clippedRight && bounds.right > bounds.left) bounds.right.toDouble() / scale else null
+                    container.updateHorizontalClip(
+                        isClipped = isClipped,
+                        posXPt = posXPt,
+                        leftPt = leftPt,
+                        widthPt = visibleWidthPt,
+                        leftBoundRootPt = leftBoundRootPt,
+                        rightBoundRootPt = rightBoundRootPt,
+                    )
                 },
             properties = UIKitInteropProperties(
                 interactionMode = UIKitInteropInteractionMode.NonCooperative,

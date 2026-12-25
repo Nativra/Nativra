@@ -360,7 +360,16 @@ class NativeBarOwnershipTest {
             view.clipsToBounds && view.convertRect(view.bounds, toView = root).useContents {
                 origin.x + size.width <= 221.0
             }
-        }, "UIKit must clip the translated bar's rendered bounds")
+        }, buildString {
+            append("UIKit must clip the translated bar's rendered bounds: ")
+            append(ancestors.joinToString(" -> ") { view ->
+                val rect = view.convertRect(view.bounds, toView = root).useContents {
+                    "x=${origin.x},w=${size.width},r=${origin.x + size.width}"
+                }
+                val name = view.description?.substringBefore(';') ?: "UIView"
+                "$name(clip=${view.clipsToBounds},$rect)"
+            })
+        })
         val opacity = ancestors.fold(1.0) { alpha, view -> alpha * view.alpha }
         // Compose 1.12 clips the UIKit interop wrapper to layout bounds but keeps it
         // in the native hierarchy, outside the Compose graphics layer applying alpha.
