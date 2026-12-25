@@ -187,7 +187,15 @@ internal class IosShareOwner(private val presenter: UIViewController, private va
             popover.permittedArrowDirections = 0uL
         }
         request.beginPresentation { completed -> dismissOwnedIosShare(controller, completed) }
-        present(controller, request::presentationCompleted)
+        try {
+            present(controller, request::presentationCompleted)
+        } catch (failure: Throwable) {
+            request.release()
+            if (active === request) active = null
+            if (!disposed) {
+                onResult(ShareOutcome.Failed(ShareFailureReason.Platform, failure.message ?: "Could not present share sheet"))
+            }
+        }
     }
 
     fun dispose() = onIosShareMain {

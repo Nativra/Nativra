@@ -200,7 +200,11 @@ private suspend fun NSItemProvider.loadFileRepresentationForTypeIdentifierSuspen
         val identifier = when (type) {
             FilePickerFileType.Image -> UTTypeImage.identifier
             FilePickerFileType.Video -> UTTypeMovie.identifier
-            else -> registeredTypeIdentifiers.firstOrNull() as? String ?: UTTypeImage.identifier
+            else -> when {
+                hasItemConformingToTypeIdentifier(UTTypeMovie.identifier) -> UTTypeMovie.identifier
+                hasItemConformingToTypeIdentifier(UTTypeImage.identifier) -> UTTypeImage.identifier
+                else -> registeredTypeIdentifiers.firstOrNull() as? String ?: UTTypeImage.identifier
+            }
         }
         val progress = loadFileRepresentationForTypeIdentifier(identifier) { url, error ->
             if (!finished.compareAndSet(0, 1)) return@loadFileRepresentationForTypeIdentifier
@@ -325,7 +329,6 @@ internal fun createPHPickerConfiguration(
 
         FilePickerFileType.Video -> {
             filterList.add(PHPickerFilter.videosFilter())
-            filterList.add(PHPickerFilter.livePhotosFilter())
         }
 
         else -> {

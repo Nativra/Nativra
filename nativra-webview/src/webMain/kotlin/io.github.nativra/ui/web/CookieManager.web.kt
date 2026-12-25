@@ -52,11 +52,15 @@ public actual class CookieManager actual constructor() {
 
 private fun documentRequest(url: String): URL {
     val current = URL(window.location.href)
-    val requested = URL(url, current.href)
+    val requested = try {
+        URL(url)
+    } catch (_: Throwable) {
+        throw IllegalArgumentException("Cookie URL must be absolute HTTP(S)")
+    }
+    require(requested.protocol == "https:" || requested.protocol == "http:") { "Cookie URL must be HTTP(S)" }
     if (requested.origin != current.origin || requested.pathname != current.pathname) {
         throw UnsupportedCookieOperationException("document.cookie can only describe the current document's origin and request path")
     }
-    require(requested.protocol == "https:" || requested.protocol == "http:") { "Cookie URL must be HTTP(S)" }
     return requested
 }
 

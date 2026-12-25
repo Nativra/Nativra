@@ -9,6 +9,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import io.github.nativra.core.ExperimentalNativraApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.awt.AWTError
@@ -25,6 +27,7 @@ actual fun rememberFilePreviewLauncher(onResult: (PreviewResult) -> Unit): FileP
         FilePreviewLauncher({ PreviewCapabilities(isAvailable = desktopPreviewAvailable()) }) { content ->
             scope.launch {
                 val result = withContext(Dispatchers.IO) { launchDesktopPreview(content) }
+                currentCoroutineContext().ensureActive()
                 currentResult(result)
             }
         }

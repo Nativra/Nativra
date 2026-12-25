@@ -397,6 +397,7 @@ public open class AccompanistWebViewClient : WebViewClient() {
     override fun onPageFinished(view: WebView, url: String?) {
         super.onPageFinished(view, url)
         if (state.webView !== view) return
+        state.additionalHeadersOrigin = null
         state.lastLoadedUrl = url
         state.loadingState = LoadingState.Finished
     }
@@ -525,7 +526,6 @@ actual class WebViewState actual constructor(webContent: WebContent) {
         runOnAndroidMain { if (webView === view) view.applySettings(settings) }
     }
 
-    @JavascriptInterface
     actual fun evaluateJavascript(script: String, callback: ((String?) -> Unit)?) {
         val view = webView
         runOnAndroidMain {

@@ -55,23 +55,36 @@ impl Parent {
         _main: MainThreadMarker,
     ) -> Result<Retained<NSWindow>, ParentError> {
         // OpenJDK's CFRetainedResource protects ptr with this read/write lock.
-        // Acquire a strong native reference while disposal is excluded. Release the Java
-        // lock before AppKit calls that may run arbitrary application code.
+        // Acquire a strong native reference while disposal is excluded, inside a bounded
+        // JNI local frame so the permanently-attached AppKit main thread never leaks local refs.
         let resource = self.0.as_obj();
-        let read_lock = env
-            .get_field(resource, "readLock", "Ljava/util/concurrent/locks/Lock;")?
-            .l()?;
-        env.call_method(&read_lock, "lock", "()V", &[])?;
-        let pointer = env.get_field(resource, "ptr", "J");
-        let window = pointer
-            .and_then(|value| value.j())
-            .ok()
-            .and_then(|address| checked_pointer(address))
-            // SAFETY: the exact AWT platform window class owns this NSWindow while the
-            // read lock is held. The retained reference is only accessed/released on main.
-            .and_then(|pointer| unsafe { Retained::retain(pointer.as_ptr()) });
-        env.call_method(read_lock, "unlock", "()V", &[])?;
-        window.ok_or(ParentError::Stale)
+        env.with_local_frame(8, |env| -> Result<Retained<NSWindow>, ParentError> {
+            let read_lock = env
+                .get_field(resource, "readLock", "Ljava/util/concurrent/locks/Lock;")?
+                .l()?;
+            env.call_method(&read_lock, "lock", "()V", &[])?;
+            let pointer = env.get_field(resource, "ptr", "J");
+            let window = match pointer.and_then(|value| value.j()) {
+                Ok(address) => checked_pointer(address)
+                    // SAFETY: the exact AWT platform window class owns this NSWindow while the
+                    // read lock is held. The retained reference is only accessed/released on main.
+                    .and_then(|ptr| unsafe { Retained::retain(ptr.as_ptr()) })
+                    .ok_or(ParentError::Stale),
+                Err(err) => {
+                    // Clear any pending JNI exception BEFORE unlocking readLock; calling JNI
+                    // CallVoidMethod with a pending exception is JNI UB and would deadlock dispose().
+                    if env.exception_check().unwrap_or(false) {
+                        let _ = env.exception_clear();
+                    }
+                    Err(ParentError::from(err))
+                }
+            };
+            let unlock_result = env.call_method(read_lock, "unlock", "()V", &[]);
+            if let Err(err) = unlock_result {
+                return Err(window.err().unwrap_or_else(|| ParentError::from(err)));
+            }
+            window
+        })
     }
 }
 

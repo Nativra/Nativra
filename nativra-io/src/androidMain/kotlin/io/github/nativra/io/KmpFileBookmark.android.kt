@@ -18,7 +18,8 @@ actual fun KmpFile.Companion.fromBookmark(bookmark: String, context: PlatformCon
     val uri = Uri.parse(bookmark)
     val stillAccessible = when (uri.scheme) {
         ContentResolver.SCHEME_CONTENT ->
-            context.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
+            context.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission } &&
+                KmpFile(uri).exists(context)
         ContentResolver.SCHEME_FILE -> uri.existingFile() != null
         else -> false
     }

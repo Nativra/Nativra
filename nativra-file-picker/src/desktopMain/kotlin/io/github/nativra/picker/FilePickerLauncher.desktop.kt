@@ -176,6 +176,7 @@ internal fun rememberDesktopFilePickerLauncher(
                 } finally {
                     busy.set(false)
                 }
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 // Handle is already destroyed. Application callbacks are deliberately outside catch.
                 result.fold(currentOnResult) { currentOnError(FilePickerException("Could not pick files", it)) }
             }

@@ -73,6 +73,7 @@ actual fun rememberFileSaverLauncher(
                 } finally {
                     pending.finish()
                 }
+                currentCoroutineContext().ensureActive()
                 if (failure == null) currentOnResult(KmpFile(uri)) else currentOnError(failure)
             }
         }
@@ -139,6 +140,7 @@ internal suspend fun ContentResolver.writeSaveSource(source: SaveSource?, destin
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (failure: Exception) {
+        currentCoroutineContext().ensureActive()
         FilePickerException("Could not write the saved file", failure)
     } finally {
         if (!completed && identityChecked && !sameSource) {

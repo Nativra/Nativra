@@ -324,12 +324,18 @@ internal class DesktopWebViewOwner(
     fun evaluate(script: String, callback: (Result<Any?>) -> Unit) {
         Platform.runLater {
             val view = native?.takeUnless { disposed.get() }
-            val result = if (view == null) Result.failure(DetachedDesktopWebViewException())
-                else runCatching { view.engine.executeScript(script) }
+            val result = when {
+                view == null -> Result.failure(DetachedDesktopWebViewException())
+                !view.engine.isJavaScriptEnabled || !state.desktopSettingsSnapshot.get().javaScriptEnabled ->
+                    Result.failure(JavaScriptDisabledDesktopWebViewException())
+                else -> runCatching { view.engine.executeScript(script) }
+            }
             callback(result) // Deliberately outside the platform try/catch.
         }
     }
 }
+
+private class JavaScriptDisabledDesktopWebViewException : IllegalStateException("JavaScript is disabled")
 
 @Stable
 actual class WebViewState actual constructor(webContent: WebContent) {
@@ -386,15 +392,18 @@ actual fun WebViewState.evaluateJavascriptResult(script: String, callback: (Java
     val current = owner
     if (current == null) {
         callback(JavascriptResult.Unavailable("WebView is not attached"))
-    } else if (!settings.javaScriptEnabled) {
+    } else if (!desktopSettingsSnapshot.get().javaScriptEnabled) {
         callback(JavascriptResult.Unavailable("JavaScript is disabled"))
     } else {
         current.evaluate(javascriptResultScript(script)) { result ->
             callback(result.fold(
                 { decodeJavascriptResult(it as? String) },
                 {
-                    if (it is DetachedDesktopWebViewException) JavascriptResult.Unavailable("WebView is not attached")
-                    else JavascriptResult.Error(it.message ?: "Script evaluation failed")
+                    when (it) {
+                        is DetachedDesktopWebViewException -> JavascriptResult.Unavailable("WebView is not attached")
+                        is JavaScriptDisabledDesktopWebViewException -> JavascriptResult.Unavailable("JavaScript is disabled")
+                        else -> JavascriptResult.Error(it.message ?: "Script evaluation failed")
+                    }
                 },
             ))
         }

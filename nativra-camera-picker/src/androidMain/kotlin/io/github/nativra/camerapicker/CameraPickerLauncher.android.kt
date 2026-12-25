@@ -161,6 +161,7 @@ actual fun rememberCameraPickerResultLauncher(
     onResult: (CameraPickerResult) -> Unit,
 ): CameraPickerLauncher {
     val context = LocalContext.current
+    io.github.nativra.io.initializeKmpFileContext(context.applicationContext)
     val currentResult by rememberUpdatedState(onResult)
     val currentOptions by rememberUpdatedState(options)
     val request = rememberSaveable(saver = CameraRequestState.Saver) { CameraRequestState() }

@@ -68,7 +68,7 @@ public actual class CookieManager actual constructor() {
         withContext(Dispatchers.Main) {
             suspendCancellableCoroutine { continuation ->
                 cookieManager.removeAllCookies {
-                    continuation.resume(Unit)
+                    if (continuation.isActive) continuation.resume(Unit)
                 }
             }
             cookieManager.flush()
