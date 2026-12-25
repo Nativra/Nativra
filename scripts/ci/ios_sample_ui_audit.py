@@ -189,13 +189,16 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
         tour.click_text(ui, "Show Bottom Sheet")
         tour.find(ui, {"text_contains": "Adaptive Bottom Sheet"}, timeout_ms=6000)
         capture(ui, out_dir, "08-showcase-bottom-sheet", record)
-        # Also drag sheet upward to expand to large detent and verify full-height background.
-        try:
-            ui.action("pointer.drag", {"x": 200, "y": 480, "end_x": 200, "end_y": 140, "duration_ms": 350})
-            time.sleep(0.8)
-            capture(ui, out_dir, "08b-showcase-bottom-sheet-large", record)
-        except Exception:
-            pass
+        # On iOS, drag sheet upward to expand to large detent and verify full-height background.
+        # (Material 3 ModalBottomSheet on Android already opens expanded; dragging at fixed iOS
+        # coordinates taps the Android scrim and dismisses it prematurely.)
+        if platform == "ios":
+            try:
+                ui.action("pointer.drag", {"x": 200, "y": 480, "end_x": 200, "end_y": 140, "duration_ms": 350})
+                time.sleep(0.8)
+                capture(ui, out_dir, "08b-showcase-bottom-sheet-large", record)
+            except Exception:
+                pass
         tour.click_first(ui, ["Dismiss", "Close"])
         record["checks"].append({"id": "showcase-tab-overlays", "status": "passed"})
     except Exception as exc:  # noqa: BLE001

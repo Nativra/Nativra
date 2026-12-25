@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.nativra.sample.currentPlatform
 import io.github.nativra.ui.button.AdaptiveIconButton
 import io.github.nativra.ui.toggle.AdaptiveSwitch
@@ -52,6 +53,15 @@ private val SECOND_HTML = """
     <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Nativra Second Page</title>
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                margin: 0;
+                padding: 24px;
+                color: #1b1b1f;
+                background-color: #fbfbff;
+            }
+        </style>
     </head>
     <body><h1 id="second">Second deterministic page</h1></body>
     </html>
@@ -193,11 +203,13 @@ fun WebViewScreen(
                                 cookie?.let { "${it.name}=${it.value}" } ?: "Demo cookie is unavailable"
                             }
                         },
+                        modifier = Modifier.size(40.dp),
                     ) {
                         Icon(Icons.Filled.Check, contentDescription = "Set and read cookie")
                     }
                     AdaptiveIconButton(
                         onClick = { navigator.loadUrl("https://nonexistent.invalid/") },
+                        modifier = Modifier.size(40.dp),
                     ) {
                         Icon(Icons.Filled.Warning, contentDescription = "Load invalid URL")
                     }
@@ -220,6 +232,7 @@ fun WebViewScreen(
                                 cookieStatus = "JS: ${result ?: "null"}"
                             }
                         },
+                        modifier = Modifier.size(40.dp),
                     ) {
                         Icon(Icons.Filled.Build, contentDescription = "Evaluate JavaScript title")
                     }
@@ -236,6 +249,7 @@ fun WebViewScreen(
                                 }
                             }
                         },
+                        modifier = Modifier.size(40.dp),
                     ) {
                         Icon(
                             Icons.Filled.Delete,
@@ -248,7 +262,8 @@ fun WebViewScreen(
                         text = state.pageTitle ?: "Web View",
                         color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -357,12 +372,17 @@ fun WebViewScreen(
                         )
                     }
                 }
+            }
 
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(vertical = 8.dp),
+            ) {
                 AdaptiveToolbar(
                     expanded = true,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 16.dp),
                     content = {
                         AdaptiveIconButton(
                             onClick = { navigator.navigateBack() },

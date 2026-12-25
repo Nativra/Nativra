@@ -111,19 +111,6 @@ fun DatePickerScreen(
     SampleScreenScaffold(
         title = "Adaptive Date Picker",
         navigateBack = navigateBack,
-        actions = {
-            AdaptiveButton(
-                onClick = {
-                    inlineState.displayMode = if (inlineState.displayMode == DisplayMode.Input) {
-                        DisplayMode.Picker
-                    } else {
-                        DisplayMode.Input
-                    }
-                },
-            ) {
-                Text("Inline display: ${if (inlineState.displayMode == DisplayMode.Input) "Input" else "Picker"}")
-            }
-        },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -139,7 +126,23 @@ fun DatePickerScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            FilterChip(
+                selected = inlineState.displayMode == DisplayMode.Input,
+                onClick = {
+                    inlineState.displayMode = if (inlineState.displayMode == DisplayMode.Input) {
+                        DisplayMode.Picker
+                    } else {
+                        DisplayMode.Input
+                    }
+                },
+                label = {
+                    Text("Inline display: ${if (inlineState.displayMode == DisplayMode.Input) "Input" else "Picker"}")
+                },
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = "Selectable range",
@@ -235,6 +238,7 @@ fun DatePickerScreen(
 
             AdaptiveDateRangePicker(
                 state = rangeState,
+                showModeToggle = false,
                 colors = sampleDatePickerColors(),
             )
 
@@ -255,6 +259,7 @@ fun DatePickerScreen(
 
             AdaptiveDatePicker(
                 state = inlineState,
+                showModeToggle = false,
                 colors = sampleDatePickerColors(),
             )
 

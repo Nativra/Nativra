@@ -38,6 +38,7 @@ import platform.UIKit.UIImage
 import platform.UIKit.UIImageView
 import platform.UIKit.UITraitCollection
 import platform.UIKit.UIView
+import platform.UIKit.isAccessibilityElement
 import kotlin.math.roundToInt
 
 /**

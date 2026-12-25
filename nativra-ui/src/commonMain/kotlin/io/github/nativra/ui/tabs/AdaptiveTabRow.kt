@@ -312,6 +312,7 @@ internal fun SegmentedPillTabRow(
                 val interactionSource = remember(index) { MutableInteractionSource() }
                 val horizontalPadding = when {
                     item.label == null -> 12.dp
+                    equalWidth && !scrollable -> if (item.icon != null) 6.dp else 10.dp
                     scrollable -> 12.dp
                     else -> 14.dp
                 }
@@ -357,7 +358,7 @@ internal fun SegmentedPillTabRow(
                         )
                     }
                     if (item.icon != null && item.label != null) {
-                        Spacer(modifier = Modifier.width(7.dp))
+                        Spacer(modifier = Modifier.width(if (equalWidth && !scrollable) 5.dp else 7.dp))
                     }
                     if (item.label != null) {
                         Text(

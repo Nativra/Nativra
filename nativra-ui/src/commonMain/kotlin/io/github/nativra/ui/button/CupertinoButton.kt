@@ -107,6 +107,9 @@ object CupertinoButtonDefaults {
     /** iOS system blue */
     val SystemBlue = Color(0xFF007AFF)
 
+    /** High-contrast accessible iOS blue (>= 4.5:1 WCAG AA on white, light cards, and tinted fills) */
+    private val AccessibleBlue = Color(0xFF0055D4)
+
     /** Capsule shape (fully rounded corners) */
     val Shape: Shape = RoundedCornerShape(50)
 
@@ -136,10 +139,10 @@ object CupertinoButtonDefaults {
      * Solid blue background with white text.
      */
     fun filledButtonColors(
-        containerColor: Color = SystemBlue,
+        containerColor: Color = AccessibleBlue,
         contentColor: Color = Color.White,
-        disabledContainerColor: Color = SystemBlue.copy(alpha = 0.3f),
-        disabledContentColor: Color = Color.White.copy(alpha = 0.5f),
+        disabledContainerColor: Color = AccessibleBlue.copy(alpha = 0.3f),
+        disabledContentColor: Color = Color.White.copy(alpha = 0.72f),
     ): CupertinoButtonColors = CupertinoButtonColors(
         containerColor = containerColor,
         contentColor = contentColor,
@@ -152,10 +155,10 @@ object CupertinoButtonDefaults {
      * Tinted background with tinted text.
      */
     fun borderedButtonColors(
-        containerColor: Color = SystemBlue.copy(alpha = 0.15f),
-        contentColor: Color = SystemBlue,
+        containerColor: Color = AccessibleBlue.copy(alpha = 0.14f),
+        contentColor: Color = AccessibleBlue,
         disabledContainerColor: Color = Color.Gray.copy(alpha = 0.1f),
-        disabledContentColor: Color = Color.Gray.copy(alpha = 0.5f),
+        disabledContentColor: Color = Color.Gray.copy(alpha = 0.55f),
     ): CupertinoButtonColors = CupertinoButtonColors(
         containerColor = containerColor,
         contentColor = contentColor,
@@ -169,9 +172,9 @@ object CupertinoButtonDefaults {
      */
     fun plainButtonColors(
         containerColor: Color = Color.Transparent,
-        contentColor: Color = SystemBlue,
+        contentColor: Color = AccessibleBlue,
         disabledContainerColor: Color = Color.Transparent,
-        disabledContentColor: Color = Color.Gray.copy(alpha = 0.5f),
+        disabledContentColor: Color = Color.Gray.copy(alpha = 0.55f),
     ): CupertinoButtonColors = CupertinoButtonColors(
         containerColor = containerColor,
         contentColor = contentColor,

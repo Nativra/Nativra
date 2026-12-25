@@ -59,6 +59,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -796,7 +797,16 @@ private fun ShowcasePickersTab(paddingValues: PaddingValues) {
                     ) {
                         items.forEach { item ->
                             DropdownMenuItem(
-                                text = { Text(item.title) },
+                                text = {
+                                    Text(
+                                        text = item.title,
+                                        color = if (item.isDestructive) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            Color.Unspecified
+                                        },
+                                    )
+                                },
                                 enabled = !item.isDisabled,
                                 onClick = {
                                     dropdownExpanded = false
@@ -845,6 +855,7 @@ private fun ShowcasePickersTab(paddingValues: PaddingValues) {
             Spacer(modifier = Modifier.height(8.dp))
             AdaptiveDatePicker(
                 state = datePickerState,
+                showModeToggle = false,
                 colors = DatePickerDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ),
@@ -862,9 +873,14 @@ private fun ShowcasePickersTab(paddingValues: PaddingValues) {
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.height(8.dp))
-            AdaptiveTimePicker(
-                state = timePickerState,
-            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                AdaptiveTimePicker(
+                    state = timePickerState,
+                )
+            }
         }
     }
 }
