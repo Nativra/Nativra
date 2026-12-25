@@ -49,6 +49,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -168,13 +169,13 @@ internal fun SegmentedPillTabRow(
     unselectedContentColor: Color,
     contentPadding: PaddingValues,
     tabIndication: Indication?,
+    trackShape: Shape = RoundedCornerShape(14.dp),
+    pillShape: Shape = RoundedCornerShape(10.dp),
 ) {
     if (tabs.isEmpty()) return
     val clampedIndex = selectedTabIndex.coerceIn(0, tabs.lastIndex)
     val density = LocalDensity.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val trackShape = RoundedCornerShape(14.dp)
-    val pillShape = RoundedCornerShape(10.dp)
     val tabMetrics = remember { mutableStateMapOf<Int, SegmentedTabMetrics>() }
     SideEffect {
         val staleKeys = tabMetrics.keys.filter { it >= tabs.size }
@@ -309,7 +310,11 @@ internal fun SegmentedPillTabRow(
                     label = "adaptiveTabContentColor",
                 )
                 val interactionSource = remember(index) { MutableInteractionSource() }
-                val horizontalPadding = if (item.label != null) 16.dp else 12.dp
+                val horizontalPadding = when {
+                    item.label == null -> 12.dp
+                    scrollable -> 12.dp
+                    else -> 14.dp
+                }
                 val tabModifier = (if (equalWidth && !scrollable) Modifier.weight(1f) else Modifier)
                     .defaultMinSize(minWidth = 44.dp, minHeight = 40.dp)
                     .onGloballyPositioned { coords ->

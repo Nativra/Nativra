@@ -78,7 +78,7 @@ fun LiquidGlassButton(
     enabled: Boolean = true,
     colors: LiquidGlassButtonColors = LiquidGlassButtonDefaults.filledButtonColors(
         contentColor = MaterialTheme.colorScheme.onSurface,
-        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = LiquidGlassButtonDefaults.DisabledAlpha),
+        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
     ),
     shape: Shape = LiquidGlassButtonDefaults.Shape,
     contentPadding: PaddingValues = LiquidGlassButtonDefaults.ContentPadding,
@@ -147,7 +147,7 @@ internal fun LiquidGlassButtonImpl(
             // or an opaque white disc over colored containers. Use native iOS plain press feedback.
             val pressScale = if (flatPressed && policy.animatesDeformation) 0.94f else 1f
             val effectiveAlpha = when {
-                !enabled -> disabledAlpha
+                !enabled -> if (requestedContentColor.alpha < 0.99f) 1f else disabledAlpha
                 flatPressed -> 0.45f
                 else -> 1f
             }
@@ -159,6 +159,7 @@ internal fun LiquidGlassButtonImpl(
         }
         policy.usesBackdrop -> {
             val backdrop = LocalBackdrop.current ?: rememberLayerBackdrop()
+            val surfaceAlphaScale = if (enabled) 1f else disabledAlpha
             Modifier.drawBackdrop(
                 backdrop = backdrop,
                 shape = { shape },
@@ -173,44 +174,40 @@ internal fun LiquidGlassButtonImpl(
                         lens(12.dp.toPx(), 24.dp.toPx())
                     }
                 },
-                layerBlock = when {
-                    deformsOnPress -> ({
-                        val progress = if (size.width > 0f && size.height > 0f) interactiveHighlight.pressProgress else 0f
-                        val width = size.width.coerceAtLeast(1f)
-                        val height = size.height.coerceAtLeast(1f)
-                        val scale = lerp(1f, 1f + 4.dp.toPx() / height, progress)
+                layerBlock = if (deformsOnPress) ({
+                    val progress = if (size.width > 0f && size.height > 0f) interactiveHighlight.pressProgress else 0f
+                    val width = size.width.coerceAtLeast(1f)
+                    val height = size.height.coerceAtLeast(1f)
+                    val scale = lerp(1f, 1f + 4.dp.toPx() / height, progress)
 
-                        val maxOffset = size.minDimension.coerceAtLeast(1f)
-                        val initialDerivative = 0.05f
-                        val offset = interactiveHighlight.offset
-                        translationX =
-                            maxOffset * tanh(initialDerivative * offset.x / maxOffset)
-                        translationY =
-                            maxOffset * tanh(initialDerivative * offset.y / maxOffset)
+                    val maxOffset = size.minDimension.coerceAtLeast(1f)
+                    val initialDerivative = 0.05f
+                    val offset = interactiveHighlight.offset
+                    translationX =
+                        maxOffset * tanh(initialDerivative * offset.x / maxOffset)
+                    translationY =
+                        maxOffset * tanh(initialDerivative * offset.y / maxOffset)
 
-                        val maxDragScale = 4.dp.toPx() / height
-                        val offsetAngle = atan2(offset.y, offset.x)
-                        scaleX =
-                            scale +
-                                    maxDragScale * abs(cos(offsetAngle) * offset.x / size.maxDimension.coerceAtLeast(1f)) *
-                                    (width / height).fastCoerceAtMost(1f)
-                        scaleY =
-                            scale +
-                                    maxDragScale * abs(sin(offsetAngle) * offset.y / size.maxDimension.coerceAtLeast(1f)) *
-                                    (height / width).fastCoerceAtMost(1f)
-                    })
-                    !enabled -> ({ alpha = disabledAlpha })
-                    else -> null
-                },
+                    val maxDragScale = 4.dp.toPx() / height
+                    val offsetAngle = atan2(offset.y, offset.x)
+                    scaleX =
+                        scale +
+                                maxDragScale * abs(cos(offsetAngle) * offset.x / size.maxDimension.coerceAtLeast(1f)) *
+                                (width / height).fastCoerceAtMost(1f)
+                    scaleY =
+                        scale +
+                                maxDragScale * abs(sin(offsetAngle) * offset.y / size.maxDimension.coerceAtLeast(1f)) *
+                                (height / width).fastCoerceAtMost(1f)
+                }) else null,
                 onDrawSurface = {
                     val tint = colors.tintColor
                     if (tint.isSpecified) {
-                        drawRect(tint, blendMode = BlendMode.Hue)
-                        drawRect(tint.copy(alpha = tint.alpha * 0.75f))
+                        drawRect(tint.copy(alpha = tint.alpha * surfaceAlphaScale), blendMode = BlendMode.Hue)
+                        drawRect(tint.copy(alpha = tint.alpha * 0.75f * surfaceAlphaScale))
                     }
                     val surface = colors.surfaceColor
                     if (surface.isSpecified) {
-                        drawRect(surface)
+                        drawRect(surface.copy(alpha = surface.alpha * surfaceAlphaScale))
                     }
                     if (flatPressed) {
                         val feedback = if (requestedContentColor.isSpecified) requestedContentColor else Color.White

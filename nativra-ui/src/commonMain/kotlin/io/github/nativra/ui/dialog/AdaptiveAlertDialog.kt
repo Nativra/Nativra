@@ -84,7 +84,7 @@ expect fun AdaptiveAlertDialog(
 
     iosDialogStyle: AlertDialogIosStyle = AlertDialogIosStyle.Alert,
     iosConfirmButtonStyle: AlertDialogIosActionStyle = AlertDialogIosActionStyle.Default,
-    iosDismissButtonStyle: AlertDialogIosActionStyle = AlertDialogIosActionStyle.Destructive,
+    iosDismissButtonStyle: AlertDialogIosActionStyle = AlertDialogIosActionStyle.Cancel,
     iosConfirmButtonIsPreferred: Boolean = false,
 
     properties: DialogProperties = DialogProperties(),

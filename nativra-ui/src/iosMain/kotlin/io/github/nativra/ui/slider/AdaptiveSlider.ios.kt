@@ -41,7 +41,7 @@ actual fun AdaptiveSlider(
     val disabledThumbColor = resolve(
         colors.disabledThumbColor,
         materialDefaults.disabledThumbColor,
-        thumbColor.copy(alpha = 0.70f),
+        thumbColor,
     )
     val disabledActiveTrackColor = resolve(
         colors.disabledActiveTrackColor,

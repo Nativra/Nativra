@@ -81,6 +81,18 @@ actual fun AdaptiveTopBar(
     )
     val surfaceColor = MaterialTheme.colorScheme.background
     val isDark = isDark(surfaceColor)
+    val topInsetDp = with(density) { windowInsets.getTop(density).toDp() }
+    val nativeTopScrim = if (liquidGlass) {
+        NativeBarScrimSpec(
+            color = surfaceColor,
+            alpha = scrollShadowAlpha,
+            isTopBar = true,
+            extraOutsetDp = topInsetDp,
+            featherDp = 22.dp,
+        )
+    } else {
+        null
+    }
 
     DisposableEffect(manager) { onDispose { manager.release() } }
 
@@ -93,48 +105,23 @@ actual fun AdaptiveTopBar(
 
     Box(
         modifier = modifier.drawBehind {
-            if (scrollShadowAlpha > 0.005f && size.height > 0f) {
+            // Subtle bottom drop feather in Light Mode only; the UIKit overlay scrim inside
+            // NativeBarClipContainer handles the status-bar + nav-bar fade across both Compose
+            // content and scrolled UIKitView overlays without double-alpha stacking.
+            if (!isDark && scrollShadowAlpha > 0.005f && size.height > 0f) {
                 val featherPx = 22.dp.toPx()
+                val dropStart = (size.height - 4.dp.toPx()).coerceAtLeast(0f)
                 val totalHeight = size.height + featherPx
-                if (isDark) {
-                    val shadowTint = Color(0xFF0A0A0E)
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            0.0f to shadowTint.copy(alpha = 0.86f * scrollShadowAlpha),
-                            0.58f to shadowTint.copy(alpha = 0.64f * scrollShadowAlpha),
-                            0.82f to shadowTint.copy(alpha = 0.26f * scrollShadowAlpha),
-                            1.0f to Color.Transparent,
-                            startY = 0f,
-                            endY = totalHeight,
-                        ),
-                        topLeft = Offset.Zero,
-                        size = Size(size.width, totalHeight),
-                    )
-                } else {
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            0.0f to surfaceColor.copy(alpha = 0.94f * scrollShadowAlpha),
-                            0.62f to surfaceColor.copy(alpha = 0.82f * scrollShadowAlpha),
-                            0.84f to surfaceColor.copy(alpha = 0.36f * scrollShadowAlpha),
-                            1.0f to Color.Transparent,
-                            startY = 0f,
-                            endY = totalHeight,
-                        ),
-                        topLeft = Offset.Zero,
-                        size = Size(size.width, totalHeight),
-                    )
-                    val dropStart = (size.height - 6.dp.toPx()).coerceAtLeast(0f)
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            0.0f to Color.Black.copy(alpha = 0.09f * scrollShadowAlpha),
-                            1.0f to Color.Transparent,
-                            startY = dropStart,
-                            endY = totalHeight,
-                        ),
-                        topLeft = Offset(0f, dropStart),
-                        size = Size(size.width, totalHeight - dropStart),
-                    )
-                }
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0.0f to Color.Black.copy(alpha = 0.06f * scrollShadowAlpha),
+                        1.0f to Color.Transparent,
+                        startY = dropStart,
+                        endY = totalHeight,
+                    ),
+                    topLeft = Offset(0f, dropStart),
+                    size = Size(size.width, totalHeight - dropStart),
+                )
             }
         },
     ) {
@@ -142,6 +129,7 @@ actual fun AdaptiveTopBar(
             bar = bar,
             initialHeight = if (iosConfiguration.prefersLargeTitles) 96.dp else 44.dp,
             modifier = Modifier.windowInsetsPadding(windowInsets),
+            scrim = nativeTopScrim,
             onRelease = { manager.release() },
         )
     }

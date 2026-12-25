@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
+import platform.UIKit.UIScreen
 import platform.UIKit.UISemanticContentAttributeForceLeftToRight
 import platform.UIKit.UISemanticContentAttributeForceRightToLeft
 import io.github.nativra.ui.web.helper.NSKeyValueObservingProtocol
@@ -95,7 +96,7 @@ actual fun WebView(
                     defaultWebpagePreferences.allowsContentJavaScript = state.settings.javaScriptEnabled
                     preferences.javaScriptCanOpenWindowsAutomatically = state.settings.javaScriptCanOpenWindowsAutomatically
                 }
-                val view = WKWebView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0), configuration = configuration)
+                val view = WKWebView(frame = UIScreen.mainScreen.bounds, configuration = configuration)
                 try {
                     view.setUserInteractionEnabled(true)
                     state.captureBackPresses = captureBackPresses
@@ -509,6 +510,9 @@ actual class WebViewState actual constructor(
         loadingState = LoadingState.Finished
         navigator?.canGoBack = webView.canGoBack
         navigator?.canGoForward = webView.canGoForward
+        webView.setNeedsLayout()
+        webView.setNeedsDisplay()
+        webView.scrollView.setNeedsLayout()
     }
 
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
@@ -530,6 +534,8 @@ actual class WebViewState actual constructor(
         pageTitle = webView.title
         navigator?.canGoBack = webView.canGoBack
         navigator?.canGoForward = webView.canGoForward
+        webView.setNeedsLayout()
+        webView.setNeedsDisplay()
     }
 
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")

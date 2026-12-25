@@ -84,7 +84,7 @@ actual fun AdaptiveSearchBar(
         BorderStroke(0.5.dp, Color.Black.copy(alpha = if (isFocused) 0.10f else 0.04f))
     }
     val textColor = if (isDark) Color.White else Color(0xFF111318)
-    val secondaryColor = if (isDark) Color(0xFF98989F) else Color(0xFF8E8E93)
+    val secondaryColor = if (isDark) Color(0xFFA8A8B0) else Color(0xFF5A5A5F)
     val iosBlue = if (isDark) Color(0xFF0A84FF) else Color(0xFF007AFF)
     val clearCircleColor = if (isDark) Color(0xFF8E8E93).copy(alpha = 0.65f) else Color(0xFF8E8E93).copy(alpha = 0.55f)
     val clearCrossColor = if (isDark) Color(0xFF1C1C1E) else Color.White
@@ -96,11 +96,11 @@ actual fun AdaptiveSearchBar(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = 40.dp)
+                .heightIn(min = 44.dp)
                 .clip(CircleShape)
                 .background(capsuleFill, CircleShape)
                 .border(capsuleBorder, CircleShape)
-                .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchMagnifyingGlassGlyph(
@@ -164,7 +164,7 @@ actual fun AdaptiveSearchBar(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .semantics {
                             role = Role.Button
@@ -194,7 +194,7 @@ actual fun AdaptiveSearchBar(
             Box(
                 modifier = Modifier
                     .padding(start = 8.dp)
-                    .heightIn(min = 40.dp)
+                    .heightIn(min = 44.dp)
                     .clip(CircleShape)
                     .semantics { role = Role.Button }
                     .clickable(
