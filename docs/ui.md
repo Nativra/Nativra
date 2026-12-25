@@ -68,9 +68,17 @@ kotlin {
 
 Nativra UI provides a set of adaptive UI components that adapt to the platform they are running on. Here's a list of available components:
 
-- [AdaptiveAlertDialog](ui/adaptive-alert-dialog.md) - A dialog that adapts to the platform it is running on
+- [AdaptiveAlertDialog](ui/adaptive-alert-dialog.md) - A dialog that adapts to the platform it is running on (including cross-platform text-field form dialogs)
 - [AdaptiveBottomSheet](ui/adaptive-bottom-sheet.md) - A bottom sheet that adapts to the platform it is running on
+- [AdaptiveButton](ui/adaptive-button.md) - A button using Liquid Glass / Cupertino on iOS and Material3 elsewhere
 - [AdaptiveCircularProgressIndicator](ui/adaptive-circular-progress-indicator.md) - A circular progress indicator that adapts to the platform it is running on
 - [AdaptiveClickable](ui/adaptive-clickable.md) - A clickable modifier that replaces indication on iOS with scaling effect
-- [AdaptiveDatePicker](ui/adaptive-date-picker.md) - A date picker that adapts to the platform it is running on
+- [AdaptiveDatePicker](ui/adaptive-date-picker.md) - Inline, compact, and range date pickers adapting to the platform
+- [AdaptiveDropDown](ui/adaptive-drop-down.md) - Native iOS `UIMenu` pull-down menu and Material3 `DropdownMenu`
+- [AdaptiveIconButton](ui/adaptive-icon-button.md) - Transparent native icon button on iOS and Material3 `IconButton` elsewhere
+- [AdaptiveNavigationBar](ui/adaptive-navigation-bar.md) - Native iOS `UITabBar` and Material3 `NavigationBar`
+- [AdaptiveSlider](ui/adaptive-slider.md) - Liquid Glass / Cupertino slider on iOS and Material3 `Slider` elsewhere
+- [AdaptiveSwitch](ui/adaptive-switch.md) - Liquid Glass / Cupertino switch on iOS and Material3 `Switch` elsewhere
 - [AdaptiveTimePicker](ui/adaptive-time-picker.md) - A time picker that adapts to the platform it is running on
+- [AdaptiveToolbar](ui/adaptive-toolbar.md) - Native iOS toolbar and Material3 action bar
+- [AdaptiveTopBar](ui/adaptive-top-bar.md) - Native iOS `UINavigationBar` and Material3 `TopAppBar`

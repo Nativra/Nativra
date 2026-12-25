@@ -134,8 +134,9 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
         tour.click_text(ui, "Pickers")
         tour.find(ui, {"text_contains": "AdaptiveDropDown"}, timeout_ms=8000)
         capture(ui, out_dir, "04-showcase-pickers-top", record)
-        # Exercise inline AdaptiveDropDown (Context actions) open + dismiss to verify
-        # no opaque interop cutout covers the anchor icon in Light or Dark Mode.
+        # Exercise inline AdaptiveDropDown (Context actions) open + item selection (#187)
+        # to verify live UIMenu selection redraws Compose CAMetalLayer without stalling
+        # and no opaque interop cutout covers the anchor icon in Light or Dark Mode.
         try:
             nodes = [
                 n for n in ui.action("tree.snapshot", {"include_hidden": False, "limit": 600}).get("result", {}).get("nodes", [])
@@ -145,13 +146,19 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
             if nodes:
                 b = nodes[0]["bounds"]
                 ui.action("pointer.click", {"x": int(b["x"] + b["width"] / 2), "y": int(b["y"] + b["height"] / 2)})
-                tour.soft_find(ui, {"text_contains": "Copy"}, timeout_ms=4000)
+                tour.find(ui, {"text_contains": "Copy"}, timeout_ms=4000)
                 capture(ui, out_dir, "04b-showcase-pickers-dropdown-open", record)
+                tour.click_text(ui, "Copy")
+                tour.find(ui, {"text_contains": "Copied!"}, timeout_ms=5000)
+                capture(ui, out_dir, "04c-showcase-pickers-dropdown-selected", record)
+                record["checks"].append({"id": "showcase-dropdown-select-redraw", "status": "passed"})
+        except Exception as exc:  # noqa: BLE001
+            record["checks"].append({"id": "showcase-dropdown-select-redraw", "status": "failed", "error": repr(exc)})
+            try:
                 ui.action("pointer.click", {"x": 24, "y": 140})
-                time.sleep(0.6)
-                capture(ui, out_dir, "04c-showcase-pickers-dropdown-closed", record)
-        except Exception:
-            pass
+                time.sleep(0.5)
+            except Exception:
+                pass
         tour.scroll_list(ui, 30)
         tour.scroll_list(ui, 30)
         capture(ui, out_dir, "05-showcase-pickers-scrolled", record)
@@ -168,6 +175,11 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
         tour.find(ui, {"text_contains": "Showcase Dialog"}, timeout_ms=5000)
         capture(ui, out_dir, "07-showcase-alert-dialog", record)
         tour.click_first(ui, ["Ok", "Cancel"])
+        time.sleep(0.5)
+        tour.click_text(ui, "Show Form Dialog")
+        tour.find(ui, {"text_contains": "New Vault Item"}, timeout_ms=5000)
+        capture(ui, out_dir, "07b-showcase-form-dialog", record)
+        tour.click_first(ui, ["Cancel", "Save"])
         time.sleep(0.5)
         tour.click_text(ui, "Show Bottom Sheet")
         tour.find(ui, {"text_contains": "Adaptive Bottom Sheet"}, timeout_ms=6000)

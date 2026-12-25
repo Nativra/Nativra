@@ -81,9 +81,8 @@
         </li>
     </ul>
 </div>
-</body>
 
-<script type="application/javascript" >
+<script type="application/javascript">
     const unhandledError = (event, error) => {
         if (error instanceof WebAssembly.CompileError) {
             document.getElementById("warning").style.display="initial";
@@ -96,5 +95,6 @@
     addEventListener("error", (event) => unhandledError(event, event.error));
     addEventListener("unhandledrejection", (event) => unhandledError(event, event.reason));
 </script>
+</body>
 
 </html>

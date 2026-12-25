@@ -56,7 +56,7 @@ def main() -> None:
             f"- Job/attempt: `{meta.get('job', 'pending')}` / `{meta.get('attempt', 'pending')}`",
             f"- Device: {meta.get('device', 'pending')}",
             f"- Runtime: {meta.get('runtime', 'pending')}",
-            f"- ui-test-actions: `{runs.get('uiTestActionsRef', '8d1fdc28f271bcc12778255d803723ab76a0c033')}`",
+            f"- ui-test-actions: `{runs.get('uiTestActionsRef', '90ee90a4519805aa5075b50d58a0639474278b28')}`",
             "",
             "| Capture | Component / scenario | Expected observation | Image |",
             "| --- | --- | --- | --- |",

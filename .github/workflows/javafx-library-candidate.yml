@@ -48,12 +48,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Check out pinned ios-linux/darwinkit (v1.1.10) for macOS candidate verification on Linux
+      - name: Check out pinned ios-linux/darwinkit (v1.2.0) for macOS candidate verification on Linux
         if: startsWith(inputs.platform, 'macos-')
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: 7aeb3aec0f2c71bc880bfdb3f8019395b745ce2b
+          ref: 12cacef89cb3ef9c804b5773d6836f0b8bf0e2f8
           path: .darwinkit
           persist-credentials: false
       # Voluntary reuse of the existing verification revision, not a SHA policy.

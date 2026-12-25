@@ -70,6 +70,44 @@ if (showInfoDialog) {
 
 `onDismiss` is still invoked when the user taps outside the dialog or presses back, so it stays required. On iOS the set of buttons is fixed when the dialog is first presented: toggling `dismissText` between `null` and a value while the dialog is visible takes effect the next time it is shown.
 
+### Cross-platform form dialog (text fields)
+
+Pass `textFields` (a list of `AdaptiveAlertDialogTextField`) and optional `confirmEnabled` to `AdaptiveAlertDialog` to render a native `UIAlertController` with `UITextField` inputs on iOS and a Material 3 `AlertDialog` with `OutlinedTextField` inputs on Android, Desktop, and Web — without dropping down to platform-specific dialogs:
+
+```kotlin
+var showFormDialog by remember { mutableStateOf(false) }
+var name by remember { mutableStateOf("") }
+var password by remember { mutableStateOf("") }
+
+if (showFormDialog) {
+    AdaptiveAlertDialog(
+        onConfirm = { showFormDialog = false },
+        onDismiss = { showFormDialog = false },
+        confirmText = "Save",
+        dismissText = "Cancel",
+        title = "Sign In",
+        text = "Enter your credentials.",
+        confirmEnabled = name.isNotBlank() && password.isNotBlank(),
+        textFields = listOf(
+            AdaptiveAlertDialogTextField(
+                value = name,
+                onValueChange = { name = it },
+                placeholder = "Email",
+                label = "Email",
+                keyboardType = IosKeyboardType.EmailAddress,
+            ),
+            AdaptiveAlertDialogTextField(
+                value = password,
+                onValueChange = { password = it },
+                placeholder = "Password",
+                label = "Password",
+                isSecure = true,
+            ),
+        ),
+    )
+}
+```
+
 ## AdaptiveBasicAlertDialog
 
 The `AdaptiveBasicAlertDialog` composable provides a more flexible API that allows fully custom content on Material platforms and advanced configuration on iOS through the `iosProperties` parameter. It's marked with `@ExperimentalNativraUiApi` annotation.

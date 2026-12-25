@@ -12,7 +12,7 @@ import io.github.nativra.sample.probe.startWebVerificationProbe
 fun main() {
     if (startWebVerificationProbe()) return
 
-    ComposeViewport("composeApp") {
+    ComposeViewport("composeApp", configure = { isA11YEnabled = true }) {
         Box(
             modifier = Modifier.fillMaxSize(),
         ) {

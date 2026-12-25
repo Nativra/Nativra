@@ -657,7 +657,7 @@ of the following entries, and does not run while merely reading state:
 <key>NSLocalNetworkUsageDescription</key>
 <string>Discover nearby devices for the feature you selected</string>
 <key>NSBonjourServices</key>
-<array><string>_lnp._tcp.</string></array>
+<array><string>_lnp._tcp</string></array>
 ```
 
 See the limitations and error/timeout distinctions below before using this probe.
@@ -692,13 +692,16 @@ For that explicit iOS local-network probe, declare **both**:
 <key>NSLocalNetworkUsageDescription</key>
 <string>Discover nearby devices for the feature you selected</string>
 <key>NSBonjourServices</key>
-<array><string>_lnp._tcp.</string></array>
+<array><string>_lnp._tcp</string></array>
 ```
 
 Reading state or resuming the app never publishes a service or opens a permission
 prompt. Passive local-network status starts Unknown and is invalidated on resume
 because iOS offers no definitive passive query. Only an explicit request while the
-app is active starts the probe. Missing configuration, inactivity, publication
-failure and a 60-second timeout are separate `lastRequest` outcomes, not permanent
-user denial; native service/timer ownership is cleaned before callbacks and on
+app is active starts the probe (both Apple's canonical `_lnp._tcp` and legacy
+`_lnp._tcp.` entries in `NSBonjourServices` are accepted). Missing configuration,
+inactivity, backgrounding, publication failure and a 60-second timeout are separate
+`lastRequest` outcomes, not permanent user denial; overlapping requests across
+`WifiAccessState`, `WifiChangeState`, and `WifiNearbyDevices` coalesce onto one
+shared probe; native service/timer ownership is cleaned before callbacks and on
 composition disposal. Privacy usage text must explain the app's actual purpose.

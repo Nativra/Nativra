@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -45,6 +46,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -64,9 +66,11 @@ import androidx.compose.ui.unit.dp
 import io.github.nativra.ui.ExperimentalNativraUiApi
 import io.github.nativra.ui.button.AdaptiveButton
 import io.github.nativra.ui.button.AdaptiveIconButton
+import io.github.nativra.ui.datepicker.AdaptiveCompactDatePicker
 import io.github.nativra.ui.datepicker.AdaptiveDatePicker
 import io.github.nativra.ui.datepicker.rememberAdaptiveDatePickerState
 import io.github.nativra.ui.dialog.AdaptiveAlertDialog
+import io.github.nativra.ui.dialog.AdaptiveAlertDialogTextField
 import io.github.nativra.ui.dropdown.AdaptiveDropDown
 import io.github.nativra.ui.dropdown.AdaptiveDropDownItem
 import io.github.nativra.ui.navigation.AdaptiveNavigationBar
@@ -96,6 +100,10 @@ fun ShowcaseScreen(
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
     var showAlertDialog by remember { mutableStateOf(false) }
+    var showFormDialog by remember { mutableStateOf(false) }
+    var formItemName by remember { mutableStateOf("") }
+    var formPassphrase by remember { mutableStateOf("") }
+    var lastFormOutcome by remember { mutableStateOf("No form submitted yet") }
     var showBottomSheet by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
@@ -238,7 +246,13 @@ fun ShowcaseScreen(
                 1 -> ShowcasePickersTab(paddingValues)
                 2 -> ShowcaseOverlaysTab(
                     paddingValues = paddingValues,
+                    lastFormOutcome = lastFormOutcome,
                     onShowAlertDialog = { showAlertDialog = true },
+                    onShowFormDialog = {
+                        formItemName = ""
+                        formPassphrase = ""
+                        showFormDialog = true
+                    },
                     onShowBottomSheet = { showBottomSheet = true },
                 )
             }
@@ -290,6 +304,39 @@ fun ShowcaseScreen(
             dismissText = "Cancel",
             title = "Showcase Dialog",
             text = "This is an adaptive alert dialog rendered natively on each platform.",
+        )
+    }
+
+    if (showFormDialog) {
+        AdaptiveAlertDialog(
+            onConfirm = {
+                lastFormOutcome = "Saved \"$formItemName\" (${formPassphrase.length} chars)"
+                showFormDialog = false
+            },
+            onDismiss = {
+                lastFormOutcome = "Form cancelled"
+                showFormDialog = false
+            },
+            confirmText = "Save",
+            dismissText = "Cancel",
+            title = "New Vault Item",
+            text = "Enter an item name and passphrase.",
+            confirmEnabled = formItemName.isNotBlank(),
+            textFields = listOf(
+                AdaptiveAlertDialogTextField(
+                    value = formItemName,
+                    onValueChange = { formItemName = it },
+                    placeholder = "Item name",
+                    label = "Item name",
+                ),
+                AdaptiveAlertDialogTextField(
+                    value = formPassphrase,
+                    onValueChange = { formPassphrase = it },
+                    placeholder = "Passphrase",
+                    label = "Passphrase",
+                    isSecure = true,
+                ),
+            ),
         )
     }
 
@@ -480,6 +527,31 @@ private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(modifier = Modifier.height(10.dp))
+            Surface(
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                ) {
+                    Text(
+                        text = "Banner action",
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    AdaptiveIconButton(onClick = { iconAction = "Selected: Banner Share" }) {
+                        Icon(
+                            Icons.Outlined.Share,
+                            contentDescription = "Banner Share",
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -672,11 +744,30 @@ private fun ShowcasePickersTab(paddingValues: PaddingValues) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = selectedAction,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(
+                        text = selectedAction,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = when (selectedAction) {
+                            "Copied!" -> "Clipboard preview updated cleanly after menu dismissal."
+                            "Shared!" -> "Share preview updated cleanly after menu dismissal."
+                            "Deleted!" -> "Item marked deleted cleanly after menu dismissal."
+                            else -> "Choose an item to verify immediate post-dismissal redraw."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(12.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -715,6 +806,26 @@ private fun ShowcasePickersTab(paddingValues: PaddingValues) {
 
         // -- Date & Time Pickers --
         ShowcaseSectionHeader(title = "Date & Time Pickers")
+
+        ShowcaseCard(label = "AdaptiveCompactDatePicker") {
+            val compactDatePickerState = rememberAdaptiveDatePickerState()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = "Due date",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                AdaptiveCompactDatePicker(
+                    state = compactDatePickerState,
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         ShowcaseCard(label = "AdaptiveDatePicker") {
             val datePickerState = rememberAdaptiveDatePickerState()
@@ -758,7 +869,9 @@ private fun ShowcasePickersTab(paddingValues: PaddingValues) {
 @Composable
 private fun ShowcaseOverlaysTab(
     paddingValues: PaddingValues,
+    lastFormOutcome: String,
     onShowAlertDialog: () -> Unit,
+    onShowFormDialog: () -> Unit,
     onShowBottomSheet: () -> Unit,
 ) {
     Column(
@@ -789,9 +902,20 @@ private fun ShowcaseOverlaysTab(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(12.dp))
-            AdaptiveButton(onClick = onShowAlertDialog) {
-                Text("Show Alert Dialog")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AdaptiveButton(onClick = onShowAlertDialog) {
+                    Text("Show Alert Dialog")
+                }
+                AdaptiveButton(onClick = onShowFormDialog) {
+                    Text("Show Form Dialog")
+                }
             }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = lastFormOutcome,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))

@@ -112,12 +112,38 @@ fun DropDownScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
 
-            Text(
-                text = selectedAction,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = selectedAction,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = when (selectedAction) {
+                            "Copied!" -> "Rendered new content cleanly after Copy selection."
+                            "Shared!" -> "Rendered new content cleanly after Share selection."
+                            "Deleted!" -> "Rendered new content cleanly after Delete selection."
+                            "Duplicated!" -> "Rendered new content cleanly after Duplicate selection."
+                            "Editing!" -> "Rendered new content cleanly after Edit selection."
+                            "Opened!" -> "Rendered new content cleanly after Open selection."
+                            "Archived!" -> "Rendered new content cleanly after Archive selection."
+                            else -> "Select any item to verify immediate Compose redraw after UIMenu dismissal."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 

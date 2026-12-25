@@ -18,8 +18,9 @@ PINS = {
     "v5.6.0": "aade6360de4e7c91c26607ce370ec293f663fd6a",
     "v5.7.0": "dd05e0ce109d30ab8c048ea5a8b80a5c1a037d74",
     "v5.7.1": "936657fbdf19b53eaa9e8a80c973671ad1b2e4ac",
+    "v5.8.2": "90ee90a4519805aa5075b50d58a0639474278b28",
 }
-CLIENT_PIN = PINS["v5.7.1"]
+CLIENT_PIN = PINS["v5.8.2"]
 
 
 def main() -> None:
@@ -30,7 +31,7 @@ def main() -> None:
     documentation = (ROOT / "docs/development/showcase-port-20261202.md").read_text(encoding="utf-8")
 
     for release, pin in PINS.items():
-        if release in ("v5.4.3", "v5.6.0", "v5.7.0", "v5.7.1"):
+        if release in ("v5.4.3", "v5.6.0", "v5.7.0", "v5.7.1", "v5.8.2"):
             continue
         if not re.search(rf"^\| .*{re.escape(release)}.*`{pin}`", documentation, re.M):
             parser.error(f"{release} pin missing from the port record")
@@ -43,6 +44,9 @@ def main() -> None:
     showcase = (ROOT / ".github/workflows/showcase-ui.yml").read_text(encoding="utf-8")
     if re.findall(r"^  UI_TEST_ACTIONS_REF: (\S+)$", showcase, re.M) != [CLIENT_PIN]:
         parser.error(f"expected the Showcase workflow SDK pin at {CLIENT_PIN}")
+    ios_audit = (ROOT / ".github/workflows/ios-sample-ui-audit.yml").read_text(encoding="utf-8")
+    if re.findall(r"^  UI_TEST_ACTIONS_REF: (\S+)$", ios_audit, re.M) != [CLIENT_PIN]:
+        parser.error(f"expected the iOS audit workflow SDK pin at {CLIENT_PIN}")
     if args.client_dir:
         client = subprocess.run(
             ["git", "-C", str(args.client_dir), "rev-parse", "--verify", "HEAD"],
