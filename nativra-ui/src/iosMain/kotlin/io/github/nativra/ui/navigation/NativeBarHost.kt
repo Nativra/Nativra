@@ -180,7 +180,12 @@ private class NativeBarClipContainer(
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun NativeBar(bar: UIView, initialHeight: Dp, modifier: Modifier) {
+internal fun NativeBar(
+    bar: UIView,
+    initialHeight: Dp,
+    modifier: Modifier,
+    onRelease: () -> Unit = {},
+) {
     var height by remember(bar) { mutableStateOf(initialHeight) }
     val density = LocalDensity.current
     val host = remember(bar) { NativeBarHost(bar) }
@@ -199,6 +204,7 @@ internal fun NativeBar(bar: UIView, initialHeight: Dp, modifier: Modifier) {
     key(container) {
         UIKitView(
             factory = { container },
+            onRelease = { onRelease() },
             modifier = modifier
                 .fillMaxWidth()
                 .height(height)

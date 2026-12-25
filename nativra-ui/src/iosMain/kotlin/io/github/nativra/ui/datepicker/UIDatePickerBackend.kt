@@ -14,6 +14,7 @@ import kotlinx.datetime.toNSTimeZone
 import platform.Foundation.NSDate
 import platform.Foundation.NSLocale
 import platform.UIKit.UIColor
+import platform.UIKit.UIControlContentHorizontalAlignmentLeading
 import platform.UIKit.UIControlEventValueChanged
 import platform.UIKit.UIDatePicker
 import platform.UIKit.UIDatePickerMode
@@ -32,6 +33,7 @@ internal class UIDatePickerBackend(
     style: UIDatePickerStyle,
     private val onSelectionChanged: (utcTimeMillis: Long?) -> Unit,
     private val resolveSelection: (pickedUtcTimeMillis: Long) -> Long?,
+    private val onCompactSizeChanged: () -> Unit = {},
     private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
     pickerLocale: NSLocale = getCalendarLocalDefault(),
 ) : IosDatePickerBackend {
@@ -68,6 +70,11 @@ internal class UIDatePickerBackend(
         datePicker.timeZone = nativeTimeZone
         datePicker.datePickerMode = UIDatePickerMode.UIDatePickerModeDate
         datePicker.preferredDatePickerStyle = style
+        datePicker.opaque = false
+        datePicker.backgroundColor = UIColor.clearColor
+        if (style == UIDatePickerStyle.UIDatePickerStyleCompact) {
+            datePicker.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading
+        }
         datePicker.setDate(initialSelectedDateMillis?.let { localStartOfDay(it, timeZone) } ?: NSDate(), animated = false)
         datePicker.sizeToFit()
         datePicker.addTarget(
@@ -76,7 +83,7 @@ internal class UIDatePickerBackend(
             forControlEvents = UIControlEventValueChanged,
         )
         compactContainer = if (style == UIDatePickerStyle.UIDatePickerStyleCompact) {
-            CompactDatePickerContainer(datePicker)
+            CompactDatePickerContainer(datePicker, onCompactSizeChanged)
         } else null
     }
 
@@ -117,9 +124,11 @@ internal class UIDatePickerBackend(
 
     override fun applyColors(containerColor: UIColor, selectedDayContainerColor: UIColor) {
         if (disposed) return
+        datePicker.opaque = false
         datePicker.tintColor = selectedDayContainerColor
         datePicker.backgroundColor = containerColor
         compactContainer?.apply {
+            opaque = false
             tintColor = selectedDayContainerColor
             backgroundColor = containerColor
         }

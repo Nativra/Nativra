@@ -61,12 +61,22 @@ actual fun AdaptiveTimePicker(
     }
 
     val absoluteElevation = LocalAbsoluteTonalElevation.current
+    val isDarkTheme = isDark(MaterialTheme.colorScheme.surface)
+    val defaultContainerColor = TimePickerDefaults.colors().containerColor
+    val effectiveContainerColor = if (colors.containerColor == defaultContainerColor) {
+        androidx.compose.ui.graphics.Color.Transparent
+    } else {
+        colors.containerColor
+    }
 
-    val containerColorAtElevation =
+    val containerColorAtElevation = if (effectiveContainerColor.alpha <= 0.01f) {
+        effectiveContainerColor
+    } else {
         surfaceColorAtElevation(
-            color = colors.containerColor,
-            elevation = absoluteElevation
+            color = effectiveContainerColor,
+            elevation = absoluteElevation,
         )
+    }
 
     LaunchedEffect(datePicker, layoutDirection) {
         datePicker.applyLayoutDirection(layoutDirection)
@@ -76,8 +86,14 @@ actual fun AdaptiveTimePicker(
         datePickerManager.setTime(state.hour, state.minute)
     }
 
-    LaunchedEffect(datePicker, colors, containerColorAtElevation) {
-        datePicker.applyTheme(dark = !isDark(colors.timeSelectorUnselectedContentColor))
+    LaunchedEffect(datePicker, colors, containerColorAtElevation, isDarkTheme) {
+        val dark = if (containerColorAtElevation.alpha > 0.01f) {
+            !isDark(colors.timeSelectorUnselectedContentColor)
+        } else {
+            isDarkTheme
+        }
+        datePicker.opaque = false
+        datePicker.applyTheme(dark = dark)
         datePicker.tintColor = colors.timeSelectorSelectedContainerColor.toUIColor()
         datePicker.backgroundColor = containerColorAtElevation.toUIColor()
     }
@@ -87,11 +103,16 @@ actual fun AdaptiveTimePicker(
             factory = {
                 datePicker
             },
+            onRelease = { datePickerManager.dispose() },
             properties = UIKitInteropProperties(
                 interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                placedAsOverlay = true,
             ),
             modifier = modifier
-                .background(colors.containerColor)
+                .then(
+                    if (containerColorAtElevation.alpha > 0.01f) Modifier.background(containerColorAtElevation)
+                    else Modifier
+                )
                 .then(
                     if (datePickerManager.datePickerWidth.value > 0f)
                         Modifier.width(datePickerManager.datePickerWidth.value.dp)

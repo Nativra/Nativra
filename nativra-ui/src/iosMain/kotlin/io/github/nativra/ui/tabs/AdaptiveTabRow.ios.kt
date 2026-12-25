@@ -1,12 +1,13 @@
 package io.github.nativra.ui.tabs
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import io.github.nativra.ui.ExperimentalNativraUiApi
 
@@ -25,7 +26,7 @@ actual fun AdaptiveTabRow(
     unselectedContentColor: Color,
     contentPadding: PaddingValues,
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val resolvedTrackColor = if (containerColor.isSpecified) {
         containerColor
     } else if (isDark) {

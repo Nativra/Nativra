@@ -40,8 +40,8 @@ internal fun Modifier.sliderInput(
     valueRange: ClosedFloatingPointRange<Float>,
     steps: Int,
     interactionSource: MutableInteractionSource,
-    width: Int,
-    thumbWidth: Int,
+    widthProvider: () -> Int,
+    thumbWidthProvider: () -> Int,
     isRtl: Boolean,
 ): Modifier {
     val domain = remember(valueRange, steps) { SliderValueDomain(valueRange, steps) }
@@ -92,10 +92,13 @@ internal fun Modifier.sliderInput(
         }
         .onFocusChanged { if (!it.isFocused) keyboard.changed = false }
         .focusable(enabled, interactionSource)
-        .pointerInput(interactive, domain, width, thumbWidth, isRtl, interactionSource) {
-            if (!interactive || width <= thumbWidth) return@pointerInput
+        .pointerInput(interactive, domain, isRtl, interactionSource) {
+            if (!interactive) return@pointerInput
             detectTapGestures(
                 onPress = { offset ->
+                    val width = widthProvider()
+                    val thumbWidth = thumbWidthProvider()
+                    if (width <= thumbWidth) return@detectTapGestures
                     val press = PressInteraction.Press(offset)
                     interactionSource.emit(press)
                     var released = false
@@ -109,20 +112,25 @@ internal fun Modifier.sliderInput(
                     }
                 },
                 onTap = { offset ->
-                    if (currentInteractive) {
+                    val width = widthProvider()
+                    val thumbWidth = thumbWidthProvider()
+                    if (currentInteractive && width > thumbWidth) {
                         request(domain.offsetValue(offset.x, width, thumbWidth, isRtl))
                         finished?.invoke()
                     }
                 },
             )
         }
-        .pointerInput(interactive, domain, width, thumbWidth, isRtl, interactionSource) {
-            if (!interactive || width <= thumbWidth) return@pointerInput
+        .pointerInput(interactive, domain, isRtl, interactionSource) {
+            if (!interactive) return@pointerInput
             var drag: DragInteraction.Start? = null
             var lastRequested = currentValue
 
             fun update(x: Float) {
                 if (!currentInteractive) return
+                val width = widthProvider()
+                val thumbWidth = thumbWidthProvider()
+                if (width <= thumbWidth) return
                 val next = domain.offsetValue(x, width, thumbWidth, isRtl)
                 if (next != lastRequested) {
                     lastRequested = next
@@ -133,6 +141,9 @@ internal fun Modifier.sliderInput(
             try {
                 detectHorizontalDragGestures(
                     onDragStart = { offset ->
+                        val width = widthProvider()
+                        val thumbWidth = thumbWidthProvider()
+                        if (width <= thumbWidth) return@detectHorizontalDragGestures
                         lastRequested = currentValue
                         drag = DragInteraction.Start().also { interactionSource.tryEmit(it) }
                         update(offset.x)
@@ -140,15 +151,17 @@ internal fun Modifier.sliderInput(
                     onDragEnd = {
                         drag?.let { interactionSource.tryEmit(DragInteraction.Stop(it)) }
                         drag = null
-                        if (currentInteractive) finished?.invoke()
+                        if (currentInteractive && widthProvider() > thumbWidthProvider()) finished?.invoke()
                     },
                     onDragCancel = {
                         drag?.let { interactionSource.tryEmit(DragInteraction.Cancel(it)) }
                         drag = null
                     },
                     onHorizontalDrag = { change, _ ->
-                        change.consume()
-                        update(change.position.x)
+                        if (widthProvider() > thumbWidthProvider()) {
+                            change.consume()
+                            update(change.position.x)
+                        }
                     },
                 )
             } finally {

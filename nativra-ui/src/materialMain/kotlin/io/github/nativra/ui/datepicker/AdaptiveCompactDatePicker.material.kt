@@ -15,7 +15,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -52,8 +52,30 @@ actual fun AdaptiveCompactDatePicker(
     if (!isDialogOpen) return
 
     // The dialog edits a scratch copy so the shared state only changes on confirm.
-    // It leaves composition when the dialog closes, so every opening starts fresh.
-    val dialogState = remember(state) { state.newDialogState() }
+    // Saving tentative edits preserves user selection across Android configuration changes
+    // while leaving composition on close still starts each new opening fresh.
+    val dialogState = rememberSaveable(
+        state,
+        saver = listSaver(
+            save = {
+                listOf(
+                    it.selectedDateMillis,
+                    it.displayedMonthMillis,
+                    it.displayMode.value,
+                )
+            },
+            restore = { saved ->
+                val scratch = DatePickerState(
+                    locale = getCalendarLocalDefault(),
+                    initialSelectedDateMillis = saved[0] as Long?,
+                    initialDisplayedMonthMillis = saved[1] as Long?,
+                    yearRange = state.yearRange,
+                    initialDisplayMode = displayModeFromValue(saved[2] as Int),
+                )
+                RuleTrackingDatePickerState(scratch) { state.selectableDates }
+            },
+        ),
+    ) { state.newDialogState() }
 
     val canCommit = dialogState.selectedDateMillis?.let(state::isDaySelectable) ?: true
 

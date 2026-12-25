@@ -56,6 +56,7 @@ internal class CalendarViewHost(
         locale = pickerLocale
         calendar = gregorianCalendar(nativeTimeZone)
         timeZone = nativeTimeZone
+        opaque = false
     }
 
     /** Draws no decorations, but lets [refresh] ask the calendar to rebuild its day cells. */
@@ -136,6 +137,7 @@ internal class CalendarViewHost(
     }
 
     fun applyColors(containerColor: Color, dayContentColor: Color, selectedDayContainerColor: Color) {
+        calendarView.opaque = false
         calendarView.applyTheme(dark = !isDark(dayContentColor))
         calendarView.tintColor = selectedDayContainerColor.toUIColor()
         calendarView.backgroundColor = containerColor.toUIColor()

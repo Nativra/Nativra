@@ -17,23 +17,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,14 +54,13 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nativra.ui.ExperimentalNativraUiApi
@@ -169,39 +172,57 @@ internal fun SegmentedPillTabRow(
     if (tabs.isEmpty()) return
     val clampedIndex = selectedTabIndex.coerceIn(0, tabs.lastIndex)
     val density = LocalDensity.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val trackShape = RoundedCornerShape(14.dp)
     val pillShape = RoundedCornerShape(10.dp)
-    val tabMetrics = remember(tabs.size) { mutableStateMapOf<Int, SegmentedTabMetrics>() }
+    val tabMetrics = remember { mutableStateMapOf<Int, SegmentedTabMetrics>() }
+    SideEffect {
+        val staleKeys = tabMetrics.keys.filter { it >= tabs.size }
+        staleKeys.forEach { tabMetrics.remove(it) }
+    }
     val scrollState = rememberScrollState()
     var viewportWidthPx by remember { mutableIntStateOf(0) }
+    var hasPlacedIndicator by remember { mutableStateOf(false) }
 
-    LaunchedEffect(clampedIndex, tabMetrics[clampedIndex], viewportWidthPx, scrollable) {
+    LaunchedEffect(clampedIndex, tabMetrics[clampedIndex], viewportWidthPx, scrollable, isRtl) {
         if (!scrollable || viewportWidthPx <= 0) return@LaunchedEffect
         val metrics = tabMetrics[clampedIndex] ?: return@LaunchedEffect
         val tabCenter = metrics.xPx + (metrics.widthPx / 2f)
-        val target = (tabCenter - (viewportWidthPx / 2f))
-            .roundToInt()
-            .coerceIn(0, scrollState.maxValue)
+        val rawTarget = tabCenter - (viewportWidthPx / 2f)
+        val target = if (isRtl) {
+            (scrollState.maxValue - rawTarget).roundToInt().coerceIn(0, scrollState.maxValue)
+        } else {
+            rawTarget.roundToInt().coerceIn(0, scrollState.maxValue)
+        }
         scrollState.animateScrollTo(target)
     }
 
     val activeMetrics = tabMetrics[clampedIndex]
-    val indicatorOffsetX by animateDpAsState(
-        targetValue = with(density) { (activeMetrics?.xPx ?: 0f).toDp() },
+    val targetOffsetDp = with(density) { (activeMetrics?.xPx ?: 0f).toDp() }
+    val targetWidthDp = with(density) { (activeMetrics?.widthPx ?: 0f).toDp() }
+    val animatedOffsetX by animateDpAsState(
+        targetValue = targetOffsetDp,
         animationSpec = spring(
             dampingRatio = 0.84f,
             stiffness = Spring.StiffnessMediumLow,
         ),
         label = "adaptiveTabIndicatorOffset",
     )
-    val indicatorWidth by animateDpAsState(
-        targetValue = with(density) { (activeMetrics?.widthPx ?: 0f).toDp() },
+    val animatedWidth by animateDpAsState(
+        targetValue = targetWidthDp,
         animationSpec = spring(
             dampingRatio = 0.84f,
             stiffness = Spring.StiffnessMediumLow,
         ),
         label = "adaptiveTabIndicatorWidth",
     )
+    // Snap directly on the first measurement so initial composition with selectedTabIndex > 0
+    // never flashes an indicator sliding in from 0.dp.
+    val indicatorOffsetX = if (hasPlacedIndicator) animatedOffsetX else targetOffsetDp
+    val indicatorWidth = if (hasPlacedIndicator) animatedWidth else targetWidthDp
+    if (activeMetrics != null && !hasPlacedIndicator) {
+        SideEffect { hasPlacedIndicator = true }
+    }
     val indicatorHeight = with(density) { (activeMetrics?.heightPx ?: 0f).toDp() }
 
     val trackModifier = modifier
@@ -214,7 +235,9 @@ internal fun SegmentedPillTabRow(
             if (scrollable) {
                 val fadeStartPx = 18.dp.toPx()
                 val fadeEndPx = 26.dp.toPx()
-                if (scrollState.canScrollBackward && size.width > fadeStartPx) {
+                val canScrollLeft = if (isRtl) scrollState.canScrollForward else scrollState.canScrollBackward
+                val canScrollRight = if (isRtl) scrollState.canScrollBackward else scrollState.canScrollForward
+                if (canScrollLeft && size.width > fadeStartPx) {
                     drawRect(
                         brush = Brush.horizontalGradient(
                             0.0f to trackColor,
@@ -226,7 +249,7 @@ internal fun SegmentedPillTabRow(
                         size = Size(fadeStartPx, size.height),
                     )
                 }
-                if (scrollState.canScrollForward && size.width > fadeEndPx) {
+                if (canScrollRight && size.width > fadeEndPx) {
                     val startX = size.width - fadeEndPx
                     drawRect(
                         brush = Brush.horizontalGradient(
@@ -248,7 +271,9 @@ internal fun SegmentedPillTabRow(
         if (activeMetrics != null && indicatorWidth > 0.dp && indicatorHeight > 0.dp) {
             Box(
                 modifier = Modifier
-                    .offset { IntOffset(x = indicatorOffsetX.roundToPx(), y = 0) }
+                    // positionInParent().x is physical left-to-right; absoluteOffset avoids
+                    // double-mirroring the pill indicator in RTL layouts.
+                    .absoluteOffset { IntOffset(x = indicatorOffsetX.roundToPx(), y = 0) }
                     .width(indicatorWidth)
                     .height(indicatorHeight)
                     .shadow(
@@ -267,7 +292,8 @@ internal fun SegmentedPillTabRow(
         }
 
         Row(
-            modifier = if (equalWidth && !scrollable) Modifier.fillMaxWidth() else Modifier,
+            modifier = (if (equalWidth && !scrollable) Modifier.fillMaxWidth() else Modifier)
+                .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -285,7 +311,7 @@ internal fun SegmentedPillTabRow(
                 val interactionSource = remember(index) { MutableInteractionSource() }
                 val horizontalPadding = if (item.label != null) 16.dp else 12.dp
                 val tabModifier = (if (equalWidth && !scrollable) Modifier.weight(1f) else Modifier)
-                    .defaultMinSize(minWidth = 38.dp, minHeight = 36.dp)
+                    .defaultMinSize(minWidth = 44.dp, minHeight = 40.dp)
                     .onGloballyPositioned { coords ->
                         val next = SegmentedTabMetrics(
                             xPx = coords.positionInParent().x,
@@ -302,12 +328,10 @@ internal fun SegmentedPillTabRow(
                         }
                     }
                     .clip(pillShape)
-                    .semantics {
-                        role = Role.Tab
-                        selected = isSelected
-                    }
-                    .clickable(
+                    .selectable(
+                        selected = isSelected,
                         enabled = item.enabled,
+                        role = Role.Tab,
                         interactionSource = interactionSource,
                         indication = tabIndication,
                         onClick = { onTabSelected(index) },
@@ -339,7 +363,7 @@ internal fun SegmentedPillTabRow(
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1,
                             softWrap = false,
-                            overflow = TextOverflow.Clip,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }

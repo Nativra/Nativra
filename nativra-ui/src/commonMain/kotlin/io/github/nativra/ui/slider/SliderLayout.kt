@@ -1,13 +1,10 @@
 package io.github.nativra.ui.slider
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -18,6 +15,11 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+private class SliderGeometryHolder {
+    var width: Int = 0
+    var thumbWidth: Int = 0
+}
 
 /** Bounded, RTL-aware geometry shared by the two iOS slider renderers. */
 @Composable
@@ -35,8 +37,7 @@ internal fun SliderLayout(
 ) {
     val domain = remember(valueRange, steps) { SliderValueDomain(valueRange, steps) }
     val fraction = domain.fraction(value)
-    var measuredWidth by remember { mutableIntStateOf(0) }
-    var measuredThumbWidth by remember { mutableIntStateOf(0) }
+    val geometry = remember { SliderGeometryHolder() }
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     Layout(
@@ -48,7 +49,7 @@ internal fun SliderLayout(
             .sizeIn(minWidth = 44.dp, minHeight = 44.dp)
             .sliderInput(
                 value, onValueChange, onValueChangeFinished, enabled, valueRange, steps,
-                interactionSource, measuredWidth, measuredThumbWidth, isRtl,
+                interactionSource, { geometry.width }, { geometry.thumbWidth }, isRtl,
             ),
     ) { measurables, constraints ->
         // An unbounded parent (e.g. horizontal scrolling) must not become an Int.MAX_VALUE track.
@@ -62,8 +63,8 @@ internal fun SliderLayout(
             Constraints(minWidth = trackWidth, maxWidth = trackWidth, maxHeight = constraints.maxHeight)
         )
         val height = constraints.constrainHeight(max(thumbPlaceable.height, trackPlaceable.height))
-        measuredWidth = width
-        measuredThumbWidth = thumbPlaceable.width
+        geometry.width = width
+        geometry.thumbWidth = thumbPlaceable.width
         layout(width, height) {
             trackPlaceable.placeRelative(thumbPlaceable.width / 2, (height - trackPlaceable.height) / 2)
             thumbPlaceable.placeRelative((trackWidth * fraction).roundToInt(), (height - thumbPlaceable.height) / 2)

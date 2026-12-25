@@ -2,11 +2,15 @@
 package io.github.nativra.ui.toggle
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import io.github.nativra.ui.utils.isDark
 import io.github.nativra.ui.utils.isIOS26OrAbove
 
 @Composable
@@ -19,7 +23,60 @@ actual fun AdaptiveSwitch(
     colors: SwitchColors,
     interactionSource: MutableInteractionSource,
 ) {
-    if (isIOS26OrAbove()) {
+    // Diff each slot against Material 3's default SwitchColors so callers using the default
+    // parameter get authentic iOS white thumbs and translucent neutral borderless tracks,
+    // while any explicit custom color override (e.g. checkedTrackColor) is still honored.
+    val materialDefaults = SwitchDefaults.colors()
+    val dark = isDark(MaterialTheme.colorScheme.surface)
+    val ios26 = isIOS26OrAbove()
+    val iosCheckedTrack = if (dark) Color(0xFF30D158) else Color(0xFF34C759)
+    val iosUncheckedTrack = if (dark) Color(0x52787880) else Color(0x29787880)
+
+    fun resolve(actual: Color, materialDefault: Color, iosDefault: Color): Color =
+        if (actual == materialDefault) iosDefault else actual
+
+    val checkedTrack = resolve(colors.checkedTrackColor, materialDefaults.checkedTrackColor, iosCheckedTrack)
+    val uncheckedTrack = resolve(colors.uncheckedTrackColor, materialDefaults.uncheckedTrackColor, iosUncheckedTrack)
+    val checkedThumb = resolve(colors.checkedThumbColor, materialDefaults.checkedThumbColor, Color.White)
+    val uncheckedThumb = resolve(colors.uncheckedThumbColor, materialDefaults.uncheckedThumbColor, Color.White)
+    val checkedBorder = resolve(colors.checkedBorderColor, materialDefaults.checkedBorderColor, Color.Transparent)
+    val uncheckedBorder = resolve(
+        colors.uncheckedBorderColor,
+        materialDefaults.uncheckedBorderColor,
+        if (ios26) Color(0x33FFFFFF) else Color.Transparent,
+    )
+    val disabledCheckedTrack = resolve(
+        colors.disabledCheckedTrackColor,
+        materialDefaults.disabledCheckedTrackColor,
+        checkedTrack.copy(alpha = 0.35f),
+    )
+    val disabledUncheckedTrack = resolve(
+        colors.disabledUncheckedTrackColor,
+        materialDefaults.disabledUncheckedTrackColor,
+        uncheckedTrack.copy(alpha = 0.40f),
+    )
+    val disabledCheckedThumb = resolve(
+        colors.disabledCheckedThumbColor,
+        materialDefaults.disabledCheckedThumbColor,
+        checkedThumb.copy(alpha = 0.65f),
+    )
+    val disabledUncheckedThumb = resolve(
+        colors.disabledUncheckedThumbColor,
+        materialDefaults.disabledUncheckedThumbColor,
+        uncheckedThumb.copy(alpha = 0.65f),
+    )
+    val disabledCheckedBorder = resolve(
+        colors.disabledCheckedBorderColor,
+        materialDefaults.disabledCheckedBorderColor,
+        Color.Transparent,
+    )
+    val disabledUncheckedBorder = resolve(
+        colors.disabledUncheckedBorderColor,
+        materialDefaults.disabledUncheckedBorderColor,
+        Color.Transparent,
+    )
+
+    if (ios26) {
         LiquidGlassSwitchImpl(
             checked = checked,
             onCheckedChange = onCheckedChange,
@@ -36,20 +93,20 @@ actual fun AdaptiveSwitch(
             },
             enabled = enabled,
             colors = LiquidGlassSwitchDefaults.colors(
-                checkedTrackColor = colors.checkedTrackColor,
-                uncheckedTrackColor = colors.uncheckedTrackColor,
-                checkedThumbColor = colors.checkedThumbColor,
-                uncheckedThumbColor = colors.uncheckedThumbColor,
-                checkedTrackBorderColor = colors.checkedBorderColor,
-                uncheckedTrackBorderColor = colors.uncheckedBorderColor,
-                disabledCheckedTrackColor = colors.disabledCheckedTrackColor,
-                disabledUncheckedTrackColor = colors.disabledUncheckedTrackColor,
-                disabledCheckedThumbColor = colors.disabledCheckedThumbColor,
-                disabledUncheckedThumbColor = colors.disabledUncheckedThumbColor,
+                checkedTrackColor = checkedTrack,
+                uncheckedTrackColor = uncheckedTrack,
+                checkedThumbColor = checkedThumb,
+                uncheckedThumbColor = uncheckedThumb,
+                checkedTrackBorderColor = checkedBorder,
+                uncheckedTrackBorderColor = uncheckedBorder,
+                disabledCheckedTrackColor = disabledCheckedTrack,
+                disabledUncheckedTrackColor = disabledUncheckedTrack,
+                disabledCheckedThumbColor = disabledCheckedThumb,
+                disabledUncheckedThumbColor = disabledUncheckedThumb,
             ),
             interactionSource = interactionSource,
-            disabledCheckedTrackBorderColor = colors.disabledCheckedBorderColor,
-            disabledUncheckedTrackBorderColor = colors.disabledUncheckedBorderColor,
+            disabledCheckedTrackBorderColor = disabledCheckedBorder,
+            disabledUncheckedTrackBorderColor = disabledUncheckedBorder,
         )
     } else {
         CupertinoSwitch(
@@ -58,7 +115,24 @@ actual fun AdaptiveSwitch(
             modifier = modifier,
             thumbContent = thumbContent,
             enabled = enabled,
-            colors = colors,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = checkedThumb,
+                checkedTrackColor = checkedTrack,
+                checkedBorderColor = checkedBorder,
+                checkedIconColor = colors.checkedIconColor,
+                uncheckedThumbColor = uncheckedThumb,
+                uncheckedTrackColor = uncheckedTrack,
+                uncheckedBorderColor = uncheckedBorder,
+                uncheckedIconColor = colors.uncheckedIconColor,
+                disabledCheckedThumbColor = disabledCheckedThumb,
+                disabledCheckedTrackColor = disabledCheckedTrack,
+                disabledCheckedBorderColor = disabledCheckedBorder,
+                disabledCheckedIconColor = colors.disabledCheckedIconColor,
+                disabledUncheckedThumbColor = disabledUncheckedThumb,
+                disabledUncheckedTrackColor = disabledUncheckedTrack,
+                disabledUncheckedBorderColor = disabledUncheckedBorder,
+                disabledUncheckedIconColor = colors.disabledUncheckedIconColor,
+            ),
             interactionSource = interactionSource,
         )
     }

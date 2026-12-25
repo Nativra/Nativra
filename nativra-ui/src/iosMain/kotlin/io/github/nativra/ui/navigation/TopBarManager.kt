@@ -81,6 +81,17 @@ internal class TopBarManager(
         navBar.delegate = delegate
     }
 
+    fun release() {
+        navBar.delegate = null
+        navBar.setItems(emptyList<UINavigationItem>(), animated = false)
+        leadingActionHandlers = emptyList()
+        trailingActionHandlers = emptyList()
+        currentLeadingItems = emptyList()
+        currentTrailingItems = emptyList()
+        currentTitle = null
+        currentConfiguration = null
+    }
+
     fun update(
         title: String,
         leadingItems: List<UIKitUIBarButtonItem>,

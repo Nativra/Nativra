@@ -42,6 +42,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import io.github.nativra.ui.ExperimentalNativraUiApi
+import io.github.nativra.ui.utils.applyTheme
+import io.github.nativra.ui.utils.isDark
 import io.github.nativra.ui.utils.isIOS26OrAbove
 import kotlinx.cinterop.ExperimentalForeignApi
 
@@ -103,6 +105,7 @@ internal fun LiquidGlassExpandableFAB(
 ) {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
+    val darkTheme = isDark(MaterialTheme.colorScheme.surface)
     val onExpandedChangeState by rememberUpdatedState(onExpandedChange)
     val onItemSelectedState by rememberUpdatedState(iosOnItemSelected)
 
@@ -138,7 +141,8 @@ internal fun LiquidGlassExpandableFAB(
                 val bottom = coordinates.localToWindow(Offset(0f, coordinates.size.height.toFloat())).y
                 if (bottom.isFinite()) anchorBottom = bottom
             },
-        update = {
+        update = { view ->
+            view.applyTheme(darkTheme)
             fabManager.applyLayoutDirection(layoutDirection)
             fabManager.updateItems(mainImage, iosItems, density.density)
             fabManager.setExpanded(expanded)

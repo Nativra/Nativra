@@ -2,7 +2,6 @@ package io.github.nativra.ui.progress
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -10,6 +9,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.nativra.ui.cupertino.CupertinoActivityIndicator
@@ -39,7 +41,6 @@ actual fun AdaptiveCircularProgressIndicator(
     strokeCap: StrokeCap,
     gapSize: Dp,
 ) {
-    val clamped = sanitizeProgressFraction(progress())
     val effectiveTrack = if (trackColor == Color.Transparent) {
         color.copy(alpha = 0.18f)
     } else {
@@ -47,9 +48,12 @@ actual fun AdaptiveCircularProgressIndicator(
     }
     Canvas(
         modifier = modifier
-            .progressSemantics(clamped)
+            .semantics(mergeDescendants = true) {
+                progressBarRangeInfo = ProgressBarRangeInfo(sanitizeProgressFraction(progress()), 0f..1f)
+            }
             .size(40.dp),
     ) {
+        val clamped = sanitizeProgressFraction(progress())
         val strokePx = strokeWidth.toPx().coerceAtLeast(1f)
         val diameter = (minOf(size.width, size.height) - strokePx).coerceAtLeast(0f)
         val topLeft = Offset(
