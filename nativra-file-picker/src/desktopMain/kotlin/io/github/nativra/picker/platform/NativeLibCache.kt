@@ -229,9 +229,7 @@ private fun setOwnerOnlyPermissions(path: Path) {
 
 private fun privateCacheCreationAttribute(parent: Path, directory: Boolean = true): FileAttribute<*> =
     if (Files.getFileStore(parent).supportsFileAttributeView("posix")) {
-        PosixFilePermissions.asFileAttribute(
-            PosixFilePermissions.fromString(if (directory) "rwx------" else "rw-------"),
-        )
+        PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"))
     } else {
         checkNotNull(Files.getFileAttributeView(parent, AclFileAttributeView::class.java, NOFOLLOW_LINKS)) {
             "Native cache filesystem has no verifiable POSIX permissions or ACL"

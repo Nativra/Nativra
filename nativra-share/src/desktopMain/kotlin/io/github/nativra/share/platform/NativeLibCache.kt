@@ -57,7 +57,7 @@ internal fun extractShareNativeLibrary(
         check(verifiedNativeFile(target, bytes)) { "Native cache entry is not the expected immutable content" }
         return target.toFile()
     }
-    val temporary = Files.createTempFile(cache, "nativra-share-", ".tmp", privateShareCreationAttribute(cache, "rw-------", directory = false))
+    val temporary = Files.createTempFile(cache, "nativra-share-", ".tmp", privateShareCreationAttribute(cache, directory = false))
     var keepTemporary = false
     try {
         checkShareCacheOwnerAndWrites(temporary)
