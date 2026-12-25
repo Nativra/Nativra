@@ -8,6 +8,8 @@ import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.ref.WeakReference
 import platform.CoreLocation.CLAccuracyAuthorization
 import platform.CoreLocation.CLAuthorizationStatus
 import platform.CoreLocation.CLLocation
@@ -49,20 +51,22 @@ actual class LocationTracker internal constructor(
     private val controller = LocationTrackingController(LocationTrackingCapability.Foreground)
     private val notificationTokens = mutableListOf<NSObjectProtocol>()
 
+    @OptIn(ExperimentalNativeApi::class)
     init {
         controller.bind(backend, restartAllowed = false)
         if (observeAppLifecycle) {
             val center = NSNotificationCenter.defaultCenter
+            val weakController = WeakReference(controller)
             notificationTokens += center.addObserverForName(
                 UIApplicationDidEnterBackgroundNotification,
                 null,
                 NSOperationQueue.mainQueue,
-            ) { controller.stop() }
+            ) { weakController.get()?.stop() }
             notificationTokens += center.addObserverForName(
                 UIApplicationWillEnterForegroundNotification,
                 null,
                 NSOperationQueue.mainQueue,
-            ) { controller.refreshPermission() }
+            ) { weakController.get()?.refreshPermission() }
         }
     }
 
@@ -101,15 +105,18 @@ internal class IosLocationTrackingBackend(
     private val desiredAccuracy: Double = kCLLocationAccuracyBest,
     private val distanceFilter: Double = kCLDistanceFilterNone,
 ) : LocationTrackingBackend {
+    // Reuse a single CLLocationManager for authorization/accuracy queries rather than
+    // constructing a fresh CoreLocation XPC client on every incoming GPS fix.
+    private val statusManager: CLLocationManager by lazy { CLLocationManager() }
+
     override fun permissionAccuracy(): LocationPermissionAccuracy? {
-        val manager = CLLocationManager()
-        val status = manager.authorizationStatus
+        val status = statusManager.authorizationStatus
         if (status != kCLAuthorizationStatusAuthorizedWhenInUse &&
             status != kCLAuthorizationStatusAuthorizedAlways
         ) {
             return null
         }
-        return if (manager.accuracyAuthorization == CLAccuracyAuthorization.CLAccuracyAuthorizationFullAccuracy) {
+        return if (statusManager.accuracyAuthorization == CLAccuracyAuthorization.CLAccuracyAuthorizationFullAccuracy) {
             LocationPermissionAccuracy.Precise
         } else {
             LocationPermissionAccuracy.Approximate
@@ -176,7 +183,7 @@ private class IosLocationSubscription(
 
         @ObjCSignatureOverride
         override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
-            val active = callbacks ?: return
+            if (callbacks == null) return
             val fixes = didUpdateLocations.mapNotNull { (it as? CLLocation)?.toLocationFix() }
             if (fixes.isEmpty()) return
             onMainThread {

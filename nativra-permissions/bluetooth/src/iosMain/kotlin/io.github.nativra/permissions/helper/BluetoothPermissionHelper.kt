@@ -68,11 +68,13 @@ internal class BluetoothPermissionHelper : PermissionSnapshotHelper, PermissionL
 /** Kotlin ownership stays separate from the Objective-C delegate's inheritance. */
 internal class AppleBluetoothProbe(
     private val authorization: () -> BluetoothAuthorization = ::bluetoothAuthorization,
-    private val openManager: (AppleBluetoothDelegate) -> (() -> Unit) = { delegate ->
+    private val openManager: (AppleBluetoothDelegate, () -> Boolean) -> (() -> Unit) = { delegate, wasScanning ->
         val native = CBCentralManager(delegate, null)
         val close: () -> Unit = {
             native.delegate = null
-            native.stopScan()
+            if (wasScanning() && native.state == CBManagerStatePoweredOn) {
+                native.stopScan()
+            }
         }
         close
     },
@@ -92,7 +94,7 @@ internal class AppleBluetoothProbe(
             }
         }
         delegate = ownedDelegate
-        val close = openManager(ownedDelegate)
+        val close = openManager(ownedDelegate) { scanning }
         // A synchronous authorization callback can complete while construction runs.
         if (delegate === ownedDelegate) closeManager = close else close()
     }

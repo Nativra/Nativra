@@ -67,27 +67,22 @@ internal class IosContactPickerLauncher(
     private inner class PickerPresentation : ContactPickerPresentationController.Presentation {
         private val picker = CNContactPickerViewController()
         private var observedController: UIPresentationController? = null
-        private val delegate = object : NSObject(),
-            CNContactPickerDelegateProtocol, UIAdaptivePresentationControllerDelegateProtocol {
-            override fun presentationControllerDidDismiss(presentationController: UIPresentationController) {
-                controller.didDismiss(this@PickerPresentation)
-            }
-
-            override fun contactPickerDidCancel(picker: CNContactPickerViewController) {
-                controller.finish(this@PickerPresentation, ContactPickerResult.Cancelled)
-            }
-
-            @ObjCSignatureOverride
-            override fun contactPicker(picker: CNContactPickerViewController, didSelectContact: CNContact) {
-                if (!controller.canFinish(this@PickerPresentation)) return
+        // Separate non-inner NSObject delegate whose Kotlin callbacks are cleared on
+        // dismissal/disposal, breaking the Kotlin <-> ObjC retain cycle that would
+        // otherwise leak CNContactPickerViewController and the host UIViewController.
+        private var delegate: ContactPickerNativeDelegate? = ContactPickerNativeDelegate(
+            onDismissed = { controller.didDismiss(this@PickerPresentation) },
+            onCancelled = { controller.finish(this@PickerPresentation, ContactPickerResult.Cancelled) },
+            onContactSelected = { contact ->
+                if (!controller.canFinish(this@PickerPresentation)) return@ContactPickerNativeDelegate
                 val result = try {
-                    ContactPickerResult.Success(didSelectContact.toPickedContact())
+                    ContactPickerResult.Success(contact.toPickedContact())
                 } catch (failure: Exception) {
                     ContactPickerResult.Error("Could not read the selected contact", failure)
                 }
                 controller.finish(this@PickerPresentation, result)
-            }
-        }
+            },
+        )
 
         override val hasPresenter: Boolean get() = this@IosContactPickerLauncher.hasPresenter(picker)
         override val hasWindow: Boolean get() = this@IosContactPickerLauncher.hasWindow(picker)
@@ -110,11 +105,38 @@ internal class IosContactPickerLauncher(
             picker.delegate = null
             observedController?.delegate = null
             observedController = null
+            delegate?.detach()
+            delegate = null
         }
 
         override fun dismiss(animated: Boolean, completion: (() -> Unit)?) {
             this@IosContactPickerLauncher.dismiss(picker, animated, completion)
         }
+    }
+}
+
+private class ContactPickerNativeDelegate(
+    private var onDismissed: (() -> Unit)?,
+    private var onCancelled: (() -> Unit)?,
+    private var onContactSelected: ((CNContact) -> Unit)?,
+) : NSObject(), CNContactPickerDelegateProtocol, UIAdaptivePresentationControllerDelegateProtocol {
+    fun detach() {
+        onDismissed = null
+        onCancelled = null
+        onContactSelected = null
+    }
+
+    override fun presentationControllerDidDismiss(presentationController: UIPresentationController) {
+        onDismissed?.invoke()
+    }
+
+    override fun contactPickerDidCancel(picker: CNContactPickerViewController) {
+        onCancelled?.invoke()
+    }
+
+    @ObjCSignatureOverride
+    override fun contactPicker(picker: CNContactPickerViewController, didSelectContact: CNContact) {
+        onContactSelected?.invoke(didSelectContact)
     }
 }
 

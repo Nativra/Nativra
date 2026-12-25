@@ -19,15 +19,10 @@ internal class BackgroundLocationPermissionHelper(
     },
 ) : PermissionSnapshotHelper, PermissionLifecycleHelper {
     private var manager: BackgroundLocationPermissionManager? = null
+    private var managerDelegate: BackgroundLocationManagerDelegate? = null
     private var pendingRequest: BackgroundLocationPermissionRequest? = null
     private var disposed = false
     private var outcome: PermissionRequestOutcome? = null
-    private val managerDelegate = BackgroundLocationManagerDelegate(
-        currentAuthorizationStatus = {
-            if (pendingRequest == null) null else manager?.authorizationStatus()
-        },
-        onAuthorizationChanged = ::authorizationChanged,
-    )
 
     override fun launchPermissionRequest(onPermissionResult: (Boolean) -> Unit) {
         dispatch {
@@ -120,17 +115,27 @@ internal class BackgroundLocationPermissionHelper(
             val currentManager = manager
             manager = null
             currentManager?.delegate = null
+            managerDelegate?.detach()
+            managerDelegate = null
         }
     }
 
     private fun getManager(): BackgroundLocationPermissionManager {
         manager?.let { return it }
         val currentManager = createManager()
+        val delegate = managerDelegate ?: BackgroundLocationManagerDelegate(
+            currentAuthorizationStatus = {
+                if (pendingRequest == null) null else manager?.authorizationStatus()
+            },
+            onAuthorizationChanged = ::authorizationChanged,
+        ).also { managerDelegate = it }
         manager = currentManager
         try {
-            currentManager.delegate = managerDelegate
+            currentManager.delegate = delegate
         } catch (failure: Throwable) {
             manager = null
+            delegate.detach()
+            managerDelegate = null
             throw failure
         }
         return currentManager
@@ -217,9 +222,14 @@ private class BackgroundLocationPermissionRequest(val callbacks: MutableList<(Bo
 }
 
 internal class BackgroundLocationManagerDelegate(
-    private val currentAuthorizationStatus: () -> CLAuthorizationStatus?,
-    private val onAuthorizationChanged: (CLAuthorizationStatus) -> Unit,
+    private var currentAuthorizationStatus: (() -> CLAuthorizationStatus?)?,
+    private var onAuthorizationChanged: ((CLAuthorizationStatus) -> Unit)?,
 ) : NSObject(), CLLocationManagerDelegateProtocol {
+    fun detach() {
+        currentAuthorizationStatus = null
+        onAuthorizationChanged = null
+    }
+
     override fun locationManager(
         manager: CLLocationManager,
         didChangeAuthorizationStatus: CLAuthorizationStatus,
@@ -229,9 +239,12 @@ internal class BackgroundLocationManagerDelegate(
         authorizationChanged()
 
     // Keep both authorization paths callable without a native manager in the test process.
-    fun authorizationChanged(status: CLAuthorizationStatus) = onAuthorizationChanged(status)
+    fun authorizationChanged(status: CLAuthorizationStatus) {
+        onAuthorizationChanged?.invoke(status)
+    }
 
     fun authorizationChanged() {
-        currentAuthorizationStatus()?.let(onAuthorizationChanged)
+        val status = currentAuthorizationStatus?.invoke() ?: return
+        onAuthorizationChanged?.invoke(status)
     }
 }

@@ -38,7 +38,7 @@
 	<string>The permission demo requests permission to add calendar events when you tap Request.</string>
 	<key>NSBonjourServices</key>
 	<array>
-		<string>_lnp._tcp.</string>
+		<string>_lnp._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>The Wi-Fi permission demo probes local-network access only when you tap Request.</string>

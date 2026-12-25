@@ -4,6 +4,7 @@
 package io.github.nativra.permissions
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -100,16 +101,27 @@ internal class MutablePermissionStateImpl(
     }
 
     override fun openAppSettings() {
-        val intent = if (permission.name == "Notification" && Build.VERSION.SDK_INT >= 26) {
-            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+        val detailsIntent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", context.packageName, null),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (permission.name == "Notification" && Build.VERSION.SDK_INT >= 26) {
+            val notificationIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
                 putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-        } else {
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                context.startActivity(notificationIntent)
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Fall back to application details on devices without notification settings UI.
+            }
         }
-        context.startActivity(intent)
+        try {
+            context.startActivity(detailsIntent)
+        } catch (_: ActivityNotFoundException) {
+            // No settings activity available on this device profile.
+        }
     }
 
     override fun refreshPermissionStatus() {

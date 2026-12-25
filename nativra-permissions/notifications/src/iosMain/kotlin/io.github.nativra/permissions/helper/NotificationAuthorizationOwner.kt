@@ -5,6 +5,7 @@ package io.github.nativra.permissions.helper
 import io.github.nativra.permissions.PermissionRequestOutcome
 import io.github.nativra.permissions.PermissionRequestability
 import io.github.nativra.permissions.isGranted
+import kotlin.coroutines.cancellation.CancellationException
 
 internal val SystemNotificationAuthorizationOwner =
     NotificationAuthorizationOwner(SystemRemoteNotificationCenter, ::runOnPermissionMainThread)
@@ -54,7 +55,10 @@ internal class NotificationAuthorizationOwner(
                                         finish(pending, granted && !failed, outcome)
                                     }
                                 }
-                            } catch (failure: Throwable) {
+                            } catch (failure: CancellationException) {
+                                if (requests === pending) requests = null
+                                throw failure
+                            } catch (failure: Exception) {
                                 // A synchronous completion can throw after retiring this request.
                                 if (requests !== pending) throw failure
                                 finish(pending, false, PermissionRequestOutcome.Failed)

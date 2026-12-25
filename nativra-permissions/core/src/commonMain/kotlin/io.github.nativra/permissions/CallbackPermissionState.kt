@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Callback APIs may answer on any queue; this owner serializes observations on its dispatcher. */
 internal interface PermissionBackend {
@@ -61,9 +62,12 @@ internal class CallbackPermissionState(
         },
         publishRequest = ::publishRequest,
         onRefreshFailure = { failure ->
+            if (failure is CancellationException) throw failure
             if (failure is Exception) recordFailure() else throw failure
         },
-        onOperationFailure = { failure -> if (failure is Exception) recordFailure() },
+        onOperationFailure = { failure ->
+            if (failure is Exception && failure !is CancellationException) recordFailure()
+        },
         refreshPendingRequest = { backend().onRefresh() },
     )
 
@@ -92,6 +96,7 @@ internal class CallbackPermissionState(
     private fun deliver(result: Result<Boolean>, callback: (Boolean) -> Unit) {
         if (disposed) return
         result.fold(callback) { failure ->
+            if (failure is CancellationException) return
             if (failure !is Exception) throw failure
             callback(false)
         }

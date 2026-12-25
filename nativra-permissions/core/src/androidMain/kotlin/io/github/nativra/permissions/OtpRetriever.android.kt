@@ -65,6 +65,9 @@ actual fun rememberOtpRetrieverLauncher(onResult: (OtpRetrievalResult) -> Unit):
     }
     DisposableEffect(owner, consent) {
         owner.launchConsent = { consent.launch(it) }
+        onDispose { owner.launchConsent = null }
+    }
+    DisposableEffect(owner) {
         onDispose { owner.dispose() }
     }
     return owner
