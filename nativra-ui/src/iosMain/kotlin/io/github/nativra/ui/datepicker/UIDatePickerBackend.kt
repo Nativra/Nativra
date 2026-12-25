@@ -33,9 +33,9 @@ internal class UIDatePickerBackend(
     style: UIDatePickerStyle,
     private val onSelectionChanged: (utcTimeMillis: Long?) -> Unit,
     private val resolveSelection: (pickedUtcTimeMillis: Long) -> Long?,
-    private val onCompactSizeChanged: () -> Unit = {},
     private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
     pickerLocale: NSLocale = getCalendarLocalDefault(),
+    private val onCompactSizeChanged: () -> Unit = {},
 ) : IosDatePickerBackend {
 
     private val nativeTimeZone = timeZone.toNSTimeZone()
