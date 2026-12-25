@@ -2,6 +2,7 @@
 package io.github.nativra.ui.button
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -26,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -146,10 +148,23 @@ internal fun LiquidGlassButtonImpl(
             surface
         }
     }
+    val hasOpaqueCallerSurface =
+        (colors.surfaceColor.isSpecified && colors.surfaceColor.alpha >= 0.99f) ||
+            (colors.tintColor.isSpecified && colors.tintColor.alpha >= 0.99f)
     val contentColor = if (isTransparentSurface || policy.usesBackdrop) {
         requestedContentColor
     } else {
-        solidSurface.contrastingGlassContent(requestedContentColor)
+        val contrasted = solidSurface.contrastingGlassContent(requestedContentColor)
+        if (enabled) {
+            contrasted
+        } else {
+            val disabledContentAlpha = if (requestedContentColor.isSpecified && requestedContentColor.alpha < 0.99f) {
+                requestedContentColor.alpha.coerceIn(0.45f, 0.72f)
+            } else {
+                disabledAlpha.coerceIn(0.45f, 0.72f)
+            }
+            contrasted.copy(alpha = disabledContentAlpha).opaqueGlassColor(solidSurface)
+        }
     }
     val surfaceModifier = when {
         isTransparentSurface -> {
@@ -226,7 +241,26 @@ internal fun LiquidGlassButtonImpl(
                 },
             )
         }
-        else -> Modifier.clip(shape).background(solidSurface)
+        else -> if (hasOpaqueCallerSurface) {
+            Modifier.clip(shape).background(solidSurface)
+        } else {
+            val borderColor = if (solidSurface.luminance() >= 0.5f) {
+                Color.Black.copy(alpha = if (enabled) 0.12f else 0.08f)
+            } else {
+                Color.White.copy(alpha = if (enabled) 0.18f else 0.10f)
+            }
+            Modifier
+                .shadow(
+                    elevation = if (enabled) 2.dp else 0.dp,
+                    shape = shape,
+                    clip = false,
+                    ambientColor = Color.Black.copy(alpha = 0.12f),
+                    spotColor = Color.Black.copy(alpha = 0.18f),
+                )
+                .clip(shape)
+                .background(solidSurface)
+                .border(0.5.dp, borderColor, shape)
+        }
     }
 
     ProvideTextStyle(

@@ -130,8 +130,17 @@ class DarwinKitX86SimKmpRunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(runner.subprocess, "run", side_effect=fake_run):
                 runner.boot_x86sim("x86sim", "dev1", "iPhone 17 Pro", "24B8117", "1x", Path(tmp))
-        self.assertIn(["x86sim", "--phone", "dev1", "ui", "reduce_transparency", "disabled"], cmds)
-        self.assertIn(["x86sim", "--phone", "dev1", "ui", "reduce_motion", "disabled"], cmds)
+        fidelity_idx = cmds.index(["x86sim", "--phone", "dev1", "fidelity", "1x"])
+        start_idx = cmds.index(["x86sim", "start", "dev1", "--wait", "120"])
+        wait_idx = cmds.index(["x86sim", "--phone", "dev1", "wait", "home", "600"])
+        rt_cmd = ["x86sim", "--phone", "dev1", "ui", "reduce_transparency", "disabled"]
+        rm_cmd = ["x86sim", "--phone", "dev1", "ui", "reduce_motion", "disabled"]
+        # Must clear pre-boot Accessibility plist BEFORE `x86sim start` (preventing
+        # bootwatch reconcile_preboot_ax from re-enabling them) AND confirm after `wait home`.
+        self.assertIn(rt_cmd, cmds[fidelity_idx + 1:start_idx])
+        self.assertIn(rm_cmd, cmds[fidelity_idx + 1:start_idx])
+        self.assertIn(rt_cmd, cmds[wait_idx + 1:])
+        self.assertIn(rm_cmd, cmds[wait_idx + 1:])
 
     def test_app_mode_bundles_launches_and_writes_application_junit(self):
         tc_app = (
@@ -147,9 +156,20 @@ class DarwinKitX86SimKmpRunnerTests(unittest.TestCase):
             calls.append(list(cmd))
             if "ps" in cmd:
                 return subprocess.CompletedProcess(cmd, 0, stdout='{"processes": []}', stderr="")
-            if "launch" in cmd:
-                return subprocess.CompletedProcess(cmd, 0, stdout=tc_app, stderr="")
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        class FakeLaunchPopen:
+            def __init__(self, cmd, **kwargs):
+                calls.append(list(cmd))
+                self.stdout = iter(tc_app.splitlines(keepends=True))
+                self.returncode = 0
+
+            def wait(self, timeout=None):
+                return 0
+
+            def kill(self):
+                pass
+
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             app_kexe = root / "nativra-ui/build/bin/iosSimulatorArm64/applicationDebugTest/application.kexe"
@@ -159,7 +179,8 @@ class DarwinKitX86SimKmpRunnerTests(unittest.TestCase):
             with mock.patch.object(runner, "boot_x86sim"), \
                     mock.patch.object(runner, "stop_x86sim"), \
                     mock.patch.object(runner, "find_rcodesign", return_value=None), \
-                    mock.patch.object(runner.subprocess, "run", side_effect=fake_run):
+                    mock.patch.object(runner.subprocess, "run", side_effect=fake_run), \
+                    mock.patch.object(runner.subprocess, "Popen", side_effect=FakeLaunchPopen):
                 rc = runner.main([
                     "--root", str(root),
                     "--receipt", str(receipt),

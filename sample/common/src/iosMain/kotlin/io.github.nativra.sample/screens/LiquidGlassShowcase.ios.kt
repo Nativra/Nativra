@@ -1,6 +1,8 @@
 package io.github.nativra.sample.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -81,8 +83,12 @@ actual fun LiquidGlassShowcaseContent() {
         Spacer(Modifier.height(20.dp))
         Text("LiquidGlassSwitch", style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(8.dp))
-        LiquidGlassSwitch(checked = checked, onCheckedChange = { checked = it })
-        Text("Glass switch: $checked", style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            LiquidGlassSwitch(checked = checked, onCheckedChange = { checked = it })
+            LiquidGlassSwitch(checked = true, onCheckedChange = {}, enabled = false)
+            LiquidGlassSwitch(checked = false, onCheckedChange = {}, enabled = false)
+        }
+        Text("Glass switch: $checked (enabled + disabled on/off)", style = MaterialTheme.typography.bodySmall)
 
         Spacer(Modifier.height(20.dp))
         Text("LiquidGlassSlider", style = MaterialTheme.typography.titleSmall)

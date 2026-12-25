@@ -70,6 +70,20 @@ fun SwitchScreen(
                 checked = darkModeEnabled,
                 onCheckedChange = { darkModeEnabled = it },
             )
+            SwitchSettingItem(
+                title = "Face ID Lock",
+                description = "Disabled while checked",
+                checked = true,
+                onCheckedChange = {},
+                enabled = false,
+            )
+            SwitchSettingItem(
+                title = "Biometric Unlock",
+                description = "Disabled while unchecked",
+                checked = false,
+                onCheckedChange = {},
+                enabled = false,
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -131,6 +145,7 @@ private fun SwitchSettingItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Card(
         colors = CardDefaults.cardColors(
@@ -160,6 +175,7 @@ private fun SwitchSettingItem(
             AdaptiveSwitch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
+                enabled = enabled,
             )
         }
     }

@@ -20,13 +20,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -43,7 +46,7 @@ import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
 import io.github.nativra.ui.ExperimentalNativraUiApi
 import io.github.nativra.ui.utils.LocalBackdrop
-import io.github.nativra.ui.utils.contrastingGlassContent
+import io.github.nativra.ui.utils.isDark
 import io.github.nativra.ui.utils.opaqueGlassColor
 import io.github.nativra.ui.utils.rememberLiquidGlassEffectsPolicy
 
@@ -108,10 +111,12 @@ internal fun LiquidGlassSliderImpl(
     }
     val controlAlpha = if (enabled) 1f else disabledAlpha
     val solidBase = MaterialTheme.colorScheme.surface
+    val darkSurface = isDark(solidBase)
+    val trackCompositeBase = if (darkSurface) solidBase else Color(0xFFE5E5EA)
     fun displayedColor(color: Color): Color = when {
         policy.usesBackdrop -> color
-        !color.isSpecified -> Color.Unspecified.opaqueGlassColor(solidBase)
-        else -> color.copy(alpha = color.alpha * controlAlpha).opaqueGlassColor(solidBase)
+        !color.isSpecified -> Color.Unspecified.opaqueGlassColor(trackCompositeBase)
+        else -> color.copy(alpha = color.alpha * controlAlpha).opaqueGlassColor(trackCompositeBase)
     }
     val trackColor = if (policy.usesBackdrop) {
         if (enabled || disabledAlpha >= 0.99f) colors.trackColor
@@ -125,8 +130,20 @@ internal fun LiquidGlassSliderImpl(
     } else {
         displayedColor(colors.activeTrackColor)
     }
-    val activeMark = if (policy.usesBackdrop) activeTickColor else activeTrackColor.contrastingGlassContent(activeTickColor)
-    val inactiveMark = if (policy.usesBackdrop) inactiveTickColor else trackColor.contrastingGlassContent(inactiveTickColor)
+    val activeMark = if (policy.usesBackdrop) activeTickColor else activeTickColor.opaqueGlassColor(activeTrackColor)
+    val inactiveMark = if (policy.usesBackdrop) inactiveTickColor else inactiveTickColor.opaqueGlassColor(trackColor)
+    val resolvedThumbColor = if (!enabled && disabledAlpha < 0.99f && colors.thumbColor == Color.White) {
+        Color.White.copy(alpha = 0.65f).compositeOver(if (darkSurface) solidBase else Color(0xFFE5E5EA))
+    } else if (!policy.usesBackdrop) {
+        if (!enabled && disabledAlpha < 0.99f && colors.thumbColor.isSpecified) {
+            colors.thumbColor.copy(alpha = colors.thumbColor.alpha * 0.65f)
+                .compositeOver(if (darkSurface) solidBase else Color(0xFFE5E5EA))
+        } else {
+            colors.thumbColor.opaqueGlassColor(solidBase)
+        }
+    } else {
+        colors.thumbColor
+    }
 
     SliderLayout(
         value = value,
@@ -161,9 +178,22 @@ internal fun LiquidGlassSliderImpl(
         },
         thumb = {
             val thumbModifier = if (trackBackdrop == null) {
-                val thumb = displayedColor(colors.thumbColor)
-                Modifier.background(thumb, Capsule())
-                    .border(1.dp, thumb.contrastingGlassContent(Color.Unspecified), Capsule())
+                val thumb = resolvedThumbColor
+                val thumbBorder = if (thumb.luminance() >= 0.5f) {
+                    Color.Black.copy(alpha = if (enabled) 0.08f else 0.06f)
+                } else {
+                    Color.White.copy(alpha = if (enabled) 0.14f else 0.10f)
+                }
+                Modifier
+                    .shadow(
+                        elevation = if (enabled) 2.dp else 1.dp,
+                        shape = Capsule(),
+                        clip = false,
+                        ambientColor = Color.Black.copy(alpha = if (enabled) 0.14f else 0.08f),
+                        spotColor = Color.Black.copy(alpha = if (enabled) 0.20f else 0.12f),
+                    )
+                    .background(thumb, Capsule())
+                    .border(0.5.dp, thumbBorder, Capsule())
             } else {
                 val backdrop = LocalBackdrop.current ?: rememberLayerBackdrop()
                 Modifier.drawBackdrop(
@@ -185,10 +215,10 @@ internal fun LiquidGlassSliderImpl(
                             alpha = pressProgress,
                         )
                     },
-                    shadow = { Shadow(radius = 4.dp, color = Color.Black.copy(alpha = .05f)) },
+                    shadow = { Shadow(radius = 4.dp, color = Color.Black.copy(alpha = if (enabled) .05f else .03f)) },
                     innerShadow = { InnerShadow(radius = 4.dp * pressProgress, alpha = pressProgress) },
                     layerBlock = { scaleX = thumbScale; scaleY = thumbScale },
-                    onDrawSurface = { drawRect(colors.thumbColor.copy(alpha = colors.thumbColor.alpha * (1f - pressProgress))) },
+                    onDrawSurface = { drawRect(resolvedThumbColor.copy(alpha = resolvedThumbColor.alpha * (1f - pressProgress))) },
                 )
             }
             Box(thumbModifier.size(LiquidGlassSliderDefaults.ThumbWidth, LiquidGlassSliderDefaults.ThumbHeight))

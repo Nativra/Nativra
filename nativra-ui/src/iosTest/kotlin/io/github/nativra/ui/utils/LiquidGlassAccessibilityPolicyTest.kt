@@ -31,7 +31,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import kotlin.time.TimeSource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.click
@@ -44,6 +47,7 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import io.github.nativra.ui.button.LiquidGlassButton
 import io.github.nativra.ui.button.LiquidGlassButtonDefaults
 import io.github.nativra.ui.slider.LiquidGlassSlider
+import io.github.nativra.ui.toggle.AdaptiveSwitch
 import io.github.nativra.ui.toggle.LiquidGlassSwitch
 import kotlinx.coroutines.Job
 import kotlin.test.Test
@@ -345,6 +349,119 @@ class LiquidGlassAccessibilityPolicyTest {
             waitForIdle()
             assertEquals(1, clicks)
             assertEquals(idle, captureOwnedCenterColor("button"))
+        }
+    }
+
+    @Test
+    fun reducedTransparencySwitchAndSliderThumbsAvoidStarkBlackOutlines() {
+        requireUiDragShaderApplication()
+        runUiDragShaderTest {
+            val cardColor = Color(0xFFF0F0F6)
+            val pageColor = Color(0xFFFBFBFF)
+            setContent {
+                MaterialTheme(colorScheme = lightColorScheme(surface = pageColor)) {
+                    CompositionLocalProvider(
+                        LocalLiquidGlassEffectsPolicy provides LiquidGlassEffectsPolicy(reducedTransparency = true),
+                    ) {
+                        Column(Modifier.background(cardColor)) {
+                            AdaptiveSwitch(
+                                checked = false,
+                                onCheckedChange = {},
+                                enabled = true,
+                                modifier = Modifier.testTag("switch-enabled"),
+                            )
+                            AdaptiveSwitch(
+                                checked = false,
+                                onCheckedChange = {},
+                                enabled = false,
+                                modifier = Modifier.testTag("switch-disabled-off"),
+                            )
+                            AdaptiveSwitch(
+                                checked = true,
+                                onCheckedChange = {},
+                                enabled = false,
+                                modifier = Modifier.testTag("switch-disabled-on"),
+                            )
+                            LiquidGlassSlider(
+                                value = 0.5f,
+                                onValueChange = {},
+                                enabled = false,
+                                modifier = Modifier.size(140.dp, 48.dp).testTag("slider-disabled"),
+                            )
+                            Box(Modifier.background(pageColor).size(140.dp, 64.dp), contentAlignment = Alignment.Center) {
+                                LiquidGlassButton(
+                                    onClick = {},
+                                    modifier = Modifier.size(100.dp, 44.dp).testTag("glass-button-enabled"),
+                                ) {}
+                            }
+                        }
+                    }
+                }
+            }
+            waitForIdle()
+            for (tag in listOf("switch-enabled", "switch-disabled-off", "switch-disabled-on", "slider-disabled")) {
+                val screenshot = onNodeWithTag(tag).captureToImage()
+                val darkestLuminance = try {
+                    val pixels = screenshot.toPixelMap()
+                    var minLum = 1f
+                    for (y in 0 until pixels.height) {
+                        for (x in 0 until pixels.width) {
+                            val l = pixels[x, y].luminance()
+                            if (l < minLum) minLum = l
+                        }
+                    }
+                    minLum
+                } finally {
+                    screenshot.asSkiaBitmap().close()
+                }
+                assertTrue(
+                    darkestLuminance > 0.25f,
+                    "Reduced-transparency $tag must not paint a stark black thumb border (min luminance=$darkestLuminance)",
+                )
+            }
+            // Right-side track pixel on a Light surfaceContainer card (#F0F0F6) must remain
+            // clearly visible when disabled-off yet strictly softer than enabled-off.
+            fun sampleRightTrackLuminance(tag: String): Float {
+                val image = onNodeWithTag(tag).captureToImage()
+                return try {
+                    val map = image.toPixelMap()
+                    map[(map.width * 0.80f).toInt(), map.height / 2].luminance()
+                } finally {
+                    image.asSkiaBitmap().close()
+                }
+            }
+            val cardLum = cardColor.luminance()
+            val enabledTrackLum = sampleRightTrackLuminance("switch-enabled")
+            val disabledTrackLum = sampleRightTrackLuminance("switch-disabled-off")
+            assertTrue(
+                disabledTrackLum < cardLum - 0.08f,
+                "Disabled-off switch track must stay visibly darker than Light surfaceContainer card " +
+                    "(trackLum=$disabledTrackLum, cardLum=$cardLum)",
+            )
+            assertTrue(
+                disabledTrackLum > enabledTrackLum + 0.02f,
+                "Disabled-off switch track must stay softer/lighter than enabled-off track " +
+                    "(disabledLum=$disabledTrackLum, enabledLum=$enabledTrackLum)",
+            )
+            // Default enabled LiquidGlassButton on Light surface must keep its center surface
+            // fill while rendering a visible subtle hairline edge so it never vanishes.
+            val buttonImage = onNodeWithTag("glass-button-enabled").captureToImage()
+            try {
+                val map = buttonImage.toPixelMap()
+                val centerLum = map[map.width / 2, map.height / 2].luminance()
+                var minBorderLum = 1f
+                for (y in 0 until map.height) {
+                    val lum = map[map.width / 2, y].luminance()
+                    if (lum < minBorderLum) minBorderLum = lum
+                }
+                assertTrue(
+                    minBorderLum < centerLum - 0.05f,
+                    "Reduced-transparency default LiquidGlassButton must render a visible capsule edge " +
+                        "(centerLum=$centerLum, minBorderLum=$minBorderLum)",
+                )
+            } finally {
+                buttonImage.asSkiaBitmap().close()
+            }
         }
     }
 }

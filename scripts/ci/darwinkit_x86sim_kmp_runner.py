@@ -63,7 +63,7 @@ PRIVACY_USAGE_DESCRIPTIONS = {
     "NSMicrophoneUsageDescription": "Verify microphone permission state in disposable test app.",
 }
 
-# Privacy scenarios supported by x86sim v1.2.1 PRIVACY_SERVICES.
+# Privacy scenarios supported by x86sim v1.2.2 PRIVACY_SERVICES.
 PRIVACY_SCENARIOS: dict[str, dict] = {
     "calendar-full": {
         "filter": "io.github.nativra.permissions.helper.IosCalendarConfiguredPrivacyTest.configuredEventKitStateMatchesBothPublicCalendarCapabilities",
@@ -447,14 +447,19 @@ def boot_x86sim(x86sim_bin: str, device: str, model: str, ios_build: str, fideli
     log_dir.mkdir(parents=True, exist_ok=True)
     _run_checked([x86sim_bin, "device", "create", "--model", model, "--ios", ios_build, device], timeout=120)
     _run_checked([x86sim_bin, "--phone", device, "fidelity", fidelity], timeout=60)
+    # x86sim fidelity fast/1x writes reduce_transparency=1 & reduce_motion=1 into
+    # com.apple.Accessibility.plist before boot. Disable both offline BEFORE `x86sim start`
+    # so darwinkit v1.2.1+ bootwatch (`preboot_ax_intent` / `reconcile_preboot_ax`) never
+    # races our post-boot toggle and silently re-enables them after `wait home` (issue #201).
+    _run_checked([x86sim_bin, "--phone", device, "ui", "reduce_transparency", "disabled"], timeout=60)
+    _run_checked([x86sim_bin, "--phone", device, "ui", "reduce_motion", "disabled"], timeout=60)
     boot_log = log_dir / f"x86sim-boot-{device}.log"
     with boot_log.open("wb") as fh:
         print(f"+ {x86sim_bin} start {device} --wait 120 (logging to {boot_log})", flush=True)
         subprocess.run([x86sim_bin, "start", device, "--wait", "120"], stdout=fh, stderr=subprocess.STDOUT, timeout=300, check=True)
     _run_checked([x86sim_bin, "--phone", device, "wait", "home", "600"], timeout=620)
-    # x86sim fidelity 1x enables reduced transparency / reduced motion by default;
-    # disable both so standard UIKit/LiquidGlass rendering & shader tests observe
-    # default iOS accessibility settings unless a test opts into reduced effects.
+    # Belt-and-suspenders post-boot confirmation so standard UIKit/LiquidGlass rendering &
+    # shader tests observe default iOS accessibility settings unless a test opts into reduced effects.
     _run_checked([x86sim_bin, "--phone", device, "ui", "reduce_transparency", "disabled"], timeout=60)
     _run_checked([x86sim_bin, "--phone", device, "ui", "reduce_motion", "disabled"], timeout=60)
 
