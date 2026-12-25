@@ -59,6 +59,7 @@ import com.kyant.shapes.Capsule
 import io.github.nativra.ui.ExperimentalNativraUiApi
 import io.github.nativra.ui.utils.LocalBackdrop
 import io.github.nativra.ui.utils.contrastingGlassContent
+import io.github.nativra.ui.utils.isDark
 import io.github.nativra.ui.utils.opaqueGlassColor
 import io.github.nativra.ui.utils.rememberLiquidGlassEffectsPolicy
 
@@ -128,8 +129,18 @@ internal fun LiquidGlassSwitchImpl(
     val trackColor = lerp(colors.trackColor(enabled, false), colors.trackColor(enabled, true), fraction)
     val thumbColor = lerp(colors.thumbColor(enabled, false), colors.thumbColor(enabled, true), fraction)
     val base = MaterialTheme.colorScheme.surface
+    val darkSurface = isDark(base)
     val solidTrack = if (policy.usesBackdrop) trackColor else trackColor.opaqueGlassColor(base)
-    val solidThumb = if (policy.usesBackdrop) thumbColor else thumbColor.opaqueGlassColor(solidTrack)
+    val thumbCompositeBase = if (!enabled) {
+        if (darkSurface) base else Color(0xFFE5E5EA)
+    } else {
+        solidTrack
+    }
+    val solidThumb = if (policy.usesBackdrop) {
+        if (!enabled && thumbColor.alpha < 0.99f) thumbColor.opaqueGlassColor(thumbCompositeBase) else thumbColor
+    } else {
+        thumbColor.opaqueGlassColor(thumbCompositeBase)
+    }
     val trackBorderColor = if (enabled) {
         lerp(colors.uncheckedTrackBorderColor, colors.checkedTrackBorderColor, fraction)
     } else {
@@ -206,11 +217,11 @@ internal fun LiquidGlassSwitchImpl(
         val thumbSurface = if (trackBackdrop == null) {
             Modifier
                 .shadow(
-                    elevation = if (enabled) 2.dp else 0.5.dp,
+                    elevation = if (enabled) 2.dp else 1.dp,
                     shape = Capsule(),
                     clip = false,
-                    ambientColor = Color.Black.copy(alpha = if (enabled) 0.14f else 0.05f),
-                    spotColor = Color.Black.copy(alpha = if (enabled) 0.20f else 0.07f),
+                    ambientColor = Color.Black.copy(alpha = if (enabled) 0.14f else 0.08f),
+                    spotColor = Color.Black.copy(alpha = if (enabled) 0.20f else 0.10f),
                 )
                 .background(solidThumb, Capsule())
         } else {
@@ -234,21 +245,18 @@ internal fun LiquidGlassSwitchImpl(
                         alpha = pressProgress,
                     )
                 },
-                shadow = { Shadow(radius = 4.dp, color = Color.Black.copy(alpha = if (enabled) .05f else .02f)) },
+                shadow = { Shadow(radius = 4.dp, color = Color.Black.copy(alpha = if (enabled) .05f else .03f)) },
                 innerShadow = { InnerShadow(radius = 4.dp * pressProgress, alpha = pressProgress) },
                 layerBlock = { scaleX = thumbScale; scaleY = thumbScale },
-                onDrawSurface = { drawRect(thumbColor.copy(alpha = thumbColor.alpha * (1f - pressProgress))) },
+                onDrawSurface = { drawRect(solidThumb.copy(alpha = solidThumb.alpha * (1f - pressProgress))) },
             )
         }
         val border = if (policy.usesBackdrop) {
             thumbBorderColor
-        } else if (!enabled || thumbBorderColor.alpha <= 0.005f) {
-            // Disabled or borderless thumbs must stay softly separated without a stark dark ink stroke.
-            Color.Transparent
         } else if (solidThumb.luminance() >= 0.5f) {
-            Color.Black.copy(alpha = 0.08f)
+            Color.Black.copy(alpha = if (enabled) 0.08f else 0.05f)
         } else {
-            Color.White.copy(alpha = 0.14f)
+            Color.White.copy(alpha = if (enabled) 0.14f else 0.08f)
         }
         Box(
             contentAlignment = Alignment.Center,
@@ -375,10 +383,10 @@ object LiquidGlassSwitchDefaults {
         uncheckedTrackBorderColor: Color = UncheckedTrackBorder,
         checkedThumbBorderColor: Color = ThumbBorder,
         uncheckedThumbBorderColor: Color = ThumbBorder,
-        disabledCheckedTrackColor: Color = checkedTrackColor.copy(alpha = 0.3f),
-        disabledUncheckedTrackColor: Color = uncheckedTrackColor.copy(alpha = 0.3f),
-        disabledCheckedThumbColor: Color = checkedThumbColor.copy(alpha = 0.5f),
-        disabledUncheckedThumbColor: Color = uncheckedThumbColor.copy(alpha = 0.5f),
+        disabledCheckedTrackColor: Color = checkedTrackColor.copy(alpha = checkedTrackColor.alpha * 0.42f),
+        disabledUncheckedTrackColor: Color = uncheckedTrackColor.copy(alpha = uncheckedTrackColor.alpha * 0.50f),
+        disabledCheckedThumbColor: Color = checkedThumbColor.copy(alpha = checkedThumbColor.alpha * 0.65f),
+        disabledUncheckedThumbColor: Color = uncheckedThumbColor.copy(alpha = uncheckedThumbColor.alpha * 0.65f),
     ): LiquidGlassSwitchColors = LiquidGlassSwitchColors(
         checkedTrackColor = checkedTrackColor,
         uncheckedTrackColor = uncheckedTrackColor,

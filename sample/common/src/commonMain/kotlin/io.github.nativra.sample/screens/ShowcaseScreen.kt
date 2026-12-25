@@ -608,6 +608,35 @@ private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
                     onCheckedChange = { switchB = it },
                 )
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Disabled on",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                AdaptiveSwitch(
+                    checked = true,
+                    onCheckedChange = {},
+                    enabled = false,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "Disabled off",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                AdaptiveSwitch(
+                    checked = false,
+                    onCheckedChange = {},
+                    enabled = false,
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))

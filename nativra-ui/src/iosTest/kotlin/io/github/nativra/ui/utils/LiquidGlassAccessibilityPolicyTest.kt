@@ -372,7 +372,13 @@ class LiquidGlassAccessibilityPolicyTest {
                                 checked = false,
                                 onCheckedChange = {},
                                 enabled = false,
-                                modifier = Modifier.testTag("switch-disabled"),
+                                modifier = Modifier.testTag("switch-disabled-off"),
+                            )
+                            AdaptiveSwitch(
+                                checked = true,
+                                onCheckedChange = {},
+                                enabled = false,
+                                modifier = Modifier.testTag("switch-disabled-on"),
                             )
                             LiquidGlassSlider(
                                 value = 0.5f,
@@ -385,7 +391,7 @@ class LiquidGlassAccessibilityPolicyTest {
                 }
             }
             waitForIdle()
-            for (tag in listOf("switch-enabled", "switch-disabled", "slider-disabled")) {
+            for (tag in listOf("switch-enabled", "switch-disabled-off", "switch-disabled-on", "slider-disabled")) {
                 val screenshot = onNodeWithTag(tag).captureToImage()
                 val darkestLuminance = try {
                     val pixels = screenshot.toPixelMap()

@@ -54,22 +54,22 @@ actual fun AdaptiveSwitch(
     val disabledCheckedTrack = resolve(
         colors.disabledCheckedTrackColor,
         materialDefaults.disabledCheckedTrackColor,
-        checkedTrack.copy(alpha = 0.35f),
+        checkedTrack.copy(alpha = checkedTrack.alpha * 0.42f),
     )
     val disabledUncheckedTrack = resolve(
         colors.disabledUncheckedTrackColor,
         materialDefaults.disabledUncheckedTrackColor,
-        uncheckedTrack.copy(alpha = 0.40f),
+        uncheckedTrack.copy(alpha = uncheckedTrack.alpha * 0.50f),
     )
     val disabledCheckedThumb = resolve(
         colors.disabledCheckedThumbColor,
         materialDefaults.disabledCheckedThumbColor,
-        if (checkedThumb == Color.White) iosDisabledThumb else checkedThumb.copy(alpha = 0.5f),
+        if (checkedThumb == Color.White) iosDisabledThumb else checkedThumb.copy(alpha = checkedThumb.alpha * 0.55f),
     )
     val disabledUncheckedThumb = resolve(
         colors.disabledUncheckedThumbColor,
         materialDefaults.disabledUncheckedThumbColor,
-        if (uncheckedThumb == Color.White) iosDisabledThumb else uncheckedThumb.copy(alpha = 0.5f),
+        if (uncheckedThumb == Color.White) iosDisabledThumb else uncheckedThumb.copy(alpha = uncheckedThumb.alpha * 0.55f),
     )
     val disabledCheckedBorder = resolve(
         colors.disabledCheckedBorderColor,
