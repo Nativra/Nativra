@@ -13,16 +13,16 @@ import io.github.nativra.sample.coil.setSingletonImageLoaderFactory
 
 private val DarkColorScheme =
     darkColorScheme(
-        primary = Blue400,
-        onPrimary = Color.White,
+        primary = Blue200,
+        onPrimary = Blue900,
         primaryContainer = Blue900,
         onPrimaryContainer = Blue100,
-        secondary = Teal400,
-        onSecondary = Color.White,
+        secondary = Teal200,
+        onSecondary = Teal900,
         secondaryContainer = Teal900,
         onSecondaryContainer = Teal100,
-        tertiary = Purple400,
-        onTertiary = Color.White,
+        tertiary = Purple200,
+        onTertiary = Purple700,
         tertiaryContainer = Purple700,
         onTertiaryContainer = Purple100,
         background = SurfaceDark,
@@ -38,7 +38,7 @@ private val DarkColorScheme =
 
 private val LightColorScheme =
     lightColorScheme(
-        primary = Blue400,
+        primary = Blue600,
         onPrimary = Color.White,
         primaryContainer = Blue100,
         onPrimaryContainer = Blue900,

@@ -359,21 +359,54 @@ def pick_image(ui, platform, device):
         ui.action("element.click", {"selector": {"text_contains": "Photo taken"}, "index": 0})
         assert_absent(ui, "No images selected", timeout_ms=10000)
         return
-    # The picker is a separate PhotosUI surface: on iPad it is a centered form
-    # sheet, so the semantic lookup only resolves on iPhone. Both paths click
-    # the seeded `Nativra fixture` tile and then assert the in-app result.
-    time.sleep(1.2)
+    # The picker is a separate PhotosUI surface: wait for the sheet header and
+    # thumbnail grid to finish loading, then select the seeded fixture or the
+    # first visible photo tile and assert the in-app result.
+    wait_for(
+        lambda: any(
+            any(k in label for k in ("Photos", "Collections", "Private Access", "Nativra fixture"))
+            for node in visible_nodes(ui, scope="all")
+            for label in node_labels(node)
+        ),
+        timeout_ms=8000,
+    )
+    time.sleep(1.5)
     try:
-        tour.find(ui, {"label_contains": "Nativra fixture"}, timeout_ms=5000)
+        tour.find(ui, {"label_contains": "Nativra fixture"}, timeout_ms=3000)
         ui.action("element.click", {"selector": {"label": "Nativra fixture"}, "index": 0})
     except Exception:
         if "ipad" in device:
             ui.action("pointer.click", {"x": 470, "y": 585})
         else:
             width, height = tour.screen_size(ui)
-            ui.action("pointer.click", {"x": int(width * 0.17), "y": int(height * 0.48)})
+            # First look for a semantic photo cell in the remote PhotosUI tree.
+            photo_nodes = [
+                node for node in visible_nodes(ui, scope="all")
+                if usable_bounds(node.get("bounds"))
+                and height * 0.28 <= node["bounds"]["y"] <= height * 0.72
+                and any(
+                    "photo," in label.lower() or "image," in label.lower()
+                    for label in node_labels(node)
+                )
+            ]
+            if photo_nodes:
+                tap_bounds(ui, photo_nodes[0]["bounds"])
             if not wait_for(lambda: text_matches(ui, "1 image picked:"), timeout_ms=4000):
-                ui.action("pointer.click", {"x": int(width * 0.50), "y": int(height * 0.48)})
+                # Tap dead-center of Row 1 Col 1, Row 1 Col 2, and Row 2 Col 2
+                # (avoiding the ~y=0.495 horizontal seam between rows on iOS 26).
+                for fx, fy in ((0.17, 0.42), (0.50, 0.42), (0.50, 0.57)):
+                    ui.action("pointer.click", {"x": int(width * fx), "y": int(height * fy)})
+                    if wait_for(lambda: text_matches(ui, "1 image picked:"), timeout_ms=4000):
+                        break
+                    add_nodes = [
+                        node for node in visible_nodes(ui, scope="all")
+                        if usable_bounds(node.get("bounds"))
+                        and any(label in ("Add", "Choose", "Done") for label in node_labels(node))
+                    ]
+                    if add_nodes:
+                        tap_bounds(ui, add_nodes[0]["bounds"])
+                        if wait_for(lambda: text_matches(ui, "1 image picked:"), timeout_ms=4000):
+                            break
     assert_text(ui, "1 image picked:", timeout_ms=15000)
 
 

@@ -141,7 +141,7 @@ fun TopBarDemoScreen(
 
             InfoCard(
                 title = "This Screen",
-                description = "This screen demonstrates a top bar with a back button (leading) and two action buttons (trailing: Share and More). On iOS, these become native UIBarButtonItems.",
+                description = "This screen demonstrates a top bar with a leading back button and trailing actions (Share and More on Material; Share, More, Add, and Favorite as native UIBarButtonItems on iOS).",
             )
         }
     }

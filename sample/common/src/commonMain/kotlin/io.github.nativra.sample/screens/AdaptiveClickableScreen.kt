@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -47,6 +48,7 @@ fun AdaptiveClickableScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .adaptiveClickable(
                         shape = MaterialTheme.shapes.medium,
@@ -60,6 +62,7 @@ fun AdaptiveClickableScreen(
                         clicks++
                     }
                     .background(MaterialTheme.colorScheme.primary)
+                    .defaultMinSize(minWidth = 96.dp, minHeight = 44.dp)
                     .padding(
                         horizontal = 20.dp,
                         vertical = 10.dp

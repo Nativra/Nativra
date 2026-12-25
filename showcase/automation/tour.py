@@ -262,7 +262,9 @@ def screen_size(ui):
 def scroll_list(ui, dy: int):
     width, height = screen_size(ui)
     if has_command(ui, "pointer.scroll"):
-        ui.action("pointer.scroll", {"x": width // 2, "y": height // 2, "dx": 0, "dy": dy})
+        # ui-test-actions v5.8.2 clamps pointer.scroll dy to [-30, 30] on ios_x86sim.
+        clamped_dy = max(-30, min(30, int(dy)))
+        ui.action("pointer.scroll", {"x": width // 2, "y": height // 2, "dx": 0, "dy": clamped_dy})
         return
     # ios_x86sim omits pointer.scroll (ui-test-actions#140); synthesize via pointer.swipe.
     if dy >= 0:
@@ -357,16 +359,21 @@ def _open_screen_once(ui, title: str, use_search: bool = True):
     for _ in range(40 if use_search else 28):
         node = _entry_node(ui, title)
         if node is not None:
-            # A card that is only half visible at the bottom is under the system
-            # home-indicator gesture area; its taps are swallowed. Bring it into
-            # the safe area before clicking.
-            for _ in range(3):
+            # Wait for scroll momentum to stop and keep the card clear of both the
+            # sticky Home search header (top < 230) and the bottom home-indicator area.
+            safe_top = 0 if use_search else 230
+            for _ in range(4):
                 bounds = node.get("bounds") or {}
-                bottom = bounds.get("y", 0) + bounds.get("height", 0)
-                if bottom <= height - 140:
+                top = bounds.get("y", 0)
+                bottom = top + bounds.get("height", 0)
+                if top < safe_top:
+                    scroll_list(ui, -20)
+                    time.sleep(0.45)
+                elif bottom > height - 140:
+                    scroll_list(ui, 20)
+                    time.sleep(0.45)
+                else:
                     break
-                scroll_list(ui, 20)
-                time.sleep(0.35)
                 node = _entry_node(ui, title)
                 if node is None:
                     break
@@ -376,7 +383,7 @@ def _open_screen_once(ui, title: str, use_search: bool = True):
                 try:
                     find(ui, {"text_contains": "component screens"}, state="absent", timeout_ms=6000)
                     if not use_search:
-                        time.sleep(1.2)
+                        time.sleep(1.8)
                     return
                 except Exception:
                     # One retry: a tap that lands exactly as the scroll settles can
@@ -386,17 +393,20 @@ def _open_screen_once(ui, title: str, use_search: bool = True):
                     _click_entry(ui, node)
                     find(ui, {"text_contains": "component screens"}, state="absent", timeout_ms=8000)
                     if not use_search:
-                        time.sleep(1.2)
+                        time.sleep(1.8)
                     return
         if use_search:
             scroll_list(ui, 30)
+            time.sleep(0.35)
         else:
             # Overlap viewports and start below Home's fixed search controls.
             ui.action("pointer.swipe", {
                 "x": width // 2, "y": int(height * 0.78),
                 "end_x": width // 2, "end_y": int(height * 0.42), "duration_ms": 480,
             })
-        time.sleep(0.35)
+            # Let LazyColumn inertial deceleration finish before snapshotting bounds
+            # so _click_entry never taps stale coordinates.
+            time.sleep(0.95)
     raise RuntimeError(f"Could not find the Home entry for {title!r}")
 
 
@@ -465,7 +475,7 @@ def main() -> None:
 
     def shot(component: str, scenario: str) -> str:
         if args.platform == "ios":
-            time.sleep(0.8)
+            time.sleep(1.4)
         try:
             result = ui.screenshot(wait_stable_ms=600, bind_snapshot=True)
             png = result["png"] if isinstance(result, dict) else result
@@ -504,6 +514,9 @@ def main() -> None:
             if args.platform == "ios" and home_visible(ui):
                 time.sleep(0.8)
                 open_screen(ui, title, use_search=False)
+            if title == "Web View" and args.platform == "ios":
+                # Give WKWebView WebContent process time to rasterize initial inline HTML.
+                time.sleep(1.5)
             shot(component, scenario)
 
             if title == "Adaptive Alert Dialog":

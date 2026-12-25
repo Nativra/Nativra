@@ -265,7 +265,7 @@ fun ShowcaseScreen(
         AdaptiveAlertDialog(
             onConfirm = { showShareDialog = false },
             onDismiss = { showShareDialog = false },
-            confirmText = "Ok",
+            confirmText = "OK",
             dismissText = "Cancel",
             title = "Share",
             text = "This is an action preview. No link was copied or shared.",
@@ -276,7 +276,7 @@ fun ShowcaseScreen(
         AdaptiveAlertDialog(
             onConfirm = { showAboutDialog = false },
             onDismiss = { showAboutDialog = false },
-            confirmText = "Ok",
+            confirmText = "OK",
             dismissText = "Cancel",
             title = "About Nativra",
             text = "Nativra is an independent Kotlin Multiplatform library derived from Calf providing adaptive UI components with native look & feel on each platform.",
@@ -287,7 +287,7 @@ fun ShowcaseScreen(
         AdaptiveAlertDialog(
             onConfirm = { showSourceDialog = false },
             onDismiss = { showSourceDialog = false },
-            confirmText = "Ok",
+            confirmText = "OK",
             dismissText = "Cancel",
             title = "View Source",
             text = "github.com/Nativra/Nativra",
@@ -300,7 +300,7 @@ fun ShowcaseScreen(
         AdaptiveAlertDialog(
             onConfirm = { showAlertDialog = false },
             onDismiss = { showAlertDialog = false },
-            confirmText = "Ok",
+            confirmText = "OK",
             dismissText = "Cancel",
             title = "Showcase Dialog",
             text = "This is an adaptive alert dialog rendered natively on each platform.",
@@ -457,7 +457,8 @@ private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
                 selectedTabIndex = pillIndex,
                 tabs = pillTabs,
                 onTabSelected = { pillIndex = it },
-                scrollable = true,
+                scrollable = false,
+                equalWidth = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -647,11 +648,13 @@ private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
         ShowcaseCard(label = "AdaptiveCircularProgressIndicator") {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(32.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Bottom,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AdaptiveCircularProgressIndicator()
+                    Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                        AdaptiveCircularProgressIndicator()
+                    }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Default",
@@ -660,9 +663,11 @@ private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AdaptiveCircularProgressIndicator(
-                        modifier = Modifier.size(48.dp),
-                    )
+                    Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                        AdaptiveCircularProgressIndicator(
+                            modifier = Modifier.size(48.dp),
+                        )
+                    }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "48dp",
@@ -671,10 +676,12 @@ private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AdaptiveCircularProgressIndicator(
-                        modifier = Modifier.size(64.dp),
-                        color = MaterialTheme.colorScheme.tertiary,
-                    )
+                    Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                        AdaptiveCircularProgressIndicator(
+                            modifier = Modifier.size(64.dp),
+                            color = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Colored",
@@ -866,6 +873,7 @@ private fun ShowcasePickersTab(paddingValues: PaddingValues) {
 // Tab: Overlays (AlertDialog, BottomSheet)
 // ---------------------------------------------------------------------------
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ShowcaseOverlaysTab(
     paddingValues: PaddingValues,
@@ -902,7 +910,10 @@ private fun ShowcaseOverlaysTab(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 AdaptiveButton(onClick = onShowAlertDialog) {
                     Text("Show Alert Dialog")
                 }

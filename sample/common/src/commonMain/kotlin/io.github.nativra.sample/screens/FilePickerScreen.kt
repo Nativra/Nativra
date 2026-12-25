@@ -3,6 +3,7 @@ package io.github.nativra.sample.screens
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -187,12 +188,16 @@ fun FilePickerScreen(navigateBack: () -> Unit) {
                 TextButton(
                     onClick = { initialDirectoryPickerLauncher.launch() },
                     enabled = currentPlatform != Platform.Web,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                 ) {
                     Text("Change")
                 }
 
                 if (initialDirectory != null) {
-                    TextButton(onClick = { initialDirectory = null }) {
+                    TextButton(
+                        onClick = { initialDirectory = null },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                    ) {
                         Text("Reset")
                     }
                 }

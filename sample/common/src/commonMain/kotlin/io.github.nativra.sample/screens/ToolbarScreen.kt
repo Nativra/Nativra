@@ -147,7 +147,7 @@ fun ToolbarScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -169,21 +169,23 @@ fun ToolbarScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                if (!currentPlatform.isIOS) {
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = "Material expanded",
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    AdaptiveSwitch(
-                        checked = expanded,
-                        onCheckedChange = { expanded = it },
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = "Material expanded",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        AdaptiveSwitch(
+                            checked = expanded,
+                            onCheckedChange = { expanded = it },
+                        )
+                    }
                 }
             }
 
@@ -191,7 +193,7 @@ fun ToolbarScreen(
                 expanded = expanded,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 16.dp),
+                    .padding(bottom = if (currentPlatform.isIOS) 4.dp else 16.dp),
                 iosItems = iosItems,
                 content = {
                     AdaptiveIconButton(onClick = { lastAction = "Back tapped" }) {

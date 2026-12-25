@@ -68,17 +68,19 @@ private val DUMMY_HTML = """
                 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                 margin: 0;
                 padding: 24px;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                color: #fff;
+                background-color: #4f46e5;
+                background-image: linear-gradient(135deg, #4f46e5 0%, #764ba2 100%);
+                color: #ffffff;
                 min-height: 100vh;
+                box-sizing: border-box;
             }
             h1 { margin-top: 0; }
             .card {
-                background: rgba(255,255,255,0.15);
+                background-color: rgba(255,255,255,0.18);
+                border: 1px solid rgba(255,255,255,0.28);
                 border-radius: 12px;
                 padding: 16px;
                 margin: 12px 0;
-                backdrop-filter: blur(10px);
             }
             a { color: #ffd700; }
             ul { padding-left: 20px; }
@@ -109,7 +111,7 @@ private val DUMMY_HTML = """
     </html>
 """.trimIndent()
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalNativraUiApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalNativraUiApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun WebViewScreen(
     navigateBack: () -> Unit
@@ -242,29 +244,15 @@ fun WebViewScreen(
                     }
                 },
                 title = {
-                    Column {
-                        Text(
-                            text = state.pageTitle ?: "Web View",
-                            color = MaterialTheme.colorScheme.onBackground,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        val loading = when (state.loadingState) {
-                            is LoadingState.Initializing -> "Initializing"
-                            is LoadingState.Loading -> "Loading"
-                            is LoadingState.Finished -> "Finished"
-                        }
-                        Text(
-                            text = "$loading · errors ${state.errorsForCurrentRequest.size} · back ${navigator.canGoBack} · $cookieStatus",
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    Text(
+                        text = state.pageTitle ?: "Web View",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             )
         },
@@ -274,6 +262,11 @@ fun WebViewScreen(
             .windowInsetsPadding(WindowInsets.ime)
             .testTag("screen.web-view")
     ) { paddingValues ->
+        val loading = when (state.loadingState) {
+            is LoadingState.Initializing -> "Initializing"
+            is LoadingState.Loading -> "Loading"
+            is LoadingState.Finished -> "Finished"
+        }
 
         Column(
             modifier = Modifier
@@ -281,9 +274,23 @@ fun WebViewScreen(
                 .padding(paddingValues)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 8.dp),
+            Text(
+                text = "$loading · errors ${state.errorsForCurrentRequest.size} · back ${navigator.canGoBack} · $cookieStatus",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -295,6 +302,7 @@ fun WebViewScreen(
                     Text(
                         text = "JavaScript: ${if (javaScriptEnabled) "on" else "off"}",
                         style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     AdaptiveSwitch(
@@ -305,17 +313,22 @@ fun WebViewScreen(
                         },
                     )
                 }
-                Spacer(modifier = Modifier.weight(1f))
-                TextButton(onClick = {
-                    navigator.loadUrl(
-                        url = "https://nativra.github.io/Nativra/webview-w1.html",
-                        additionalHttpHeaders = mapOf("X-Nativra-W1" to "1"),
-                    )
-                }) {
-                    Text("Load W1 HTTPS")
+                TextButton(
+                    onClick = {
+                        navigator.loadUrl(
+                            url = "https://nativra.github.io/Nativra/webview-w1.html",
+                            additionalHttpHeaders = mapOf("X-Nativra-W1" to "1"),
+                        )
+                    },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text("Load W1 HTTPS", maxLines = 1, softWrap = false)
                 }
-                TextButton(onClick = { navigator.loadHtml(SECOND_HTML) }) {
-                    Text("Load second HTML page")
+                TextButton(
+                    onClick = { navigator.loadHtml(SECOND_HTML) },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text("Load second HTML page", maxLines = 1, softWrap = false)
                 }
             }
 

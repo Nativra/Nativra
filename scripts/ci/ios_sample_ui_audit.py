@@ -53,7 +53,9 @@ def summarize_tree(ui) -> dict:
 
 
 def capture(ui, out_dir: Path, name: str, record: dict) -> None:
-    time.sleep(0.75)
+    # Software Metal/Lavapipe frame presentation on Linux x86sim can trail the
+    # accessibility tree update by ~1.0-1.5s; wait before grabbing the frame.
+    time.sleep(1.8)
     png_path = out_dir / f"{name}.png"
     tree_path = out_dir / f"{name}.tree.json"
     png_path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +97,7 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
                     time.sleep(0.6)
                 except Exception:
                     pass
-        tour.scroll_list(ui, 35)
+        tour.scroll_list(ui, 30)
         capture(ui, out_dir, "00c-home-scrolled", record)
         tour.scroll_to_top(ui)
     except Exception as exc:  # noqa: BLE001
@@ -124,7 +126,7 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
         tour.click_first(ui, ["Share showcase", "Share"])
         tour.find(ui, {"text_contains": "action preview"}, timeout_ms=5000)
         capture(ui, out_dir, "03-showcase-topbar-share-dialog", record)
-        tour.click_first(ui, ["Ok", "Cancel"])
+        tour.click_first(ui, ["OK", "Ok", "Cancel"])
         record["checks"].append({"id": "showcase-topbar-share", "status": "passed"})
     except Exception as exc:  # noqa: BLE001
         record["checks"].append({"id": "showcase-topbar-share", "status": "failed", "error": repr(exc)})
@@ -162,6 +164,9 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
         tour.scroll_list(ui, 30)
         tour.scroll_list(ui, 30)
         capture(ui, out_dir, "05-showcase-pickers-scrolled", record)
+        tour.scroll_list(ui, 30)
+        tour.scroll_list(ui, 30)
+        capture(ui, out_dir, "05b-showcase-pickers-time", record)
         record["checks"].append({"id": "showcase-tab-pickers", "status": "passed"})
     except Exception as exc:  # noqa: BLE001
         record["checks"].append({"id": "showcase-tab-pickers", "status": "failed", "error": repr(exc)})
@@ -174,7 +179,7 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
         tour.click_text(ui, "Show Alert Dialog")
         tour.find(ui, {"text_contains": "Showcase Dialog"}, timeout_ms=5000)
         capture(ui, out_dir, "07-showcase-alert-dialog", record)
-        tour.click_first(ui, ["Ok", "Cancel"])
+        tour.click_first(ui, ["OK", "Ok", "Cancel"])
         time.sleep(0.5)
         tour.click_text(ui, "Show Form Dialog")
         tour.find(ui, {"text_contains": "New Vault Item"}, timeout_ms=5000)
@@ -204,6 +209,24 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
         ui.action("app.restart", {"id": tour.APP_ID})
         tour.find(ui, {"text_contains": "component screens"}, timeout_ms=15000)
 
+    # Also capture Adaptive Buttons in both Light & Dark Mode (#184 & LiquidGlassButton QA)
+    try:
+        tour.open_screen(ui, "Adaptive Buttons", use_search=(platform == "android"))
+        tour.find(ui, {"text_contains": "Filled Button"}, timeout_ms=8000)
+        capture(ui, out_dir, "09-buttons-top", record)
+        tour.scroll_list(ui, 30)
+        capture(ui, out_dir, "09b-buttons-banners", record)
+        tour.back(ui, platform)
+        record["checks"].append({"id": "showcase-buttons-screen", "status": "passed"})
+    except Exception as exc:  # noqa: BLE001
+        record["checks"].append({"id": "showcase-buttons-screen", "status": "failed", "error": repr(exc)})
+        record["errors"].append({"screen": "Adaptive Buttons", "error": repr(exc)})
+        try:
+            ui.action("app.restart", {"id": tour.APP_ID})
+            tour.find(ui, {"text_contains": "component screens"}, timeout_ms=15000)
+        except Exception:
+            pass
+
 
 def run_extra_screens(ui, out_dir: Path, record: dict, platform: str = "ios") -> None:
     print("=== Auditing Adaptive Tabs, Search, Determinate Progress & Extra Sample Screens ===", flush=True)
@@ -217,7 +240,7 @@ def run_extra_screens(ui, out_dir: Path, record: dict, platform: str = "ios") ->
             tour.click_text(ui, "Activity")
         except Exception:
             pass
-        tour.scroll_list(ui, 35)
+        tour.scroll_list(ui, 30)
         capture(ui, out_dir, "extra-tabs-scrolled", record)
         tour.back(ui, platform)
         record["checks"].append({"id": "extra-tabs-search", "screen": "Adaptive Tabs & Search", "status": "passed"})

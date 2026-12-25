@@ -116,7 +116,7 @@ fun ButtonScreen(
                                 tintColor = Color.Unspecified,
                                 surfaceColor = Color.Unspecified,
                                 contentColor = onSurface,
-                                disabledContentColor = onSurface.copy(alpha = 0.4f),
+                                disabledContentColor = onSurface.copy(alpha = 0.55f),
                             ),
                         ) {
                             Text("Filled Glass")
@@ -129,7 +129,7 @@ fun ButtonScreen(
                                 tintColor = Color.Unspecified,
                                 surfaceColor = Color.Unspecified,
                                 contentColor = onSurface,
-                                disabledContentColor = onSurface.copy(alpha = 0.4f),
+                                disabledContentColor = onSurface.copy(alpha = 0.55f),
                             ),
                         ) {
                             Text("Filled Disabled")
