@@ -177,7 +177,7 @@ fun HomeScreen(
                 )
             }
 
-            if (query.isBlank() || screensByCategory.containsKey(ScreenCategory.PhysicalVerification)) {
+            if (query.isBlank() || screensByCategory.containsKey(ScreenCategory.PhysicalDeviceVerification)) {
                 item(key = "physical-verification-intro") {
                     Text(
                         "Physical Device Verification · Four guided hardware test screens with exportable evidence. No hardware result is pre-verified.",
