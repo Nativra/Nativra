@@ -7,7 +7,7 @@ import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 /** Compiler-backed JVM/KLIB ABI checks; lexical indexes and javap are supplemental only. */
 @OptIn(ExperimentalAbiValidation::class)
 fun Project.configureLibraryAbi() {
-    if (path.startsWith(":sample")) return
+    if (path.startsWith(":sample") || path == ":nativra-maps") return
     extensions.configure<KotlinMultiplatformExtension> {
         abiValidation {
             // Invoking this DSL enables ABI validation in KGP 2.4; the old

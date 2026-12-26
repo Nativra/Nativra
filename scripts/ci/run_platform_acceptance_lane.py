@@ -26,6 +26,7 @@ LINUX_WAYLAND_LANE = "linux-wayland-portal-and-webview"
 IOS_LANES = ("macos-ios26-libraries", "macos-ios26-uikit-apps", "macos-ios26-focused", "macos15-pre26-ios")
 ANDROID_LANE = "android-emulator-acceptance"
 BUILD_LANE = "build006-api-and-inventory"
+ABI_DUMP_LANE = "abi-dump"
 IOS_LIBRARIES = (
     "io", "file-picker-coil", "cupertino-icons",
     "permissions", "permissions/core", "permissions/location", "permissions/background-location",
@@ -898,7 +899,37 @@ def build006():
                 exports.write_bytes(symbols)
             arguments += [f"--{module}-exports", exports]
     api = execute(sys.executable, "tests/consumer/check_public_api_contract.py", *arguments)
-    return tests or inventory or api
+    abi_check = gradle("checkKotlinAbi")
+    return tests or inventory or api or abi_check
+
+
+def abi_dump_lane():
+    update = gradle("updateKotlinAbi")
+    if update:
+        return update
+    identity = json.loads((ROOT / "docs/migration/current-identity.json").read_text(encoding="utf-8"))
+    modules = identity["modules"]
+    summary = []
+    missing = []
+    for module in modules:
+        api_dir = ROOT / module["source_directory"] / "api"
+        files = sorted(str(p.relative_to(ROOT)) for p in api_dir.rglob("*") if p.is_file()) if api_dir.is_dir() else []
+        if not files:
+            missing.append(module["source_directory"])
+        summary.append({"module": module["new_artifact"], "directory": module["source_directory"], "files": files})
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    (OUTPUT / "abi-dump-inventory.json").write_text(
+        json.dumps({"module_count": len(modules), "missing": missing, "modules": summary}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    if missing:
+        print(f"Missing generated ABI dumps for publishable modules: {missing}", flush=True)
+        return 1
+    maps_api = ROOT / "nativra-maps/api"
+    if maps_api.exists():
+        print("Non-publishable :nativra-maps unexpectedly produced an api/ directory", flush=True)
+        return 1
+    return gradle("checkKotlinAbi")
 
 
 def main():
@@ -909,7 +940,7 @@ def main():
     for lane in IOS_LANES:
         commands.add_parser(lane).add_argument("--simulator", required=True)
     commands.add_parser(ANDROID_LANE).add_argument("--android-api", required=True, type=int, choices=(34, 35))
-    for lane in (*DESKTOP_LANES, LINUX_WAYLAND_LANE, BUILD_LANE):
+    for lane in (*DESKTOP_LANES, LINUX_WAYLAND_LANE, BUILD_LANE, ABI_DUMP_LANE):
         commands.add_parser(lane)
     args = parser.parse_args()
 
@@ -925,6 +956,8 @@ def main():
         return linux_wayland_lane()
     if args.lane == ANDROID_LANE:
         return android_lane(args.android_api)
+    if args.lane == ABI_DUMP_LANE:
+        return abi_dump_lane()
     return build006()
 
 
