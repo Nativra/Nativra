@@ -6,8 +6,17 @@ package io.github.nativra.permissions.helper
 import io.github.nativra.permissions.*
 
 import platform.CoreLocation.*
+import platform.Foundation.NSBundle
 import platform.Foundation.NSTimer
 import platform.darwin.NSObject
+
+internal fun backgroundLocationUsageDescriptionConfigured(
+    bundle: NSBundle = NSBundle.mainBundle,
+): Boolean = hasUsageDescription(
+    "NSLocationWhenInUseUsageDescription",
+    "NSLocationAlwaysAndWhenInUseUsageDescription",
+    bundle = bundle,
+)
 
 internal class BackgroundLocationPermissionHelper(
     private val createManager: () -> BackgroundLocationPermissionManager = { NativeBackgroundLocationPermissionManager() },
@@ -17,6 +26,7 @@ internal class BackgroundLocationPermissionHelper(
         val cancel: () -> Unit = { timer.invalidate() }
         cancel
     },
+    private val isConfigured: () -> Boolean = ::backgroundLocationUsageDescriptionConfigured,
 ) : PermissionSnapshotHelper, PermissionLifecycleHelper {
     private var manager: BackgroundLocationPermissionManager? = null
     private var managerDelegate: BackgroundLocationManagerDelegate? = null
@@ -44,6 +54,10 @@ internal class BackgroundLocationPermissionHelper(
                         PermissionRequestability.Requestable, PermissionRequestability.Unknown,
                     )
                 ) {
+                    if (!isConfigured()) {
+                        complete(request, false, PermissionRequestOutcome.ConfigurationError)
+                        return@dispatch
+                    }
                     val cancelTimeout = scheduleTimeout {
                         dispatch timeout@ {
                             if (disposed || pendingRequest !== request) return@timeout
@@ -87,7 +101,7 @@ internal class BackgroundLocationPermissionHelper(
             }
             if (!disposed) {
                 val snapshot = snapshot(current.authorizationStatus())
-                onResult(snapshot.copy(details = snapshot.details.copy(lastRequest = outcome)))
+                onResult(snapshot.withOutcome(outcome))
             }
         }
     }

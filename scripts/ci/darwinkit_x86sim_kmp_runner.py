@@ -61,6 +61,9 @@ PRIVACY_USAGE_DESCRIPTIONS = {
     "NSCameraUsageDescription": "Verify camera permission state in disposable test app.",
     "NSContactsUsageDescription": "Verify contacts permission state in disposable test app.",
     "NSMicrophoneUsageDescription": "Verify microphone permission state in disposable test app.",
+    "NSBluetoothAlwaysUsageDescription": "Verify Bluetooth permission state in disposable test app.",
+    "NSLocalNetworkUsageDescription": "Verify local network permission probe in disposable test app.",
+    "NSBonjourServices": ["_lnp._tcp"],
 }
 
 # Privacy scenarios supported by x86sim v1.2.3 PRIVACY_SERVICES.

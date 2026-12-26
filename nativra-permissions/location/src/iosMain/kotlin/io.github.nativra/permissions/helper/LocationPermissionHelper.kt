@@ -6,9 +6,14 @@ package io.github.nativra.permissions.helper
 import io.github.nativra.permissions.*
 
 import platform.CoreLocation.*
+import platform.Foundation.NSBundle
 import platform.Foundation.NSTimer
 import platform.UIKit.UIDevice
 import platform.darwin.NSObject
+
+internal fun foregroundLocationUsageDescriptionConfigured(
+    bundle: NSBundle = NSBundle.mainBundle,
+): Boolean = hasUsageDescription("NSLocationWhenInUseUsageDescription", bundle = bundle)
 
 internal class LocationPermissionHelper(
     private val createManager: () -> LocationPermissionManager = { NativeLocationPermissionManager() },
@@ -19,6 +24,7 @@ internal class LocationPermissionHelper(
         val cancel: () -> Unit = { timer.invalidate() }
         cancel
     },
+    private val isConfigured: () -> Boolean = ::foregroundLocationUsageDescriptionConfigured,
 ) : PermissionSnapshotHelper, PermissionLifecycleHelper {
     private var manager: LocationPermissionManager? = null
     private var managerDelegate: LocationManagerDelegate? = null
@@ -46,6 +52,10 @@ internal class LocationPermissionHelper(
                         PermissionRequestability.Requestable, PermissionRequestability.Unknown,
                     )
                 ) {
+                    if (!isConfigured()) {
+                        complete(request, false, PermissionRequestOutcome.ConfigurationError)
+                        return@dispatch
+                    }
                     val cancelTimeout = scheduleTimeout {
                         dispatch timeout@ {
                             if (disposed || pendingRequest !== request) return@timeout
@@ -87,7 +97,7 @@ internal class LocationPermissionHelper(
             if (disposed) return@dispatch
             val current = getManager()
             val snapshot = snapshot(current, current.authorizationStatus())
-            onResult(snapshot.copy(details = snapshot.details.copy(lastRequest = outcome)))
+            onResult(snapshot.withOutcome(outcome))
         }
     }
 

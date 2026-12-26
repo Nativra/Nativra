@@ -18,12 +18,14 @@ import androidx.compose.runtime.AbstractApplier
 import androidx.compose.runtime.Composition
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Recomposer
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -228,22 +230,33 @@ class AndroidBackgroundLocationTest {
             shadowOf(activity.application).grantPermissions(ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION)
             lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
             val fine = state.permissions.last()
+            awaitCondition { fine.details.locationServicesEnabled == false }
             assertTrue(fine.status.isGranted)
             assertEquals(false, fine.details.locationServicesEnabled)
             assertEquals(emptyList(), fine.details.missingManifestPermissions)
             lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
             Settings.Secure.putInt(activity.contentResolver, Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_HIGH_ACCURACY)
             lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+            awaitCondition { fine.details.locationServicesEnabled == true }
             assertEquals(true, fine.details.locationServicesEnabled)
             assertTrue(results.isEmpty())
         }
+    }
+
+    private suspend fun awaitCondition(maxAttempts: Int = 200, condition: () -> Boolean) {
+        repeat(maxAttempts) {
+            Snapshot.sendApplyNotifications()
+            if (condition()) return
+            delay(5)
+        }
+        Snapshot.sendApplyNotifications()
     }
 
     private fun withBatch(
         targetSdk: Int = 34,
         permissions: List<Permission> = listOf(Permission.BackgroundLocation, Permission.FineLocation),
         declared: Array<String> = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_BACKGROUND_LOCATION),
-        verify: (
+        verify: suspend (
             MultiplePermissionsState, RecordingRegistry, Activity, LifecycleRegistry,
             MutableList<Map<Permission, Boolean>>, () -> Unit,
         ) -> Unit,
@@ -277,6 +290,10 @@ class AndroidBackgroundLocationTest {
                         permissions, results::add,
                     )
                 }
+            }
+            // Allow the off-main PackageManager/LocationManager observation on Dispatchers.IO to finish.
+            awaitCondition {
+                state.permissions.all { it.details.locationServicesEnabled != null }
             }
             verify(state, registry, activity, owner.lifecycle, results, composition::dispose)
         } finally {

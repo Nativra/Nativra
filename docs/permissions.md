@@ -528,8 +528,8 @@ To request bluetooth permissions, use `Permission.BluetoothLe`, `Permission.Blue
 Add the following permissions to your `AndroidManifest.xml` file:
 
 ```xml
-<!-- For Bluetooth LE -->
-<uses-permission android:name="android.permission.BLUETOOTH" />
+<!-- For legacy Bluetooth LE (Android 11 and earlier) -->
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
 <!-- For Bluetooth Scan (Android 12+) -->
 <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
 <!-- For Bluetooth Connect (Android 12+) -->
@@ -537,6 +537,11 @@ Add the following permissions to your `AndroidManifest.xml` file:
 <!-- For Bluetooth Advertise (Android 12+) -->
 <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
 ```
+
+On Android 12 (API 31) and later, `Permission.BluetoothLe` reports `Granted`
+with `PermissionAvailability.NotRequired` and never launches legacy
+`Manifest.permission.BLUETOOTH`; request `BluetoothScan`, `BluetoothConnect`,
+and/or `BluetoothAdvertise` on API 31+.
 
 #### iOS
 
@@ -679,12 +684,35 @@ See the limitations and error/timeout distinctions below before using this probe
   delegate until completion/disposal; unresolved authorization times out at 60
   seconds without pretending the user denied it. The passive class authorization
   API requires iOS 13.1+. Powered-off hardware is distinct from permission denial.
+- **iOS `Info.plist` fail-closed pre-checks:** Before invoking a native Apple TCC
+  prompt on an undetermined permission, Nativra verifies that the host bundle
+  declares a nonblank localized usage-description string (via
+  `NSBundle.objectForInfoDictionaryKey`) for Camera (`NSCameraUsageDescription`),
+  Microphone (`NSMicrophoneUsageDescription`), Gallery
+  (`NSPhotoLibraryUsageDescription`), Contacts (`NSContactsUsageDescription`),
+  Bluetooth (`NSBluetoothAlwaysUsageDescription`), Foreground Location
+  (`NSLocationWhenInUseUsageDescription`), Background Location (both
+  `NSLocationWhenInUseUsageDescription` and
+  `NSLocationAlwaysAndWhenInUseUsageDescription`), Calendar (mode-specific
+  EventKit keys), and Local Network (`NSLocalNetworkUsageDescription` +
+  `NSBonjourServices` containing `_lnp._tcp`). Missing keys fail closed with
+  `onPermissionResult(false)` and `PermissionRequestOutcome.ConfigurationError`
+  without invoking the native API or triggering a TCC `SIGABRT`; passive status
+  reads never require `Info.plist` keys.
 - The historical iOS `WifiAccessState`, `WifiChangeState`, and `WifiNearbyDevices`
-  names are compatibility aliases for a **local-network Bonjour probe**, not
-  permission to configure Wi-Fi, read the SSID, or scan Wi-Fi networks. See
-  `details.capability = "local-network-probe"`. This is a bounded heuristic, not a
-  documented passive authorization-query API. A successful publication only
-  observes that probe; physical-device verification is still required.
+  names are compatibility aliases for a **`Network.framework` (`nw_browser` +
+  `nw_listener`) local-network Bonjour probe**, not permission to configure
+  Wi-Fi, read the SSID, or scan Wi-Fi networks. See
+  `details.capability = "local-network-probe"`. Apple provides no passive
+  read-only Local Network authorization query API (see Apple TN3179): any
+  `NWBrowser`/`NWListener` invocation triggers the OS privacy gate. Therefore
+  passive reads and resume refreshes never start `nw_browser` or `nw_listener`.
+  During an explicit active-app request, discovering our own probe service maps
+  to `Granted`, while DNS `kDNSServiceErr_PolicyDenied` (`-65570`) from
+  `Network.framework` immediately cancels the probe and reports
+  `PermissionRequestOutcome.Denied` (`PermissionRequestability.SettingsOnly`,
+  `PermissionAccess.None`). Physical-device verification is still required
+  because the iOS Simulator does not enforce Local Network privacy prompts.
 
 For that explicit iOS local-network probe, declare **both**:
 

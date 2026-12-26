@@ -7,6 +7,7 @@ internal actual fun registerBluetoothLePermission(permission: Permission) {
         permission,
         AndroidPermissionMapping(
             permissionString = Manifest.permission.BLUETOOTH,
+            maxSdkVersion = 30,
         ),
     )
 }
