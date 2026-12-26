@@ -90,11 +90,11 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
                 ui.action("pointer.click", {"x": cx, "y": cy})
                 time.sleep(0.6)
                 ui.action("text.insert", {"text": "Tab"})
-                time.sleep(0.8)
+                time.sleep(1.2)
                 capture(ui, out_dir, "00b-home-search-typed", record)
                 try:
-                    tour.click_first(ui, ["Cancel", "Clear"])
-                    time.sleep(0.6)
+                    tour.click_first(ui, ["Close", "Cancel", "Clear"])
+                    time.sleep(0.8)
                 except Exception:
                     pass
         tour.scroll_list(ui, 30)
