@@ -43,6 +43,9 @@ env:
   GIT_CONFIG_VALUE_0: 'false'
   GIT_CONFIG_KEY_1: core.longpaths
   GIT_CONFIG_VALUE_1: 'true'
+  GRADLE_OPTS: >-
+    -Dorg.gradle.internal.repository.max.retries=10
+    -Dorg.gradle.internal.repository.initial.backoff=5000
   LANE: ${{ inputs.lane }}
   ANDROID_FOCUS_FILTER: ${{ inputs.android_focus_filter }}
   IOS_TARGET_FILTER: ${{ inputs.ios_target_filter }}
