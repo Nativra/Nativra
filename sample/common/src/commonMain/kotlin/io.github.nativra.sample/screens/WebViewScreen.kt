@@ -13,7 +13,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -197,10 +196,6 @@ fun WebViewScreen(
                 title = {
                     Text(
                         text = pageTitle,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                        ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -228,7 +223,7 @@ fun WebViewScreen(
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Text(
-                text = "$loading · errors ${state.errorsForCurrentRequest.size} · back ${navigator.canGoBack} · $cookieStatus",
+                text = "$loading · errors ${state.errorsForCurrentRequest.size} · ${if (navigator.canGoBack) "can go back" else "root"} · $cookieStatus",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,

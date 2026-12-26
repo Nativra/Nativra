@@ -67,7 +67,10 @@ internal fun PhysicalDeviceHarness(
                 Text(status, Modifier.fillMaxWidth().padding(12.dp).testTag("physical.status"))
             }
             Text(session.platform, style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = { showSetup = !showSetup }) {
+            TextButton(
+                onClick = { showSetup = !showSetup },
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+            ) {
                 Text(if (showSetup) "Hide setup instructions" else "Show setup instructions")
             }
             AnimatedVisibility(visible = showSetup) {

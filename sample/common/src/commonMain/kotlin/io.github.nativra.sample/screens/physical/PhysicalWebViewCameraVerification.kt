@@ -115,8 +115,9 @@ private fun CameraWebViewOwner(
                 val value = result ?: "No JS result (page not ready, unsupported bridge or evaluation failed)"
                 if (lastReadout != value) {
                     lastReadout = value
+                    val readable = summarizeCameraJsReadout(value)
                     session.event("javascript", "owner=$owner $value")
-                    setStatus(value.take(1200))
+                    setStatus(readable)
                 }
             }
         }
@@ -142,5 +143,57 @@ private fun CameraWebViewOwner(
         onDispose = { onDisposed(); if (generation == session.generation) session.event("webview", "Disposed owner=$owner") },
     )
     OutlinedButton(onClick = { navigator.reload(); session.event("navigation", "Reload owner=$owner") }) { Text("Reload diagnostic page") }
-    Text("JS status/error callback: ${lastReadout ?: "Waiting for document / JS callback"}", style = MaterialTheme.typography.bodySmall)
+    Text("JS status/error callback: ${lastReadout?.let(::summarizeCameraJsReadout) ?: "Waiting for document / JS callback"}", style = MaterialTheme.typography.bodySmall)
+}
+
+internal fun summarizeCameraJsReadout(raw: String): String {
+    val unescaped = unwrapEvaluatedJsonString(raw)
+    if (!unescaped.startsWith("{")) return unescaped.take(300)
+    val error = Regex(""""error"\s*:\s*"([^"]*)"""").find(unescaped)?.groupValues?.get(1)
+    val secure = Regex(""""secureContext"\s*:\s*(true|false)""").find(unescaped)?.groupValues?.get(1)?.toBooleanStrictOrNull()
+    val media = Regex(""""getUserMediaAvailable"\s*:\s*(true|false)""").find(unescaped)?.groupValues?.get(1)?.toBooleanStrictOrNull()
+    val sequence = Regex(""""sequence"\s*:\s*(\d+)""").find(unescaped)?.groupValues?.get(1)?.toIntOrNull()
+    val lastKind = Regex(""""kind"\s*:\s*"([^"]*)"""").findAll(unescaped).lastOrNull()?.groupValues?.get(1)
+    val parts = buildList {
+        if (!error.isNullOrBlank()) add("Diagnostic panel: $error")
+        if (secure != null) add("Secure context: ${if (secure) "Yes" else "No"}")
+        if (media != null) add("getUserMedia: ${if (media) "Available" else "Unavailable"}")
+        if (sequence != null) {
+            val suffix = if (!lastKind.isNullOrBlank()) " ($lastKind)" else ""
+            add("$sequence ${if (sequence == 1) "event" else "events"}$suffix")
+        }
+    }
+    return if (parts.isNotEmpty()) parts.joinToString(" · ") else unescaped.take(300)
+}
+
+private fun unwrapEvaluatedJsonString(raw: String): String {
+    val trimmed = raw.trim()
+    if (trimmed.length >= 2 && trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+        val inner = trimmed.substring(1, trimmed.length - 1)
+        val out = StringBuilder(inner.length)
+        var i = 0
+        while (i < inner.length) {
+            val ch = inner[i]
+            if (ch == '\\' && i + 1 < inner.length) {
+                when (val next = inner[i + 1]) {
+                    '"' -> out.append('"')
+                    '\\' -> out.append('\\')
+                    '/' -> out.append('/')
+                    'n' -> out.append('\n')
+                    'r' -> out.append('\r')
+                    't' -> out.append('\t')
+                    else -> {
+                        out.append('\\')
+                        out.append(next)
+                    }
+                }
+                i += 2
+            } else {
+                out.append(ch)
+                i++
+            }
+        }
+        return out.toString().trim()
+    }
+    return trimmed
 }

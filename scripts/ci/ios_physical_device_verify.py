@@ -219,7 +219,7 @@ def verify_physical_camera_80(ui, out_dir: Path, record: dict, details: dict) ->
     details["viewfinder_texts"] = visible_texts(tree_cam)[:25]
 
     # If the native camera permission prompt happened to appear (e.g. after reinstall), approve at iOS 27 Allow coords
-    if any("Permission: Denied" in t for t in details["viewfinder_texts"]):
+    if any(("Permission: Denied" in t or "Permission: Not granted" in t) for t in details["viewfinder_texts"]):
         details["camera_allow_tap"] = tap_ios27_standard_allow(ui)
         time.sleep(3.0)
         tree_cam = capture(ui, out_dir, "02c2-camera-live-viewfinder-post-allow", record)

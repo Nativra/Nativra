@@ -179,7 +179,7 @@ fun CameraPickerScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Permission: ${cameraPermissionState.status}",
+                        text = "Permission: ${formatPermissionStatus(cameraPermissionState.status)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
