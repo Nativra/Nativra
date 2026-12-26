@@ -260,6 +260,8 @@ jobs:
       - name: Generate and round-trip verify BCV ABI dumps for all 23 publishable modules
         if: inputs.lane == 'abi-dump'
         run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends libgtk-3-dev libwayland-dev pkg-config
           mkdir -p build/platform-acceptance
           python3 scripts/ci/run_platform_acceptance_lane.py abi-dump
       - name: Summarize JUnit reports
