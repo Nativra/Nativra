@@ -251,7 +251,8 @@ jobs:
             xvfb-run -a -s "-screen 0 1280x800x24" python3 scripts/ci/run_platform_acceptance_lane.py "$LANE"
           else
             if [[ "$LANE" == "macos-desktop-and-appkit" && "$(uname -s)" == "Linux" ]]; then
-              rustup target add --toolchain 1.98.0 aarch64-apple-darwin x86_64-apple-darwin
+              rust_channel="$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml","rb"))["toolchain"]["channel"])')"
+              rustup target add --toolchain "$rust_channel" aarch64-apple-darwin x86_64-apple-darwin
             fi
             if [[ -n "${VCToolsInstallDir:-}" && "$(uname -s)" == MINGW* ]]; then
               vc_bin="$(cygpath -u "${VCToolsInstallDir}bin\\Hostx64\\x64")"

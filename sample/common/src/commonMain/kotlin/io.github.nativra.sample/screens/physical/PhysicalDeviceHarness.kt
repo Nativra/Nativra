@@ -110,7 +110,11 @@ internal fun PhysicalDeviceHarness(
             }
             key(session.generation) { content() }
             HorizontalDivider()
-            TextButton(onClick = { showDiagnostics = !showDiagnostics }) {
+            TextButton(
+                onClick = { showDiagnostics = !showDiagnostics },
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+                modifier = Modifier.testTag("physical.toggle-diagnostics"),
+            ) {
                 val count = session.events.size
                 Text(if (showDiagnostics) "Hide diagnostic report & log ($count events)" else "Show diagnostic report & log ($count events)")
             }

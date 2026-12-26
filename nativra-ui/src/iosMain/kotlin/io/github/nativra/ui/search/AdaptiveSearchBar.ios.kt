@@ -250,7 +250,7 @@ internal class NativeSearchBarManager {
 
         val textField = searchBar.searchTextField
         if (query != lastAppliedComposeQuery) {
-            val matchedIndex = pendingEmittedQueries.indexOfFirst { it == query }
+            val matchedIndex = pendingEmittedQueries.indexOfLast { it == query }
             if (matchedIndex >= 0) {
                 repeat(matchedIndex + 1) { pendingEmittedQueries.removeFirst() }
                 if (pendingEmittedQueries.isEmpty() && (searchBar.text ?: "") != query && textField.markedTextRange == null) {
@@ -264,6 +264,8 @@ internal class NativeSearchBarManager {
                 }
                 lastAppliedComposeQuery = query
             }
+        } else if ((searchBar.text ?: "") == query && pendingEmittedQueries.lastOrNull() == query) {
+            pendingEmittedQueries.clear()
         }
         if (searchBar.placeholder != placeholder) {
             searchBar.placeholder = placeholder
