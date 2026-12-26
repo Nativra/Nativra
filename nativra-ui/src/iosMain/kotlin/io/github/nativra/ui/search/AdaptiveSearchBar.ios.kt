@@ -167,6 +167,10 @@ internal class NativeSearchBarManager {
     private var disposed = false
     private var isEditing = false
     private var lastAppliedComposeQuery: String? = null
+    private var lastEnabled: Boolean? = null
+    private var lastShowCancelButton: Boolean? = null
+    private var lastIsDark: Boolean? = null
+    private var lastLayoutDirection: LayoutDirection? = null
     private val pendingEmittedQueries = ArrayDeque<String>()
     var onQueryChange: (String) -> Unit = {}
     var onSearch: (String) -> Unit = {}
@@ -249,18 +253,21 @@ internal class NativeSearchBarManager {
         this.showCancelButton = showCancelButton
 
         val textField = searchBar.searchTextField
+        var externalQueryUpdated = false
         if (query != lastAppliedComposeQuery) {
             val matchedIndex = pendingEmittedQueries.indexOfLast { it == query }
             if (matchedIndex >= 0) {
                 repeat(matchedIndex + 1) { pendingEmittedQueries.removeFirst() }
                 if (pendingEmittedQueries.isEmpty() && (searchBar.text ?: "") != query && textField.markedTextRange == null) {
                     searchBar.text = query
+                    externalQueryUpdated = true
                 }
                 lastAppliedComposeQuery = query
             } else if (textField.markedTextRange == null) {
                 pendingEmittedQueries.clear()
                 if ((searchBar.text ?: "") != query) {
                     searchBar.text = query
+                    externalQueryUpdated = true
                 }
                 lastAppliedComposeQuery = query
             }
@@ -279,29 +286,44 @@ internal class NativeSearchBarManager {
             textField.accessibilityLabel = effectiveLabel
         }
 
-        searchBar.userInteractionEnabled = enabled
-        textField.enabled = enabled
-        searchBar.alpha = if (enabled) 1.0 else 0.45
-        if (!enabled) {
-            if (isEditing || textField.isFirstResponder()) {
-                isEditing = false
-                searchBar.resignFirstResponder()
+        val enabledChanged = lastEnabled != enabled
+        val showCancelChanged = lastShowCancelButton != showCancelButton
+        if (enabledChanged) {
+            lastEnabled = enabled
+            searchBar.userInteractionEnabled = enabled
+            textField.enabled = enabled
+            searchBar.alpha = if (enabled) 1.0 else 0.45
+            if (!enabled) {
+                if (isEditing || textField.isFirstResponder()) {
+                    isEditing = false
+                    searchBar.resignFirstResponder()
+                }
+                searchBar.setShowsCancelButton(false, animated = false)
             }
-            searchBar.setShowsCancelButton(false, animated = false)
-        } else {
+        }
+        if (showCancelChanged) {
+            lastShowCancelButton = showCancelButton
+        }
+        if (enabled && (enabledChanged || showCancelChanged || externalQueryUpdated)) {
             updateCancelVisibility(text = searchBar.text ?: "", animated = false)
         }
 
-        val accent = if (isDark) Color(0xFF6AB2FF) else Color(0xFF0055D4)
-        searchBar.tintColor = accent.toUIColor()
-        searchBar.applyTheme(isDark)
-        host.applyTheme(isDark)
-        searchBar.applyLayoutDirection(layoutDirection)
-        textField.applyLayoutDirection(layoutDirection)
-        textField.textAlignment = if (layoutDirection == LayoutDirection.Rtl) {
-            NSTextAlignmentRight
-        } else {
-            NSTextAlignmentNatural
+        if (lastIsDark != isDark) {
+            lastIsDark = isDark
+            val accent = if (isDark) Color(0xFF6AB2FF) else Color(0xFF0055D4)
+            searchBar.tintColor = accent.toUIColor()
+            searchBar.applyTheme(isDark)
+            host.applyTheme(isDark)
+        }
+        if (lastLayoutDirection != layoutDirection) {
+            lastLayoutDirection = layoutDirection
+            searchBar.applyLayoutDirection(layoutDirection)
+            textField.applyLayoutDirection(layoutDirection)
+            textField.textAlignment = if (layoutDirection == LayoutDirection.Rtl) {
+                NSTextAlignmentRight
+            } else {
+                NSTextAlignmentNatural
+            }
         }
     }
 

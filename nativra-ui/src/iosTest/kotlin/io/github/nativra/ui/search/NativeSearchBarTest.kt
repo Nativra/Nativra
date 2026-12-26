@@ -75,19 +75,30 @@ class NativeSearchBarTest {
             assertTrue(bar.searchTextField.enabled)
 
             val delegate = assertNotNull(bar.delegate)
+            delegate.searchBarTextDidBeginEditing(bar)
             bar.text = "Tab"
             delegate.searchBar(bar, textDidChange = "Tab")
             assertEquals("Tab", query.value)
-            delegate.searchBarSearchButtonClicked(bar)
+            assertTrue(bar.showsCancelButton)
+            bar
+        }
+
+        // Trigger a parent recomposition while editing (mirrors imePadding frames)
+        // and verify text and cancel-button state stay intact without clobbering UIKit.
+        waitForIdle()
+        runOnIdle {
+            assertEquals("Tab", searchBar.text)
+            assertTrue(searchBar.showsCancelButton)
+            val delegate = assertNotNull(searchBar.delegate)
+            delegate.searchBarSearchButtonClicked(searchBar)
             assertEquals(listOf("Tab"), submitted)
-            delegate.searchBarCancelButtonClicked(bar)
+            delegate.searchBarCancelButtonClicked(searchBar)
             assertEquals("", query.value)
             assertEquals(1, cancelCalls)
 
             enabled.value = false
             dark.value = true
             rtl.value = true
-            bar
         }
 
         waitForIdle()

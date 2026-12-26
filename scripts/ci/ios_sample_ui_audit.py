@@ -88,20 +88,32 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
                 cx = int(bounds["x"] + bounds["width"] / 2)
                 cy = int(bounds["y"] + bounds["height"] / 2)
                 ui.action("pointer.click", {"x": cx, "y": cy})
-                time.sleep(0.6)
+                # Wait for cold iOS keyboard/search editing activation before inserting text.
+                if platform == "ios":
+                    tour.soft_find(ui, {"label": "Close"}, timeout_ms=4000)
+                    time.sleep(1.0)
+                else:
+                    time.sleep(0.6)
                 ui.action("text.insert", {"text": "Tab"})
-                time.sleep(1.2)
+                tour.find(ui, {"text_contains": "2 component screens"}, timeout_ms=6000)
                 capture(ui, out_dir, "00b-home-search-typed", record)
                 try:
                     tour.click_first(ui, ["Close", "Cancel", "Clear"])
-                    time.sleep(0.8)
+                    tour.find(ui, {"text_contains": "33 component screens"}, timeout_ms=5000)
                 except Exception:
                     pass
+                record["checks"].append({"id": "home-search-check", "status": "passed"})
         tour.scroll_list(ui, 30)
         capture(ui, out_dir, "00c-home-scrolled", record)
         tour.scroll_to_top(ui)
     except Exception as exc:  # noqa: BLE001
         record["checks"].append({"id": "home-search-check", "status": "failed", "error": repr(exc)})
+        try:
+            tour.click_first(ui, ["Close", "Cancel", "Clear"])
+            time.sleep(0.8)
+        except Exception:
+            pass
+        tour.scroll_to_top(ui)
 
     # Open Component Showcase banner
     tour.click_text(ui, "Component Showcase")
@@ -174,9 +186,11 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
             if b and b.get("y", 9999) < int(height * 0.48):
                 break
             if platform == "ios":
+                # Swipe along the right margin outside the centered UIDatePicker wheel
+                # so scrolling never spins the minute drum incidentally.
                 ui.action("pointer.swipe", {
-                    "x": width // 2, "y": int(height * 0.72),
-                    "end_x": width // 2, "end_y": int(height * 0.30),
+                    "x": width - 24, "y": int(height * 0.72),
+                    "end_x": width - 24, "end_y": int(height * 0.30),
                     "duration_ms": 420,
                 })
             else:
@@ -271,8 +285,21 @@ def run_extra_screens(ui, out_dir: Path, record: dict, platform: str = "ios") ->
     print("=== Auditing Adaptive Tabs, Search, Determinate Progress & Extra Sample Screens ===", flush=True)
     # Audit Adaptive Tabs & Search (resting + interacted + scrolled top-shadow)
     try:
-        tour.open_screen(ui, "Adaptive Tabs & Search", use_search=(platform == "android"))
-        tour.find(ui, {"text_contains": "Pending"}, timeout_ms=8000)
+        opened = False
+        last_err = None
+        for attempt in range(2):
+            time.sleep(0.8)
+            tour.open_screen(ui, "Adaptive Tabs & Search", use_search=(platform == "android"))
+            try:
+                tour.find(ui, {"text_contains": "Selected: Pending"}, timeout_ms=8000)
+                opened = True
+                break
+            except Exception as marker_exc:  # noqa: BLE001
+                last_err = marker_exc
+                if attempt == 0:
+                    tour.back(ui, platform)
+        if not opened:
+            raise RuntimeError(f"Expected marker 'Selected: Pending' not visible on 'Adaptive Tabs & Search': {last_err}")
         capture(ui, out_dir, "extra-tabs-resting", record)
         try:
             tour.click_text(ui, "In progress")
