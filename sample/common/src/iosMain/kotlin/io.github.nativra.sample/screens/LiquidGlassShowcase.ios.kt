@@ -67,7 +67,7 @@ actual fun LiquidGlassShowcaseContent() {
     var slider by remember { mutableFloatStateOf(0.45f) }
     val policy = rememberLiquidGlassEffectsPolicy()
     val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val cardBackdrop = if (policy.usesBackdrop) rememberLayerBackdrop() else null
+    val cardBackdrop = if (!policy.reducedTransparency) rememberLayerBackdrop() else null
     val cardGradient = if (isDarkSurface) {
         Brush.linearGradient(listOf(Color(0xFF1F2B4D), Color(0xFF2B2246), Color(0xFF183642)))
     } else {
