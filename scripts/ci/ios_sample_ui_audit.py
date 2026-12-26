@@ -247,6 +247,25 @@ def run_showcase_audit(ui, out_dir: Path, record: dict, platform: str = "ios") -
         except Exception:
             pass
 
+    # Capture standalone Liquid Glass screen in both Light & Dark Mode (#198)
+    if platform == "ios":
+        try:
+            tour.open_screen(ui, "Liquid Glass", use_search=False)
+            tour.find(ui, {"text_contains": "LiquidGlassButton"}, timeout_ms=8000)
+            capture(ui, out_dir, "10-liquid-glass-top", record)
+            tour.scroll_list(ui, 30)
+            capture(ui, out_dir, "10b-liquid-glass-scrolled", record)
+            tour.back(ui, platform)
+            record["checks"].append({"id": "showcase-liquid-glass-screen", "status": "passed"})
+        except Exception as exc:  # noqa: BLE001
+            record["checks"].append({"id": "showcase-liquid-glass-screen", "status": "failed", "error": repr(exc)})
+            record["errors"].append({"screen": "Liquid Glass", "error": repr(exc)})
+            try:
+                ui.action("app.restart", {"id": tour.APP_ID})
+                tour.find(ui, {"text_contains": "component screens"}, timeout_ms=15000)
+            except Exception:
+                pass
+
 
 def run_extra_screens(ui, out_dir: Path, record: dict, platform: str = "ios") -> None:
     print("=== Auditing Adaptive Tabs, Search, Determinate Progress & Extra Sample Screens ===", flush=True)

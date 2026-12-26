@@ -296,7 +296,7 @@ internal class DropDownMenuButton : UIButton(frame = CGRectMake(0.0, 0.0, 0.0, 0
  * after UIMenu's context-menu portal window finishes dismissing, preventing stale frames
  * even when the dropdown was disposed during navigation or expanded=false updates.
  */
-private fun kickstartComposeMetalPresentation(hostWindow: UIWindow?) {
+internal fun kickstartComposeMetalPresentation(hostWindow: UIWindow?) {
     val rootView = hostWindow?.rootViewController?.viewIfLoaded ?: return
     rootView.setNeedsLayout()
     rootView.setNeedsDisplay()

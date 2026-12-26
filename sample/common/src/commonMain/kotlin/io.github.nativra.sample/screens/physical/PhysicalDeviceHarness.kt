@@ -3,6 +3,7 @@
 
 package io.github.nativra.sample.screens.physical
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -52,6 +53,8 @@ internal fun PhysicalDeviceHarness(
     val share = rememberShareLauncher { session.event("share", "$it (presentation is not delivery confirmation)") }
     var exportJson by remember { mutableStateOf(true) }
     var resetConfirmation by remember { mutableStateOf(false) }
+    var showSetup by remember { mutableStateOf(false) }
+    var showDiagnostics by remember { mutableStateOf(false) }
     ObservePhysicalLifecycle { session.event("lifecycle", it) }
     LaunchedEffect(session) { session.event("environment", session.platform) }
     SampleScreenScaffold(title = session.title, navigateBack = navigateBack) { padding ->
@@ -64,8 +67,19 @@ internal fun PhysicalDeviceHarness(
                 Text(status, Modifier.fillMaxWidth().padding(12.dp).testTag("physical.status"))
             }
             Text(session.platform, style = MaterialTheme.typography.bodySmall)
-            SelectionContainer { Text(setup) }
-            Text("Results are tester observations, not automatic issue acceptance. Export before leaving this screen; session state is held in memory. Reset does not reset OS permission decisions.")
+            TextButton(onClick = { showSetup = !showSetup }) {
+                Text(if (showSetup) "Hide setup instructions" else "Show setup instructions")
+            }
+            AnimatedVisibility(visible = showSetup) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SelectionContainer { Text(setup, style = MaterialTheme.typography.bodySmall) }
+                    Text(
+                        "Results are tester observations, not automatic issue acceptance. Export before leaving this screen; session state is held in memory. Reset does not reset OS permission decisions.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             Row {
                 Checkbox(
                     checked = session.hardwareConfirmed,
@@ -93,30 +107,38 @@ internal fun PhysicalDeviceHarness(
             }
             key(session.generation) { content() }
             HorizontalDivider()
-            Text("Diagnostic report", style = MaterialTheme.typography.titleMedium)
-            Row {
-                FilterChip(selected = exportJson, onClick = { exportJson = true }, label = { Text("JSON") })
-                Spacer(Modifier.width(8.dp))
-                FilterChip(selected = !exportJson, onClick = { exportJson = false }, label = { Text("Markdown") })
+            TextButton(onClick = { showDiagnostics = !showDiagnostics }) {
+                val count = session.events.size
+                Text(if (showDiagnostics) "Hide diagnostic report & log ($count events)" else "Show diagnostic report & log ($count events)")
             }
-            fun report() = if (exportJson) session.json() else session.markdown()
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = {
-                    try { saver.launch(report().encodeToByteArray(), "physical-issue-${session.issue}", if (exportJson) "json" else "md") }
-                    catch (error: Exception) { session.event("export-error", error.message ?: "Save failed") }
-                }) { Text("Save") }
-                OutlinedButton(onClick = {
-                    try { share.launch(ShareContent.Text(report(), "Physical issue #${session.issue}")) }
-                    catch (error: Exception) { session.event("share-error", error.message ?: "Share failed") }
-                }) { Text("Share") }
-                OutlinedButton(onClick = {
-                    try { clipboard.setText(AnnotatedString(report())); session.event("clipboard", "Report copied") }
-                    catch (error: Exception) { session.event("clipboard-error", error.message ?: "Copy failed") }
-                }) { Text("Copy") }
-            }
-            Text("Chronological diagnostic log (${session.droppedEvents} older entries dropped)", style = MaterialTheme.typography.titleMedium)
-            SelectionContainer {
-                Text(session.events.joinToString("\n") { "${it.sequence}. ${it.timestamp} [${it.kind}] ${it.message}" }.ifEmpty { "No events yet" }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("physical.log"))
+            AnimatedVisibility(visible = showDiagnostics) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Diagnostic report", style = MaterialTheme.typography.titleMedium)
+                    Row {
+                        FilterChip(selected = exportJson, onClick = { exportJson = true }, label = { Text("JSON") })
+                        Spacer(Modifier.width(8.dp))
+                        FilterChip(selected = !exportJson, onClick = { exportJson = false }, label = { Text("Markdown") })
+                    }
+                    fun report() = if (exportJson) session.json() else session.markdown()
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            try { saver.launch(report().encodeToByteArray(), "physical-issue-${session.issue}", if (exportJson) "json" else "md") }
+                            catch (error: Exception) { session.event("export-error", error.message ?: "Save failed") }
+                        }) { Text("Save") }
+                        OutlinedButton(onClick = {
+                            try { share.launch(ShareContent.Text(report(), "Physical issue #${session.issue}")) }
+                            catch (error: Exception) { session.event("share-error", error.message ?: "Share failed") }
+                        }) { Text("Share") }
+                        OutlinedButton(onClick = {
+                            try { clipboard.setText(AnnotatedString(report())); session.event("clipboard", "Report copied") }
+                            catch (error: Exception) { session.event("clipboard-error", error.message ?: "Copy failed") }
+                        }) { Text("Copy") }
+                    }
+                    Text("Chronological diagnostic log (${session.droppedEvents} older entries dropped)", style = MaterialTheme.typography.titleMedium)
+                    SelectionContainer {
+                        Text(session.events.joinToString("\n") { "${it.sequence}. ${it.timestamp} [${it.kind}] ${it.message}" }.ifEmpty { "No events yet" }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("physical.log"))
+                    }
+                }
             }
         }
     }

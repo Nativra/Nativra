@@ -755,11 +755,15 @@ def check_camera_permission(ui, _platform):
     time.sleep(0.4)
     tap_bounds(ui, deny_bounds)
 
-    def row_with(expected):
+    def row_with_any(expected_values):
         current = camera_permission_row(ui)
-        return current if current and expected in current[1] else None
+        return current if current and any(v in current[1] for v in expected_values) else None
 
-    denied = wait_for(lambda: row_with("Status: Denied(shouldShowRationale=true)"), timeout_ms=4000)
+    def row_with(expected):
+        return row_with_any((expected,))
+
+    rationale_labels = ("Status: Denied (rationale recommended)", "Status: Denied(shouldShowRationale=true)")
+    denied = wait_for(lambda: row_with_any(rationale_labels), timeout_ms=4000)
     if not denied:
         try:
             retry_deny = android_control(ui, ANDROID_PERMISSION_OWNERS, {"Don't allow", "Don’t allow"},
@@ -767,7 +771,7 @@ def check_camera_permission(ui, _platform):
             tap_bounds(ui, retry_deny)
         except AssertionError:
             pass
-        denied = wait_for(lambda: row_with("Status: Denied(shouldShowRationale=true)"), timeout_ms=8000)
+        denied = wait_for(lambda: row_with_any(rationale_labels), timeout_ms=8000)
     if not denied:
         raise AssertionError("Camera denial did not expose the OS rationale state")
     tap_bounds(ui, denied[0])

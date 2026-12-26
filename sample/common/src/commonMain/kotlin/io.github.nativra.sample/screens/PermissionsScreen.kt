@@ -31,6 +31,7 @@ import io.github.nativra.permissions.FineLocation
 import io.github.nativra.permissions.Gallery
 import io.github.nativra.permissions.Notification
 import io.github.nativra.permissions.Permission
+import io.github.nativra.permissions.PermissionStatus
 import io.github.nativra.permissions.ReadAudio
 import io.github.nativra.permissions.ReadCalendar
 import io.github.nativra.permissions.ReadContacts
@@ -125,7 +126,7 @@ private fun MultiplePermissionsItem(permissions: List<Permission>) {
     Spacer(modifier = Modifier.height(16.dp))
 
     Text(
-        text = "Multiple: ${permissions.joinToString { it.name }}",
+        text = "Multiple: ${permissions.joinToString { formatPermissionLabel(it) }}",
     )
 
     Text(
@@ -137,7 +138,7 @@ private fun MultiplePermissionsItem(permissions: List<Permission>) {
     )
 
     Text(
-        text = "Revoked permissions: ${multiplePermissionsState.revokedPermissions.joinToString { it.permission.name }}",
+        text = "Revoked permissions: ${multiplePermissionsState.revokedPermissions.joinToString { formatPermissionLabel(it.permission) }}",
     )
 
     Spacer(modifier = Modifier.height(10.dp))
@@ -165,7 +166,7 @@ private fun PermissionItem(permission: Permission) {
     Spacer(modifier = Modifier.height(16.dp))
 
     Text(
-        text = permission.name,
+        text = formatPermissionLabel(permission),
     )
 
     Text(
@@ -173,7 +174,7 @@ private fun PermissionItem(permission: Permission) {
     )
 
     Text(
-        text = "Status: ${permissionState.status}",
+        text = "Status: ${formatPermissionStatus(permissionState.status)}",
     )
 
     LaunchedEffect(permissionState.status) {
@@ -225,4 +226,42 @@ private fun PermissionItem(permission: Permission) {
 
 
     HorizontalDivider()
+}
+
+internal fun formatPermissionLabel(permission: Permission): String = when (permission.name) {
+    "Camera" -> "Camera"
+    "Gallery" -> "Gallery"
+    "ReadStorage" -> "Read Storage"
+    "WriteStorage" -> "Write Storage"
+    "ReadImage" -> "Read Images"
+    "ReadVideo" -> "Read Videos"
+    "ReadAudio" -> "Read Audio"
+    "FineLocation" -> "Fine Location"
+    "CoarseLocation" -> "Coarse Location"
+    "BackgroundLocation" -> "Background Location"
+    "Notification" -> "Notifications"
+    "RemoteNotification" -> "Remote Notifications"
+    "RecordAudio" -> "Record Audio"
+    "BluetoothLe" -> "Bluetooth LE"
+    "BluetoothScan" -> "Bluetooth Scan"
+    "BluetoothConnect" -> "Bluetooth Connect"
+    "BluetoothAdvertise" -> "Bluetooth Advertise"
+    "ReadContacts" -> "Read Contacts"
+    "WriteContacts" -> "Write Contacts"
+    "ReadCalendar" -> "Read Calendar"
+    "WriteCalendar" -> "Write Calendar"
+    "WifiAccessState" -> "Wi-Fi Access State"
+    "WifiChangeState" -> "Wi-Fi Change State"
+    "WifiNearbyDevices" -> "Wi-Fi Nearby Devices"
+    else -> permission.name.replace(Regex("([a-z])([A-Z])"), "$1 $2")
+}
+
+@OptIn(ExperimentalPermissionsApi::class)
+internal fun formatPermissionStatus(status: PermissionStatus): String = when (status) {
+    PermissionStatus.Granted -> "Granted"
+    is PermissionStatus.Denied -> if (status.shouldShowRationale) {
+        "Denied (rationale recommended)"
+    } else {
+        "Not granted"
+    }
 }

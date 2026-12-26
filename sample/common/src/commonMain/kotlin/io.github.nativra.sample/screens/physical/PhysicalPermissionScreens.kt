@@ -87,7 +87,17 @@ private fun PermissionScenarioControls(session: VerificationSession, bluetooth: 
             }
         }
     }
-    val summary = if (!mounted) "Owner disposed — no permission state mounted" else states.joinToString("\n") { "${it.permission.name}: ${it.status}; ${it.details}" }
+    val summary = if (!mounted) {
+        "Owner disposed — no permission state mounted"
+    } else {
+        states.joinToString("\n") {
+            val statusText = when (val st = it.status) {
+                PermissionStatus.Granted -> "Granted"
+                is PermissionStatus.Denied -> if (st.shouldShowRationale) "Denied (rationale)" else "Not granted"
+            }
+            "${it.permission.name}: $statusText (${it.details.availability.name}, ${it.details.requestability.name})"
+        }
+    }
     LaunchedEffect(summary) { setStatus(summary.ifBlank { "Owner initializing" }) }
     Text(timer)
     OutlinedButton(onClick = {

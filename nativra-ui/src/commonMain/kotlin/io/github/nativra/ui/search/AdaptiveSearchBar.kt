@@ -10,10 +10,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import io.github.nativra.ui.ExperimentalNativraUiApi
 
 /**
- * An adaptive search bar that renders an authentic Cupertino / Liquid Glass capsule search bar
- * (with SF-style magnifying glass, `xmark.circle.fill` clear button, and animated `"Cancel"`
- * button on focus) on iOS, and an idiomatic Material 3 pill search bar on Android, Desktop,
- * and Web.
+ * An adaptive search bar that renders a native UIKit `UISearchBar` (`UISearchBarStyleMinimal`
+ * with native Liquid Glass appearance, clear button, VoiceOver, and animated `"Cancel"` action)
+ * on iOS, and an idiomatic Material 3 pill search bar on Android, Desktop, and Web.
  */
 @ExperimentalNativraUiApi
 @Composable

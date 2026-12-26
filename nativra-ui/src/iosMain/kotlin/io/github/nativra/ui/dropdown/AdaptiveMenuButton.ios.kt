@@ -1,0 +1,237 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
+package io.github.nativra.ui.dropdown
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
+import androidx.compose.ui.viewinterop.UIKitInteropProperties
+import androidx.compose.ui.viewinterop.UIKitView
+import androidx.compose.ui.window.PopupProperties
+import io.github.nativra.ui.ExperimentalNativraUiApi
+import io.github.nativra.ui.utils.applyLayoutDirection
+import io.github.nativra.ui.utils.applyTheme
+import io.github.nativra.ui.utils.isDark
+import kotlinx.cinterop.CValue
+import kotlinx.cinterop.ObjCSignatureOverride
+import kotlinx.cinterop.objcPtr
+import platform.CoreGraphics.CGPoint
+import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSUUID
+import platform.UIKit.UIAccessibilityTraitButton
+import platform.UIKit.UIButton
+import platform.UIKit.UIColor
+import platform.UIKit.UIContextMenuConfiguration
+import platform.UIKit.UIContextMenuInteraction
+import platform.UIKit.UIContextMenuInteractionAnimatingProtocol
+import platform.UIKit.UIContextMenuInteractionDelegateProtocol
+import platform.UIKit.UIWindow
+import platform.UIKit.accessibilityLabel
+import platform.UIKit.accessibilityTraits
+import platform.UIKit.isAccessibilityElement
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
+
+@OptIn(ExperimentalComposeUiApi::class)
+@ExperimentalNativraUiApi
+@Composable
+actual fun AdaptiveMenuButton(
+    items: List<AdaptiveDropDownItem>,
+    modifier: Modifier,
+    sections: List<AdaptiveDropDownSection>,
+    enabled: Boolean,
+    contentDescription: String?,
+    offset: DpOffset,
+    properties: PopupProperties,
+    shape: Shape,
+    containerColor: Color,
+    tonalElevation: Dp,
+    shadowElevation: Dp,
+    border: BorderStroke?,
+    materialContent: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?,
+    trigger: @Composable BoxScope.() -> Unit,
+) {
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    val darkTheme = isDark(MaterialTheme.colorScheme.surface)
+    var postDismissRedrawNonce by remember { mutableIntStateOf(0) }
+    val button = remember { NativeMenuTriggerButton() }
+    val delegate = remember(button) { DropDownMenuDelegate() }
+
+    SideEffect {
+        button.menuDelegate = delegate
+        val structureChanged = delegate.updateModel(items, sections)
+        val presentationStyleChanged =
+            delegate.density != density.density || delegate.layoutDirection != direction
+        delegate.density = density.density
+        delegate.layoutDirection = direction
+        button.onPresentationEnded = { postDismissRedrawNonce++ }
+        button.applyLayoutDirection(direction)
+        button.applyTheme(darkTheme)
+        val interactive = enabled && delegate.hasItems
+        button.enabled = interactive
+        button.userInteractionEnabled = interactive
+        button.accessibilityLabel = contentDescription
+        if (structureChanged || presentationStyleChanged || button.menu == null) {
+            button.refreshMenu()
+        }
+    }
+
+    DisposableEffect(button) { onDispose { button.dispose() } }
+
+    Box(
+        modifier = modifier
+            .defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+            .alpha(if (enabled) 1f else 0.45f)
+            .drawBehind {
+                @Suppress("UNUSED_EXPRESSION")
+                postDismissRedrawNonce
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (contentDescription != null) {
+            Box(
+                modifier = Modifier.clearAndSetSemantics {},
+                contentAlignment = Alignment.Center,
+                content = trigger,
+            )
+        } else {
+            trigger()
+        }
+        UIKitView(
+            factory = { button },
+            modifier = Modifier
+                .matchParentSize()
+                .offset(offset.x, offset.y),
+            properties = UIKitInteropProperties(
+                interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                isNativeAccessibilityEnabled = contentDescription != null,
+                placedAsOverlay = true,
+            ),
+            onRelease = { it.dispose() },
+        )
+    }
+}
+
+/**
+ * Genuine native UIKit [UIButton] configured with `showsMenuAsPrimaryAction = true` so a single
+ * tap presents the attached `UIMenu` directly, while explicitly adopting
+ * [UIContextMenuInteractionDelegateProtocol] to kickstart Compose's `CAMetalLayer` presentation
+ * after menu dismissal (preventing iOS 26 post-dismissal stalls).
+ */
+internal class NativeMenuTriggerButton : UIButton(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)),
+    UIContextMenuInteractionDelegateProtocol {
+    var menuDelegate: DropDownMenuDelegate? = null
+    var onPresentationEnded: () -> Unit = {}
+    private var disposed = false
+    private var activeIdentifier: NSUUID? = null
+    private var lastHostWindow: UIWindow? = null
+
+    init {
+        opaque = false
+        backgroundColor = UIColor.clearColor
+        showsMenuAsPrimaryAction = true
+        isAccessibilityElement = true
+        accessibilityTraits = UIAccessibilityTraitButton
+    }
+
+    fun refreshMenu() {
+        if (disposed) return
+        val delegate = menuDelegate
+        menu = if (delegate != null && delegate.hasItems) {
+            delegate.buildMenu { !disposed && enabled }
+        } else {
+            null
+        }
+    }
+
+    override fun didMoveToWindow() {
+        super.didMoveToWindow()
+        window?.let { lastHostWindow = it }
+    }
+
+    @ObjCSignatureOverride
+    override fun contextMenuInteraction(
+        interaction: UIContextMenuInteraction,
+        configurationForMenuAtLocation: CValue<CGPoint>,
+    ): UIContextMenuConfiguration? {
+        if (disposed || !enabled || !sameInteraction(interaction)) return null
+        val requestedMenu = menu ?: return null
+        lastHostWindow = window ?: lastHostWindow
+        val identifier = NSUUID().also { activeIdentifier = it }
+        return UIContextMenuConfiguration.configurationWithIdentifier(
+            identifier = identifier,
+            previewProvider = null,
+            actionProvider = { requestedMenu },
+        )
+    }
+
+    @ObjCSignatureOverride
+    override fun contextMenuInteraction(
+        interaction: UIContextMenuInteraction,
+        willEndForConfiguration: UIContextMenuConfiguration,
+        animator: UIContextMenuInteractionAnimatingProtocol?,
+    ) {
+        if (!sameInteraction(interaction)) return
+        val hostWindow = window ?: lastHostWindow
+        val finished = {
+            if (activeIdentifier == willEndForConfiguration.identifier) {
+                activeIdentifier = null
+            }
+            if (!disposed) onPresentationEnded()
+            kickstartComposeMetalPresentation(hostWindow)
+            dispatch_async(dispatch_get_main_queue()) {
+                if (!disposed) onPresentationEnded()
+                kickstartComposeMetalPresentation(hostWindow)
+            }
+        }
+        if (animator != null) animator.addCompletion(finished) else finished()
+    }
+
+    private fun sameInteraction(interaction: UIContextMenuInteraction): Boolean =
+        interaction.objcPtr() == contextMenuInteraction?.objcPtr()
+
+    fun dispose() {
+        if (disposed) return
+        disposed = true
+        val hostWindow = window ?: lastHostWindow
+        val wasActive = activeIdentifier != null
+        activeIdentifier = null
+        menuDelegate?.dispose()
+        menuDelegate = null
+        onPresentationEnded = {}
+        contextMenuInteraction?.dismissMenu()
+        menu = null
+        lastHostWindow = null
+        if (wasActive) {
+            dispatch_async(dispatch_get_main_queue()) {
+                kickstartComposeMetalPresentation(hostWindow)
+            }
+        }
+    }
+}

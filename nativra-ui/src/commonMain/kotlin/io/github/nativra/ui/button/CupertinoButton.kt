@@ -62,7 +62,7 @@ fun CupertinoButton(
     // Adapt CupertinoButtonDefaults' default light-mode accessible blue for Dark Mode surfaces
     // without breaking non-@Composable default factory signatures or explicit caller overrides.
     val containerColor = if (dark && rawContainer == CupertinoButtonDefaults.DefaultBorderedContainer) {
-        CupertinoButtonDefaults.DarkAccessibleBlue.copy(alpha = 0.20f)
+        CupertinoButtonDefaults.DarkAccessibleBlue.copy(alpha = 0.16f)
     } else {
         rawContainer
     }
@@ -125,8 +125,8 @@ object CupertinoButtonDefaults {
     /** High-contrast accessible iOS blue for Light Mode (>= 4.5:1 WCAG AA) */
     internal val AccessibleBlue = Color(0xFF0055D4)
 
-    /** High-contrast accessible iOS blue for Dark Mode (>= 4.5:1 WCAG AA on dark cards) */
-    internal val DarkAccessibleBlue = Color(0xFF5CA9FF)
+    /** High-contrast accessible iOS blue for Dark Mode (>= 5.4:1 WCAG AA on dark cards) */
+    internal val DarkAccessibleBlue = Color(0xFF6AB2FF)
 
     internal val DefaultBorderedContainer = AccessibleBlue.copy(alpha = 0.14f)
 

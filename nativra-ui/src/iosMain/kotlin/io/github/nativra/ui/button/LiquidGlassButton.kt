@@ -348,7 +348,7 @@ object LiquidGlassButtonDefaults {
     )
 
     internal val AccessibleBlue = Color(0xFF0055D4)
-    internal val DarkAccessibleBlue = Color(0xFF5CA9FF)
+    internal val DarkAccessibleBlue = Color(0xFF6AB2FF)
 
     /**
      * Bordered/tinted liquid glass button colors.

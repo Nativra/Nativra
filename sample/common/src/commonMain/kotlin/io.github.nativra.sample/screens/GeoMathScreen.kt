@@ -60,7 +60,7 @@ fun GeoMathScreen(navigateBack: () -> Unit) {
         onPermissionResult = { granted ->
             if (granted && tracker.capability == LocationTrackingCapability.Foreground) {
                 scope.launch {
-                    lastStartResult = tracker.startTrackingWithResult().toString()
+                    lastStartResult = formatLocationStartResult(tracker.startTrackingWithResult())
                 }
             }
         },
@@ -116,7 +116,7 @@ fun GeoMathScreen(navigateBack: () -> Unit) {
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Capability: ${tracker.capability} • Phase: ${snapshot.phase} • Permission: ${locationPermission.status}",
+                        text = "Capability: ${formatGeoEnum(tracker.capability.name)} • Phase: ${formatGeoEnum(snapshot.phase.name)} • Permission: ${formatPermissionStatus(locationPermission.status)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -135,14 +135,14 @@ fun GeoMathScreen(navigateBack: () -> Unit) {
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            text = "Accuracy: ${fix.coordinatesAccuracyMeters ?: "n/a"} m • Altitude: ${fix.altitudeMeters ?: "n/a"} m • Precision: ${snapshot.permissionAccuracy ?: "n/a"}",
+                            text = "Accuracy: ${fix.coordinatesAccuracyMeters ?: "n/a"} m • Altitude: ${fix.altitudeMeters ?: "n/a"} m • Precision: ${snapshot.permissionAccuracy?.let { formatGeoEnum(it.name) } ?: "n/a"}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else if (snapshot.error != null) {
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Error: ${snapshot.error?.reason}",
+                            text = "Error: ${snapshot.error?.reason?.let { formatGeoEnum(it.name) } ?: "Unknown"}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -165,7 +165,7 @@ fun GeoMathScreen(navigateBack: () -> Unit) {
                                 onClick = {
                                     if (locationPermission.status.isGranted) {
                                         scope.launch {
-                                            lastStartResult = tracker.startTrackingWithResult().toString()
+                                            lastStartResult = formatLocationStartResult(tracker.startTrackingWithResult())
                                         }
                                     } else {
                                         locationPermission.launchPermissionRequest()
@@ -216,3 +216,9 @@ private fun MetricCard(title: String, value: String, description: String) {
         }
     }
 }
+
+private fun formatGeoEnum(raw: String): String =
+    raw.replace(Regex("([a-z])([A-Z])"), "$1 $2")
+
+private fun formatLocationStartResult(result: LocationStartResult): String =
+    formatGeoEnum(result.toString().substringAfterLast('.'))

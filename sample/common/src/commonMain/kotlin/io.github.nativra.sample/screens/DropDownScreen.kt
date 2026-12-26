@@ -34,6 +34,7 @@ import io.github.nativra.ui.ExperimentalNativraUiApi
 import io.github.nativra.ui.dropdown.AdaptiveDropDown
 import io.github.nativra.ui.dropdown.AdaptiveDropDownItem
 import io.github.nativra.ui.dropdown.AdaptiveDropDownSection
+import io.github.nativra.ui.dropdown.AdaptiveMenuButton
 import io.github.nativra.ui.navigation.UIKitUIBarButtonItem
 import io.github.nativra.ui.uikit.UIKitImage
 import io.github.nativra.sf.symbols.SFSymbol
@@ -315,6 +316,67 @@ fun DropDownScreen(
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Single-tap AdaptiveMenuButton (no manual expanded state)
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Single-Tap Menu Button",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = "AdaptiveMenuButton wraps a native UIMenu without manual expanded state",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    AdaptiveMenuButton(
+                        items = listOf(
+                            AdaptiveDropDownItem(
+                                title = "Copy",
+                                iosIcon = UIKitImage.SystemName(SFSymbol.documentOnDocument),
+                                onClick = { selectedAction = "Copied!" },
+                            ),
+                            AdaptiveDropDownItem(
+                                title = "Share",
+                                iosIcon = UIKitImage.SystemName(SFSymbol.squareAndArrowUp),
+                                onClick = { selectedAction = "Shared!" },
+                            ),
+                        ),
+                        sections = listOf(
+                            AdaptiveDropDownSection(
+                                title = "Manage",
+                                items = listOf(
+                                    AdaptiveDropDownItem(
+                                        title = "Delete",
+                                        iosIcon = UIKitImage.SystemName(SFSymbol.trash),
+                                        isDestructive = true,
+                                        onClick = { selectedAction = "Deleted!" },
+                                    ),
+                                ),
+                            ),
+                        ),
+                        contentDescription = "Single-tap menu button",
+                    ) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = null)
                     }
                 }
             }
