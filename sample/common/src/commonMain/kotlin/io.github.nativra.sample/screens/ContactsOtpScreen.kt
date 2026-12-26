@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.github.nativra.permissions.ContactPickerResult
+import io.github.nativra.permissions.OtpAutofill
 import io.github.nativra.permissions.OtpCodeParser
 import io.github.nativra.permissions.OtpRetrievalRequest
 import io.github.nativra.permissions.OtpRetrievalResult
@@ -53,7 +54,7 @@ internal fun ContactsOtpScreen(navigateBack: () -> Unit) {
         otpStatus = when (result) {
             is OtpRetrievalResult.Success -> "Success — code ${result.code}"
             OtpRetrievalResult.Cancelled -> "Cancelled"
-            OtpRetrievalResult.TimedOut -> "TimedOut"
+            OtpRetrievalResult.TimedOut -> "Timed out"
             is OtpRetrievalResult.Unsupported -> "Unsupported — ${result.reason}"
             is OtpRetrievalResult.Error -> "Error — ${result.message}"
         }
@@ -85,7 +86,7 @@ internal fun ContactsOtpScreen(navigateBack: () -> Unit) {
 
             Text("One-time code", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Can retrieve SMS: ${otpCapabilities.canRetrieveSms}\nAutofill: ${otpCapabilities.autofill}",
+                "Can retrieve SMS: ${otpCapabilities.canRetrieveSms}\nAutofill: ${formatOtpAutofill(otpCapabilities.autofill)}",
                 modifier = Modifier.testTag("contacts-otp.otp-capabilities"),
             )
             Button(
@@ -112,4 +113,11 @@ internal fun ContactsOtpScreen(navigateBack: () -> Unit) {
             )
         }
     }
+}
+
+private fun formatOtpAutofill(autofill: OtpAutofill): String = when (autofill) {
+    OtpAutofill.None -> "None"
+    OtpAutofill.AndroidSmsOtpHint -> "Android SMS OTP hint"
+    OtpAutofill.IosKeyboardOneTimeCode -> "iOS keyboard one-time code"
+    OtpAutofill.WebOneTimeCodeAutocomplete -> "Web one-time code autocomplete"
 }

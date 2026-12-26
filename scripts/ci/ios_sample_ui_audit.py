@@ -22,12 +22,12 @@ import tour  # noqa: E402
 
 
 EXTRA_SCREENS = (
-    ("Native File Preview", "extra-file-preview"),
-    ("Contacts Picker & OTP", "extra-contacts-otp"),
-    ("Physical Wi-Fi & Local Network", "extra-physical-wifi"),
-    ("Physical Bluetooth Verification", "extra-physical-bluetooth"),
-    ("Physical APNs Verification", "extra-physical-apns"),
-    ("Physical WebView Camera Verification", "extra-physical-webview-camera"),
+    ("Native File Preview", "extra-file-preview", "Preview"),
+    ("Contacts Picker & OTP", "extra-contacts-otp", "One-time code"),
+    ("Physical Wi-Fi & Local Network", "extra-physical-wifi", "Issue #23"),
+    ("Physical Bluetooth Verification", "extra-physical-bluetooth", "Issue #111"),
+    ("Physical APNs Verification", "extra-physical-apns", "Issue #112"),
+    ("Physical WebView Camera Verification", "extra-physical-webview-camera", "Issue #168"),
 )
 
 
@@ -310,9 +310,23 @@ def run_extra_screens(ui, out_dir: Path, record: dict, platform: str = "ios") ->
         except Exception:
             pass
 
-    for title, slug in EXTRA_SCREENS:
+    for title, slug, expected_marker in EXTRA_SCREENS:
         try:
-            tour.open_screen(ui, title, use_search=(platform == "android"))
+            opened = False
+            last_err = None
+            for attempt in range(2):
+                time.sleep(0.8)
+                tour.open_screen(ui, title, use_search=(platform == "android"))
+                try:
+                    tour.find(ui, {"text_contains": expected_marker}, timeout_ms=5000)
+                    opened = True
+                    break
+                except Exception as marker_exc:  # noqa: BLE001
+                    last_err = marker_exc
+                    if attempt == 0:
+                        tour.back(ui, platform)
+            if not opened:
+                raise RuntimeError(f"Expected marker {expected_marker!r} not visible on {title!r}: {last_err}")
             capture(ui, out_dir, slug, record)
             tour.back(ui, platform)
             record["checks"].append({"id": slug, "screen": title, "status": "passed"})
