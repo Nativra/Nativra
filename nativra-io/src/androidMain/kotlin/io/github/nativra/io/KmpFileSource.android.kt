@@ -8,3 +8,6 @@ import java.io.FileNotFoundException
 actual suspend fun KmpFile.source(context: PlatformContext): RawSource =
     context.contentResolver.openInputStream(uri)?.asSource()
         ?: throw FileNotFoundException("Unable to open $uri")
+
+internal actual suspend fun KmpFile.readBoundedBytes(context: PlatformContext, maxBytes: Int): ByteArray =
+    source(context).readBounded(maxBytes)

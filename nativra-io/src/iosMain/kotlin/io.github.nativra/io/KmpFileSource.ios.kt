@@ -16,3 +16,6 @@ actual suspend fun KmpFile.source(context: PlatformContext): RawSource {
 
 internal fun openIosFileSource(path: String, access: AutoCloseable): RawSource =
     openScopedSource(access) { SystemFileSystem.source(Path(path)) }
+
+internal actual suspend fun KmpFile.readBoundedBytes(context: PlatformContext, maxBytes: Int): ByteArray =
+    source(context).readBounded(maxBytes)
