@@ -181,6 +181,8 @@ def owner_for(path: str) -> str:
     if module.startswith("nativecmpkit-"):
         # The review area names also index the original source inventory.
         module = "calf-" + module.removeprefix("nativecmpkit-")
+    elif module.startswith("nativra-"):
+        module = "calf-" + module.removeprefix("nativra-")
     for owner, modules in AREA.items():
         if module in modules.split():
             return owner

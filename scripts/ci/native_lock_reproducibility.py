@@ -198,7 +198,7 @@ def run(root: Path, platform: str, relative: str, reserve_mib: int, allow_darwin
         raise ValueError("Native clean-cache verification requires an immutable clean checkout")
     before = inputs(root)
     recipe = plan(root, platform)
-    env = native._build_environment()
+    env = native._build_environment(allow_darwinkit_cross=cross_host, target_platform=platform if cross_host else None)
     prefix = ["rustup", "run", native.toolchain(root)]
     output.mkdir(parents=True)
     write(output / "plan.json", recipe)

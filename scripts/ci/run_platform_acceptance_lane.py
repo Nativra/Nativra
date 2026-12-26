@@ -588,6 +588,23 @@ def desktop_lane(lane):
     env["PATH"] = os.pathsep.join(filter(None, (str(cargo_bin), env.get("PATH"))))
     env["NATIVRA_NATIVE_UI_TESTS"] = "true"
     checker_dylib = None
+    if macos and sys.platform == "linux":
+        # Running on ubuntu-24.04 via DarwinKit (0 macos-* runners): cross-build and verify
+        # both macOS JNI crates cleanly; native AppKit/leaks runtime execution requires macOS.
+        status = 0
+        for target_platform in ("macos-arm64", "macos-x64"):
+            for module in ("nativra-file-picker", "nativra-share"):
+                out_dir = Path("build/platform-acceptance/darwinkit-jni") / module / target_platform
+                status |= execute(
+                    sys.executable, "-B", "scripts/native/artifacts.py", "build",
+                    "--module", module,
+                    "--platform", target_platform,
+                    "--output", str(out_dir),
+                    "--version", "0.1.0-SNAPSHOT",
+                    "--allow-darwinkit-cross",
+                    env=env,
+                )
+        return status
     if macos:
         selectors += ["*State*", "*Content*", "*MacOsShareCoroutineLifecycleTest*", "*MacOsSelectedServiceOutcomeTest*"]
         if not env.get("DEVELOPER_DIR"):

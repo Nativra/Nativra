@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,11 +61,13 @@ actual fun AdaptiveSearchBar(
     val manager = remember { NativeSearchBarManager() }
     var measuredHeightDp by remember { mutableStateOf(56.dp) }
 
-    manager.onQueryChange = onQueryChange
-    manager.onSearch = onSearch
-    manager.onCancel = onCancel
-    manager.showCancelButton = showCancelButton
-    manager.enabled = enabled
+    SideEffect {
+        manager.onQueryChange = onQueryChange
+        manager.onSearch = onSearch
+        manager.onCancel = onCancel
+        manager.showCancelButton = showCancelButton
+        manager.enabled = enabled
+    }
 
     DisposableEffect(manager) {
         onDispose { manager.dispose() }
@@ -129,14 +132,12 @@ internal class NativeSearchBarHost(
         super.layoutSubviews()
         searchBar.setFrame(bounds)
         if (superview == null) return
-        val proposedSize = bounds.useContents { CGSizeMake(size.width, size.height) }
+        val proposedSize = bounds.useContents { CGSizeMake(size.width, 0.0) }
         if (proposedSize.useContents { width <= 0.0 }) return
         val fittedHeight = searchBar.sizeThatFits(proposedSize).useContents { height }
         if (fittedHeight > 0.0 && abs(fittedHeight - lastHeight) >= 0.5) {
             lastHeight = fittedHeight
             onMeasuredHeight?.invoke(fittedHeight)
-            searchBar.setFrame(bounds)
-            searchBar.layoutIfNeeded()
         }
     }
 
@@ -163,6 +164,7 @@ internal class NativeSearchBarHost(
 internal class NativeSearchBarManager {
     private var disposed = false
     private var isEditing = false
+    private var lastSyncedQuery: String? = null
     var onQueryChange: (String) -> Unit = {}
     var onSearch: (String) -> Unit = {}
     var onCancel: (() -> Unit)? = null
@@ -183,6 +185,7 @@ internal class NativeSearchBarManager {
     private val delegate = object : NSObject(), UISearchBarDelegateProtocol {
         override fun searchBar(searchBar: UISearchBar, textDidChange: String) {
             if (disposed || !enabled) return
+            lastSyncedQuery = textDidChange
             updateCancelVisibility(text = textDidChange, animated = true)
             onQueryChange(textDidChange)
         }
@@ -207,8 +210,9 @@ internal class NativeSearchBarManager {
         }
 
         override fun searchBarCancelButtonClicked(searchBar: UISearchBar) {
-            if (disposed) return
+            if (disposed || !enabled) return
             isEditing = false
+            lastSyncedQuery = ""
             searchBar.text = ""
             searchBar.setShowsCancelButton(false, animated = true)
             searchBar.resignFirstResponder()
@@ -235,9 +239,10 @@ internal class NativeSearchBarManager {
         this.showCancelButton = showCancelButton
 
         val textField = searchBar.searchTextField
-        if ((searchBar.text ?: "") != query && textField.markedTextRange == null) {
+        if (query != lastSyncedQuery && (searchBar.text ?: "") != query && textField.markedTextRange == null) {
             searchBar.text = query
         }
+        lastSyncedQuery = query
         if (searchBar.placeholder != placeholder) {
             searchBar.placeholder = placeholder
         }

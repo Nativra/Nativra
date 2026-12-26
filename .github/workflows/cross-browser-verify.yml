@@ -45,6 +45,10 @@ jobs:
         if: inputs.include_samples
         shell: bash
         run: |
+          ./gradlew :nativra-io:jsBrowserTest :nativra-io:wasmJsBrowserTest \
+            --max-workers=1 --no-configuration-cache --no-daemon \
+            '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' \
+            -Pkotlin.compiler.execution.strategy=in-process
           ./gradlew :sample:web-js:jsBrowserDevelopmentExecutableDistribution \
             --max-workers=1 --no-configuration-cache --no-daemon \
             '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' \

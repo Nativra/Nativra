@@ -60,7 +60,7 @@ class DarwinKitLinuxEnvTests(unittest.TestCase):
     def test_default_ghcr_ref_is_private_nativra_package(self):
         self.assertEqual(dk.DEFAULT_GHCR_SDK_REF, "ghcr.io/nativra/darwinkit-apple-sdk:xcode-26")
 
-    def test_pinned_constants_match_darwinkit_v1_2_2_multi_target(self):
+    def test_pinned_constants_match_darwinkit_v1_2_3_multi_target(self):
         self.assertEqual(dk.PINNED_DARWINKIT_VERSION, "v1.2.3")
         self.assertEqual(dk.PINNED_DARWINKIT_SHA, "8eff66f98f3f122127773d86699d004a95bf9f54")
         self.assertEqual(dk.PINNED_APPIMAGE_NAME, "darwinkit-1.2.3-x86_64.AppImage")

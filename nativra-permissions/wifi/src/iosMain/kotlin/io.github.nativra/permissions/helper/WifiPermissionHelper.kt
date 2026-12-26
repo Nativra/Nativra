@@ -90,8 +90,9 @@ internal class LocalNetworkProbeOwner(
 
     fun invalidateSharedOutcome() {
         dispatch {
-            if (activeRequest == null) {
+            if (activeRequest == null && sharedOutcome != null) {
                 sharedOutcome = null
+                sharedGeneration++
             }
         }
     }
@@ -118,10 +119,10 @@ internal class LocalNetworkProbeOwner(
                 onOutcome(failure)
                 return@launch
             }
+            val probe = createProbe()
             val pending = mutableListOf(waiter)
-            waiters = pending
             val request = LocalNetworkRequest(
-                probe = createProbe(),
+                probe = probe,
                 scheduleTimeout = { expired ->
                     scheduleTimeout { dispatch { expired() } }
                 },
@@ -150,8 +151,17 @@ internal class LocalNetworkProbeOwner(
                     observeBackground { dispatch { onBackground() } }
                 },
             )
+            waiters = pending
             activeRequest = request
-            request.start()
+            try {
+                request.start()
+            } catch (failure: Throwable) {
+                if (activeRequest === request) {
+                    activeRequest = null
+                    waiters = null
+                }
+                throw failure
+            }
         }
     }
 
@@ -194,7 +204,7 @@ internal class WifiPermissionHelper(
         dispatch {
             if (disposed) return@dispatch
             val (nextGen, shared) = probeOwner.currentSharedOutcome(seenGeneration)
-            if (shared != null) {
+            if (nextGen > seenGeneration) {
                 seenGeneration = nextGen
                 snapshot = localNetworkSnapshot(shared)
             }

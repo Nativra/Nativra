@@ -121,9 +121,10 @@ internal fun LiquidGlassButtonImpl(
     val rawRequestedContentColor = if (enabled) colors.contentColor else colors.disabledContentColor
     val requestedContentColor = if (
         isTransparentSurface && isDarkSurface &&
-        rawRequestedContentColor == LiquidGlassButtonDefaults.AccessibleBlue
+        rawRequestedContentColor.isSpecified &&
+        rawRequestedContentColor.copy(alpha = 1f) == LiquidGlassButtonDefaults.AccessibleBlue
     ) {
-        LiquidGlassButtonDefaults.DarkAccessibleBlue
+        LiquidGlassButtonDefaults.DarkAccessibleBlue.copy(alpha = rawRequestedContentColor.alpha)
     } else {
         rawRequestedContentColor
     }

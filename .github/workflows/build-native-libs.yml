@@ -572,6 +572,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
         with:
           toolchain: '1.98.0'
+      - name: Add Apple cross-compilation Rust targets for DarwinKit builds
+        if: matrix.use_darwinkit
+        run: rustup target add --toolchain 1.98.0 aarch64-apple-darwin x86_64-apple-darwin
       - name: Check out pinned ios-linux/darwinkit (v1.2.3) for macOS cross-build on Linux
         if: matrix.use_darwinkit
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -603,6 +606,7 @@ jobs:
             --action setup-apple-sdk \
             --input platform=macos \
             --input sdk_mode=apple-clt \
+            --input macos_deployment_target=15.0 \
             --input accept_apple_clt_license=true
       - name: Linux native Wayland build metadata only
         if: runner.os == 'Linux' && !matrix.use_darwinkit

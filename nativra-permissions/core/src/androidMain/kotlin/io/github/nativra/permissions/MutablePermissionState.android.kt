@@ -104,7 +104,7 @@ internal class MutablePermissionStateImpl(
 
     override fun launchPermissionRequest() {
         if (disposed) return
-        if (observation.needsLocationObservation(permissionList) && !observation.hasLoadedDeclarations) {
+        if (observation.needsLocationObservation(permissionList) && !observation.hasLoadedLocationObservation) {
             if (deferredLaunchPending) return
             deferredLaunchPending = true
             operationScope.launch {

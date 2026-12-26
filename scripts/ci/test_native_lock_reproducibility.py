@@ -7,6 +7,7 @@ from contextlib import ExitStack, redirect_stdout
 import copy
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -190,6 +191,19 @@ class NativeLockReproducibilityTest(unittest.TestCase):
         for forbidden in ("actions/cache", "setup-gradle", "setup-java", "cargo test", "gradlew", "packages: write", ".private.log"):
             self.assertNotIn(forbidden, block)
         self.assertIn("contents: read", text)
+
+    def test_darwinkit_cross_environment_accepts_apple_linker_and_rejects_non_macos(self):
+        with patch.dict(
+            os.environ,
+            {"CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER": "/mnt/darwinkit/ld"},
+            clear=False,
+        ):
+            env = controller.native._build_environment(allow_darwinkit_cross=True, target_platform="macos-arm64")
+            self.assertEqual("/mnt/darwinkit/ld", env["CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER"])
+            with self.assertRaises(ValueError):
+                controller.native._build_environment(allow_darwinkit_cross=True, target_platform="linux-x64")
+            with self.assertRaises(ValueError):
+                controller.native._build_environment(allow_darwinkit_cross=False, target_platform="macos-arm64")
 
 
 if __name__ == "__main__":

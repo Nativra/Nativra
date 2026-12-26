@@ -190,6 +190,7 @@ class PlatformAcceptanceWorkflowTests(unittest.TestCase):
         for lane in runner.DESKTOP_LANES:
             macos = lane == "macos-desktop-and-appkit"
             with self.subTest(lane=lane), patch.dict(os.environ, host_env, clear=True), \
+                    patch.object(runner.sys, "platform", "darwin" if macos else "win32"), \
                     patch.object(runner, "gradle", return_value=0) as gradle, \
                     patch.object(runner, "execute", return_value=0) as execute, \
                     patch.object(runner, "run_macos_share_leaks_stress", return_value=0) as leaks, \

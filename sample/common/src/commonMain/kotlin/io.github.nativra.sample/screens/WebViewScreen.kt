@@ -228,7 +228,7 @@ fun WebViewScreen(
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Text(
-                text = "$pageTitle · $loading · errors ${state.errorsForCurrentRequest.size} · back ${navigator.canGoBack} · $cookieStatus",
+                text = "$loading · errors ${state.errorsForCurrentRequest.size} · back ${navigator.canGoBack} · $cookieStatus",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,

@@ -78,7 +78,7 @@ internal actual fun rememberMutableMultiplePermissionsState(
             }
             group.onLaunch = {
                 if (active) {
-                    if (observation.needsLocationObservation(requested) && !observation.hasLoadedDeclarations) {
+                    if (observation.needsLocationObservation(requested) && !observation.hasLoadedLocationObservation) {
                         if (!deferredLaunchPending) {
                             deferredLaunchPending = true
                             groupScope.launch {

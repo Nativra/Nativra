@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -25,7 +24,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -40,7 +44,9 @@ import io.github.nativra.ui.utils.isDark
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.objcPtr
+import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGPoint
+import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSUUID
 import platform.UIKit.UIAccessibilityTraitButton
@@ -56,6 +62,8 @@ import platform.UIKit.accessibilityTraits
 import platform.UIKit.isAccessibilityElement
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.ref.WeakReference
 
 @OptIn(ExperimentalComposeUiApi::class)
 @ExperimentalNativraUiApi
@@ -82,6 +90,8 @@ actual fun AdaptiveMenuButton(
     var postDismissRedrawNonce by remember { mutableIntStateOf(0) }
     val button = remember { NativeMenuTriggerButton() }
     val delegate = remember(button) { DropDownMenuDelegate() }
+    val hasItems = items.isNotEmpty() || sections.any { it.items.isNotEmpty() }
+    val interactive = enabled && hasItems
 
     SideEffect {
         button.menuDelegate = delegate
@@ -91,11 +101,13 @@ actual fun AdaptiveMenuButton(
         delegate.density = density.density
         delegate.layoutDirection = direction
         button.onPresentationEnded = { postDismissRedrawNonce++ }
+        button.menuOffsetX = offset.x.value.toDouble()
+        button.menuOffsetY = offset.y.value.toDouble()
         button.applyLayoutDirection(direction)
         button.applyTheme(darkTheme)
-        val interactive = enabled && delegate.hasItems
-        button.enabled = interactive
-        button.userInteractionEnabled = interactive
+        val canPresent = enabled && delegate.hasItems
+        button.enabled = canPresent
+        button.userInteractionEnabled = canPresent
         button.accessibilityLabel = contentDescription
         if (structureChanged || presentationStyleChanged || button.menu == null) {
             button.refreshMenu()
@@ -121,13 +133,25 @@ actual fun AdaptiveMenuButton(
                 content = trigger,
             )
         } else {
-            trigger()
+            Box(
+                modifier = Modifier.semantics(mergeDescendants = true) {
+                    role = Role.Button
+                    if (!interactive) {
+                        disabled()
+                    } else {
+                        onClick {
+                            button.performPrimaryAction()
+                            true
+                        }
+                    }
+                },
+                contentAlignment = Alignment.Center,
+                content = trigger,
+            )
         }
         UIKitView(
             factory = { button },
-            modifier = Modifier
-                .matchParentSize()
-                .offset(offset.x, offset.y),
+            modifier = Modifier.matchParentSize(),
             properties = UIKitInteropProperties(
                 interactionMode = UIKitInteropInteractionMode.NonCooperative,
                 isNativeAccessibilityEnabled = contentDescription != null,
@@ -144,13 +168,16 @@ actual fun AdaptiveMenuButton(
  * [UIContextMenuInteractionDelegateProtocol] to kickstart Compose's `CAMetalLayer` presentation
  * after menu dismissal (preventing iOS 26 post-dismissal stalls).
  */
+@OptIn(ExperimentalNativeApi::class)
 internal class NativeMenuTriggerButton : UIButton(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)),
     UIContextMenuInteractionDelegateProtocol {
     var menuDelegate: DropDownMenuDelegate? = null
     var onPresentationEnded: () -> Unit = {}
+    var menuOffsetX: Double = 0.0
+    var menuOffsetY: Double = 0.0
     private var disposed = false
     private var activeIdentifier: NSUUID? = null
-    private var lastHostWindow: UIWindow? = null
+    private var lastHostWindowRef: WeakReference<UIWindow>? = null
 
     init {
         opaque = false
@@ -163,16 +190,28 @@ internal class NativeMenuTriggerButton : UIButton(frame = CGRectMake(0.0, 0.0, 0
     fun refreshMenu() {
         if (disposed) return
         val delegate = menuDelegate
+        val weakSelf = WeakReference(this)
         menu = if (delegate != null && delegate.hasItems) {
-            delegate.buildMenu { !disposed && enabled }
+            delegate.buildMenu {
+                val current = weakSelf.get()
+                current != null && !current.disposed && current.enabled
+            }
         } else {
             null
         }
     }
 
+    override fun menuAttachmentPointForConfiguration(
+        configuration: UIContextMenuConfiguration,
+    ): CValue<CGPoint> {
+        val base = super.menuAttachmentPointForConfiguration(configuration)
+        if (menuOffsetX == 0.0 && menuOffsetY == 0.0) return base
+        return base.useContents { CGPointMake(x + menuOffsetX, y + menuOffsetY) }
+    }
+
     override fun didMoveToWindow() {
         super.didMoveToWindow()
-        window?.let { lastHostWindow = it }
+        window?.let { lastHostWindowRef = WeakReference(it) }
     }
 
     @ObjCSignatureOverride
@@ -182,7 +221,7 @@ internal class NativeMenuTriggerButton : UIButton(frame = CGRectMake(0.0, 0.0, 0
     ): UIContextMenuConfiguration? {
         if (disposed || !enabled || !sameInteraction(interaction)) return null
         val requestedMenu = menu ?: return null
-        lastHostWindow = window ?: lastHostWindow
+        window?.let { lastHostWindowRef = WeakReference(it) }
         val identifier = NSUUID().also { activeIdentifier = it }
         return UIContextMenuConfiguration.configurationWithIdentifier(
             identifier = identifier,
@@ -198,7 +237,7 @@ internal class NativeMenuTriggerButton : UIButton(frame = CGRectMake(0.0, 0.0, 0
         animator: UIContextMenuInteractionAnimatingProtocol?,
     ) {
         if (!sameInteraction(interaction)) return
-        val hostWindow = window ?: lastHostWindow
+        val hostWindow = window ?: lastHostWindowRef?.get()
         val finished = {
             if (activeIdentifier == willEndForConfiguration.identifier) {
                 activeIdentifier = null
@@ -219,7 +258,7 @@ internal class NativeMenuTriggerButton : UIButton(frame = CGRectMake(0.0, 0.0, 0
     fun dispose() {
         if (disposed) return
         disposed = true
-        val hostWindow = window ?: lastHostWindow
+        val hostWindow = window ?: lastHostWindowRef?.get()
         val wasActive = activeIdentifier != null
         activeIdentifier = null
         menuDelegate?.dispose()
@@ -227,7 +266,7 @@ internal class NativeMenuTriggerButton : UIButton(frame = CGRectMake(0.0, 0.0, 0
         onPresentationEnded = {}
         contextMenuInteraction?.dismissMenu()
         menu = null
-        lastHostWindow = null
+        lastHostWindowRef = null
         if (wasActive) {
             dispatch_async(dispatch_get_main_queue()) {
                 kickstartComposeMetalPresentation(hostWindow)

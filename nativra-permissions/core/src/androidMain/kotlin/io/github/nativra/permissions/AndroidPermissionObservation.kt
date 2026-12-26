@@ -9,9 +9,12 @@ import android.location.LocationManager
 import android.os.Build
 import android.provider.Settings
 import java.util.WeakHashMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -63,37 +66,54 @@ internal class AndroidObservationCache {
     ) {
         if (!forceLocationRefresh && declarationsLoaded && locationEnabledLoaded) return
         if (forceLocationRefresh) {
-            val existing = synchronized(refreshLock) { inFlightRefresh }
-            if (existing != null) {
-                existing.await()
+            while (true) {
+                val existing = synchronized(refreshLock) { inFlightRefresh }
+                if (existing != null) {
+                    try {
+                        existing.await()
+                        return
+                    } catch (cancelled: CancellationException) {
+                        // Only rethrow if THIS waiter's coroutine was cancelled; if the leader
+                        // was disposed/cancelled, loop and elect a new leader for live waiters.
+                        if (!currentCoroutineContext().isActive) throw cancelled
+                        continue
+                    }
+                }
+                val current = CompletableDeferred<Unit>()
+                val leader = synchronized(refreshLock) {
+                    val raced = inFlightRefresh
+                    if (raced != null) {
+                        raced
+                    } else {
+                        inFlightRefresh = current
+                        null
+                    }
+                }
+                if (leader != null) {
+                    try {
+                        leader.await()
+                        return
+                    } catch (cancelled: CancellationException) {
+                        if (!currentCoroutineContext().isActive) throw cancelled
+                        continue
+                    }
+                }
+                try {
+                    performLoad(ioDispatcher, forceLocationRefresh = true, loadDeclarations, loadLocationEnabled)
+                    current.complete(Unit)
+                } catch (failure: Throwable) {
+                    synchronized(refreshLock) {
+                        if (inFlightRefresh === current) inFlightRefresh = null
+                    }
+                    current.completeExceptionally(failure)
+                    throw failure
+                } finally {
+                    synchronized(refreshLock) {
+                        if (inFlightRefresh === current) inFlightRefresh = null
+                    }
+                }
                 return
             }
-            val current = CompletableDeferred<Unit>()
-            val leader = synchronized(refreshLock) {
-                val raced = inFlightRefresh
-                if (raced != null) {
-                    raced
-                } else {
-                    inFlightRefresh = current
-                    null
-                }
-            }
-            if (leader != null) {
-                leader.await()
-                return
-            }
-            try {
-                performLoad(ioDispatcher, forceLocationRefresh = true, loadDeclarations, loadLocationEnabled)
-                current.complete(Unit)
-            } catch (failure: Throwable) {
-                current.completeExceptionally(failure)
-                throw failure
-            } finally {
-                synchronized(refreshLock) {
-                    if (inFlightRefresh === current) inFlightRefresh = null
-                }
-            }
-            return
         }
         performLoad(ioDispatcher, forceLocationRefresh = false, loadDeclarations, loadLocationEnabled)
     }

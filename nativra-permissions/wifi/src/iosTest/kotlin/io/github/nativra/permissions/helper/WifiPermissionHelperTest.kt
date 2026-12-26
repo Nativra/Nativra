@@ -172,13 +172,52 @@ class WifiPermissionHelperTest {
             assertEquals(PermissionRequestOutcome.Denied, snapshot.details.lastRequest)
         }
 
-        // Resume/refresh invalidates the cached probe outcome without restarting a probe.
+        // Resume/refresh invalidates the cached probe outcome without restarting a probe,
+        // and propagates invalidation to sibling aliases without requiring their own onRefresh().
         wifiAccess.onRefresh()
         wifiAccess.getPermissionSnapshot { snapshot ->
             assertEquals(PermissionAccess.Unknown, snapshot.details.access)
             assertNull(snapshot.details.lastRequest)
         }
+        wifiNearby.getPermissionSnapshot { snapshot ->
+            assertEquals(PermissionAccess.Unknown, snapshot.details.access)
+            assertNull(snapshot.details.lastRequest)
+        }
         wifiAccess.dispose()
         wifiNearby.dispose()
+    }
+
+    @Test
+    fun createProbeFailureDoesNotDeadlockSubsequentLocalNetworkRequests() {
+        var attempts = 0
+        lateinit var complete: (PermissionRequestOutcome) -> Unit
+        val owner = LocalNetworkProbeOwner(
+            createProbe = {
+                attempts++
+                if (attempts == 1) error("transient probe init failure")
+                object : LocalNetworkProbe {
+                    override fun start(onResult: (PermissionRequestOutcome) -> Unit) { complete = onResult }
+                    override fun stop() = Unit
+                }
+            },
+            isConfigured = { true },
+            isActive = { true },
+            scheduleTimeout = { {} },
+            dispatch = { it() },
+        )
+        val helper = WifiPermissionHelper(dispatch = { it() }, probeOwner = owner)
+        try {
+            kotlin.test.assertFailsWith<IllegalStateException> {
+                helper.launchPermissionRequest { error("first attempt should throw") }
+            }
+            assertFalse(owner.hasActiveProbe)
+
+            val results = mutableListOf<Boolean>()
+            helper.launchPermissionRequest { results += it }
+            complete(PermissionRequestOutcome.Granted)
+            assertEquals(listOf(true), results)
+        } finally {
+            helper.dispose()
+        }
     }
 }
