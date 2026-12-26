@@ -37,7 +37,6 @@ import platform.UIKit.UISearchBarDelegateProtocol
 import platform.UIKit.UISearchBarStyle
 import platform.UIKit.UITraitCollection
 import platform.UIKit.UIView
-import platform.UIKit.accessibilityIdentifier
 import platform.UIKit.accessibilityLabel
 import platform.darwin.NSObject
 import kotlin.math.abs
@@ -243,8 +242,8 @@ internal class NativeSearchBarManager {
             searchBar.placeholder = placeholder
         }
         val effectiveTag = testTag?.takeIf { it.isNotBlank() }
-        if (textField.accessibilityIdentifier != effectiveTag) {
-            textField.accessibilityIdentifier = effectiveTag
+        if (textField.accessibilityIdentifier() != effectiveTag) {
+            textField.setAccessibilityIdentifier(effectiveTag)
         }
         val effectiveLabel = placeholder.takeIf { it.isNotEmpty() }
         if (textField.accessibilityLabel != effectiveLabel) {

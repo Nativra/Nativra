@@ -20,7 +20,6 @@ import platform.UIKit.UISearchBarStyle
 import platform.UIKit.UISemanticContentAttributeForceRightToLeft
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIView
-import platform.UIKit.accessibilityIdentifier
 import platform.UIKit.accessibilityLabel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,7 +68,7 @@ class NativeSearchBarTest {
             assertEquals(UISearchBarStyle.UISearchBarStyleMinimal, bar.searchBarStyle)
             assertFalse(bar.opaque)
             assertEquals("Search components", bar.placeholder)
-            assertEquals("home.search", bar.searchTextField.accessibilityIdentifier)
+            assertEquals("home.search", bar.searchTextField.accessibilityIdentifier())
             assertEquals("Search components", bar.searchTextField.accessibilityLabel)
             assertTrue(bar.userInteractionEnabled)
             assertTrue(bar.searchTextField.enabled)
