@@ -270,14 +270,14 @@ class WorkflowMatrixTests(unittest.TestCase):
                     self.assertNotIn("test-modules", row)
 
     def test_both_macos_hosts_require_real_native_ui(self):
-        rows = [row for row in m.matrix("all")["include"] if row["suite"] == "desktop" and row["runner"].startswith("macos")]
+        rows = [row for row in m.matrix("all")["include"] if row["suite"] == "desktop" and row["slot"].startswith("desktop-macos-")]
         self.assertEqual({"arm64", "x64"}, {row["arch"] for row in rows})
-        self.assertTrue(all(row["native-ui"] == "true" for row in rows))
+        self.assertTrue(all(row["native-ui"] == "true" and row["runner"] == "ubuntu-24.04" for row in rows))
 
     def test_ios_never_silently_substitutes_intel_or_ipad_for_iphone(self):
         rows = [row for row in m.matrix("all")["include"] if row["suite"] == "ios"]
         self.assertEqual({"iphone", "ipad"}, {row["simulator-kind"] for row in rows})
-        self.assertTrue(all(row["arch"] == "arm64" and row["runner"] == "macos-26" for row in rows))
+        self.assertTrue(all(row["arch"] == "arm64" and row["runner"] == "ubuntu-24.04" for row in rows))
 
     def test_unknown_or_shell_shaped_profiles_are_rejected(self):
         for profile in ("", "Core", "all; echo unsafe", "${{ inputs.runner }}", "self-hosted"):

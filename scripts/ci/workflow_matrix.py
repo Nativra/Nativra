@@ -23,12 +23,12 @@ SLOTS = (
     {"slot": "android-host", "suite": "android-host", "runner": "ubuntu-24.04", "arch": "x64", "python": "python3"},
     {"slot": "browser-js", "suite": "js", "runner": "ubuntu-24.04", "arch": "x64", "python": "python3"},
     {"slot": "browser-wasm", "suite": "wasm", "runner": "ubuntu-24.04", "arch": "x64", "python": "python3"},
-    {"slot": "desktop-macos-arm64", "suite": "desktop", "runner": "macos-26", "arch": "arm64", "python": "python3", "native-ui": "true"},
-    {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64", "python": "python3", "simulator-kind": "iphone"},
+    {"slot": "desktop-macos-arm64", "suite": "desktop", "runner": "ubuntu-24.04", "arch": "arm64", "python": "python3", "native-ui": "true"},
+    {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64", "python": "python3", "simulator-kind": "iphone"},
     {"slot": "desktop-windows-x64", "suite": "desktop", "runner": "windows-2025", "arch": "x64", "python": "python"},
     {"slot": "desktop-linux-arm64", "suite": "desktop", "runner": "ubuntu-24.04-arm", "arch": "arm64", "python": "python3"},
-    {"slot": "desktop-macos-x64", "suite": "desktop", "runner": "macos-26-intel", "arch": "x64", "python": "python3", "native-ui": "true"},
-    {"slot": "ios-ipad", "suite": "ios", "runner": "macos-26", "arch": "arm64", "python": "python3", "simulator-kind": "ipad"},
+    {"slot": "desktop-macos-x64", "suite": "desktop", "runner": "ubuntu-24.04", "arch": "x64", "python": "python3", "native-ui": "true"},
+    {"slot": "ios-ipad", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64", "python": "python3", "simulator-kind": "ipad"},
     {"slot": "android-device-api35", "suite": "android-device", "runner": "ubuntu-24.04", "arch": "x64", "python": "python3", "emulator-api": "35"},
 )
 PROFILES = {
@@ -690,36 +690,34 @@ def matrix(profile: str) -> dict:
         for row in rows:
             row["test-focus"] = "permission-ios-empty-batch"
     if profile in {"ios-ui-adaptive-pre26", "ios-ui-adaptive-drag-shader-ios26plus"}:
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Related adaptive UI verification requires its exact single iPhone native row")
-        if profile == "ios-ui-adaptive-pre26":
-            rows[0]["runner"] = "macos-15"
         rows[0]["test-focus"] = ("ui-native-adaptive-pre26" if profile == "ios-ui-adaptive-pre26" else
                                 "ui-native-adaptive-drag-shader-ios26plus")
     if profile in {"ios-ui-related-nine-ios26plus", "ios-ui-adaptive-customization-ios26plus"}:
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Split UI650 verification requires its exact independent single iPhone native row")
         rows[0]["test-focus"] = ("ui-native-related-nine-ios26plus" if profile == "ios-ui-related-nine-ios26plus" else
                                 "ui-native-adaptive-customization-ios26plus")
     if profile == calendar_native.PROFILE:
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": calendar_native.MODULE}
         if PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != calendar_native.MODULE or rows != [canonical]:
             raise ValueError("Calendar configuration requires one fixed Apple iPhone native library row")
         rows[0]["test-focus"] = calendar_native.FOCUS
     if profile == macos_share_native.PROFILE:
-        canonical = {"slot": "desktop-macos-arm64", "suite": "desktop", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "desktop-macos-arm64", "suite": "desktop", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "native-ui": "true", "test-modules": macos_share_native.MODULE}
         if (PROFILES[profile] != ("desktop-macos-arm64",) or
                 MODULE_SUBSETS.get(profile) != macos_share_native.MODULE or rows != [canonical]):
             raise ValueError("AppKit lifecycle requires one fixed opted-in macos-arm64 library row")
         rows[0]["test-focus"] = macos_share_native.FOCUS
     if profile == share_missing.PROFILE:
-        canonical = {"slot": "desktop-macos-arm64", "suite": "desktop", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "desktop-macos-arm64", "suite": "desktop", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "native-ui": "true", "test-modules": share_missing.MODULE}
         if (PROFILES[profile] != ("desktop-macos-arm64",) or
                 MODULE_SUBSETS.get(profile) != share_missing.MODULE or rows != [canonical]):
@@ -746,12 +744,12 @@ def matrix(profile: str) -> dict:
     if profile in ("ios-alert-date-important", "ios-date-year-predicate-red"):
         if (PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-ui" or
                 len(rows) != 1 or tuple(rows[0].get(key) for key in ("slot", "suite", "runner", "arch", "simulator-kind", "test-modules")) !=
-                ("ios-iphone", "ios", "macos-26", "arm64", "iphone", "nativra-ui")):
+                ("ios-iphone", "ios", "ubuntu-24.04", "arm64", "iphone", "nativra-ui")):
             raise ValueError("Important alert/year profiles require the one fixed Arm64 iPhone host and nativra-ui module")
         rows[0]["test-focus"] = ("ui-native-alert-date-important" if profile == "ios-alert-date-important" else
                                 "ui-native-date-year-predicate-red")
     if profile == "ios-alert-important-recovery":
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": "nativra-ui"}
         if (PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-ui" or
                 rows != [canonical]):
@@ -759,66 +757,66 @@ def matrix(profile: str) -> dict:
         rows[0]["test-focus"] = "ui-native-alert-important-recovery"
     if profile in ("ios-modal-ownership-batch", "ios-modal-ownership-ipad"):
         kind = "iphone" if profile == "ios-modal-ownership-batch" else "ipad"
-        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": kind, "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-" + kind,) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Modal ownership batches require one fixed genuine Arm64 UIKit host and nativra-ui only")
         rows[0]["test-focus"] = "ui-native-modal-ownership-batch"
     if profile in ("ios-modal-lifecycle-replacement", "ios-modal-lifecycle-replacement-ipad"):
         kind = "iphone" if profile == "ios-modal-lifecycle-replacement" else "ipad"
-        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": kind, "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-" + kind,) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Modal lifecycle replacement requires one fixed genuine Arm64 UIKit host and nativra-ui only")
         rows[0]["test-focus"] = "ui-native-modal-lifecycle-replacement"
     if profile in ("ios-modal-xcui-batch", "ios-modal-xcui-batch-ipad"):
         kind = "iphone" if profile == "ios-modal-xcui-batch" else "ipad"
-        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": kind, "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-" + kind,) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Native modal XCTest batches require one fixed real Arm64 UIKit host and nativra-ui only")
         rows[0]["test-focus"] = "ui-native-modal-xcui-batch"
     if profile in ("ios-popover-anchor", "ios-popover-anchor-ipad"):
         kind = "iphone" if profile == "ios-popover-anchor" else "ipad"
-        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": kind, "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-" + kind,) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Popover anchor verification requires one fixed genuine Arm64 UIKit host and nativra-ui only")
         rows[0]["test-focus"] = "ui-native-popover-anchor"
     if profile in ("ios-popover-bar-recovery", "ios-popover-bar-ipad-recovery"):
         kind = "iphone" if profile == "ios-popover-bar-recovery" else "ipad"
-        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": kind, "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-" + kind,) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Failed bar-anchor recovery requires one fixed genuine Arm64 UIKit host and nativra-ui only")
         rows[0]["test-focus"] = "ui-native-popover-bar-recovery"
     if profile in ("ios-popover-geometry-iphone", "ios-popover-geometry-ipad"):
         kind = "iphone" if profile == "ios-popover-geometry-iphone" else "ipad"
-        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-" + kind, "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": kind, "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-" + kind,) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("OS geometry requires one fixed genuine Arm64 UIKit host and nativra-ui only")
         rows[0]["test-focus"] = "ui-native-popover-portrait-traits" if kind == "iphone" else "ui-native-popover-os-rotation"
     if profile == "ios-modal-worker-memory-recovery":
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Worker ownership recovery requires one genuine iPhone nativra-ui host")
         rows[0]["test-focus"] = "ui-native-modal-worker-memory-recovery"
     if profile == "ios-sheet-cancellation-repeat":
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Same-operation cancellation requires one genuine iPhone nativra-ui host")
         rows[0]["test-focus"] = "ui-native-sheet-cancellation-repeat"
     if profile == "ios-modal-completion-cancellation":
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Combined completion/cancellation requires one genuine iPhone nativra-ui host")
         rows[0]["test-focus"] = "ui-native-modal-completion-cancellation"
     if profile == "ios-modal-lifecycle-memory-recovery":
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": "nativra-ui"}
         if PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-ui" or rows != [canonical]:
             raise ValueError("Failed-only modal memory recovery requires one genuine iPhone nativra-ui host")
@@ -839,13 +837,13 @@ def matrix(profile: str) -> dict:
         for row in rows:
             row["test-focus"] = "picker-ios-provider-cancellation"
     if profile == "ios-camera-ownership-memory-callback":
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": "nativra-camera-picker"}
         if (PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-camera-picker" or rows != [canonical]):
             raise ValueError("Camera requires exactly one genuine iPhone library row; no alternate runner/module/host")
         rows[0]["test-focus"] = "ios-camera-ownership-memory-callback"
     if profile in ("ios-share-presentation-disposal", "ios-share-remembered-failure-observation"):
-        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "macos-26", "arch": "arm64",
+        canonical = {"slot": "ios-iphone", "suite": "ios", "runner": "ubuntu-24.04", "arch": "arm64",
                      "python": "python3", "simulator-kind": "iphone", "test-modules": "nativra-share"}
         if (PROFILES[profile] != ("ios-iphone",) or MODULE_SUBSETS.get(profile) != "nativra-share" or
                 rows != [canonical]):

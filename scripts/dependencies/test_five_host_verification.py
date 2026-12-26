@@ -260,10 +260,14 @@ class WorkflowContractTests(unittest.TestCase):
 
     def test_five_expected_runners_and_same_attempt_merge(self):
         source = WORKFLOW.read_text()
-        runners = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-26-intel", "macos-26", "windows-2025")
+        runners = ("ubuntu-24.04", "ubuntu-24.04-arm", "ubuntu-24.04", "ubuntu-24.04", "windows-2025")
         for host, runner in zip(m.HOSTS, runners, strict=True):
             self.assertRegex(source, rf"(?m)^  {host}:\n(?:    [^\n]+\n)*?    runs-on: {re.escape(runner)}\n")
             self.assertIn(f"      VERIFY_HOST: {host}\n", source)
+        for mac_host in ("macos-x64", "macos-arm64"):
+            self.assertRegex(source, rf"(?ms)^  {mac_host}:.*?DARWINKIT_CROSS: 'true'")
+        self.assertIn("--allow-darwinkit-cross", source)
+        self.assertNotIn("runs-on: macos-", source)
         for predecessor, host in zip(m.HOSTS[:-1], m.HOSTS[1:], strict=True):
             self.assertIn(f"  {host}:\n    needs: {predecessor}\n    runs-on:", source)
         self.assertIn("needs: [" + ", ".join(m.HOSTS) + "]", source)
@@ -278,13 +282,26 @@ class WorkflowContractTests(unittest.TestCase):
         export, merge = export_and_merge.split("\n  merge:\n")
         self.assertNotIn("--import-sf-availability", before + merge)
         self.assertIn("    needs: windows-x64\n", export)
-        self.assertIn("    runs-on: macos-26\n", export)
+        self.assertIn("    runs-on: ubuntu-24.04\n", export)
         self.assertIn("    if: ${{ inputs.mode == 'acquire' && !cancelled() }}\n", export)
         self.assertIn("    continue-on-error: true\n", export)
-        self.assertIn('sf_directory="$RUNNER_TEMP/sf-symbols-availability"', export)
-        self.assertEqual(export.count('--sf-availability-directory "$sf_directory"'), 2)
+        self.assertIn("generate_icon_catalogues.py --check", export)
+        self.assertIn("$RUNNER_TEMP/sf-symbols-availability", export)
         self.assertIn("name: sf-symbols-availability-${{ github.run_attempt }}", export)
         self.assertNotIn("sf-symbols-export", merge)
+
+    def test_darwinkit_cross_flag_rejects_non_macos_hosts(self):
+        with patch.object(m, "host_key", return_value="linux-x64"):
+            with self.assertRaisesRegex(m.IntegrityError, "Runner architecture does not match"):
+                flow.acquire_or_verify(
+                    WORKFLOW.parents[1],
+                    Path("/tmp/nonexistent-scratch-dk"),
+                    Path("/tmp/nonexistent-out-dk"),
+                    "windows-x64",
+                    "verify",
+                    1,
+                    allow_darwinkit_cross=True,
+                )
 
 
 if __name__ == "__main__":

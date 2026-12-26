@@ -17,6 +17,39 @@ PRIORITIES = {"Critical", "High", "Medium", "Low"}
 STATUSES = {"confirmed-source", "confirmed-test", "risk", "unverified", "improvement"}
 
 
+PRUNED_ARCHIVE_PREFIXES = (
+    "docs/development/evidence/",
+    "docs/testing/evidence/",
+    "docs/migration/git/",
+    "docs/migration/upstream-metadata/",
+    "docs/migration/upstream-updates/",
+)
+HISTORICAL_ARCHIVE_INDEX_DOCS = frozenset({
+    "docs/audit/final-report.md",
+    "docs/testing/README.md",
+    "docs/roadmap/README.md",
+    "docs/migration/README.md",
+})
+
+
+def is_tolerated_pruned_archive_link(
+    doc_path: str,
+    doc_file: Path,
+    relative_link: str,
+    root_resolved: Path,
+    allowed_docs=HISTORICAL_ARCHIVE_INDEX_DOCS,
+    pruned_prefixes=PRUNED_ARCHIVE_PREFIXES,
+) -> bool:
+    if doc_path not in allowed_docs:
+        return False
+    try:
+        target = (doc_file.parent / relative_link).resolve()
+        repo_rel = target.relative_to(root_resolved).as_posix()
+    except ValueError:
+        return False
+    return any(repo_rel == prefix.rstrip("/") or repo_rel.startswith(prefix) for prefix in pruned_prefixes)
+
+
 def location_errors(location, blob):
     """Validate a baseline citation without inventing text lines for binary assets."""
     path = location.get("path", "")
@@ -129,6 +162,8 @@ def main():
             for path in required_docs:
                 if not (ROOT / path).is_file(): errors.append("Missing documentation: " + path)
             # Validate local links in entry-point documents; archives retain their original broken links.
+            pruned_archive_links_skipped = 0
+            root_resolved = ROOT.resolve()
             for path in required_docs:
                 file = ROOT / path
                 if not file.is_file(): continue
@@ -138,8 +173,13 @@ def main():
                         continue
                     relative = unquote(link.split("#", 1)[0].split("?", 1)[0])
                     if relative and not (file.parent / relative).exists():
+                        if is_tolerated_pruned_archive_link(path, file, relative, root_resolved):
+                            pruned_archive_links_skipped += 1
+                            continue
                         errors.append(f"Broken entry-point local link: {path} -> {link}")
-        result = {"passed": not errors, "scope": "Structural evidence validation, not runtime/build proof", "baseline": baseline, "findings": len(findings), "locations_checked": checked_locations, "binary_locations": binary_locations, "inventory_files": len(inventory["files"]), "errors": errors, "warnings": warnings}
+        else:
+            pruned_archive_links_skipped = 0
+        result = {"passed": not errors, "scope": "Structural evidence validation, not runtime/build proof", "baseline": baseline, "findings": len(findings), "locations_checked": checked_locations, "binary_locations": binary_locations, "inventory_files": len(inventory["files"]), "pruned_archive_links_skipped": pruned_archive_links_skipped, "errors": errors, "warnings": warnings}
     except Exception as exc:
         result = {"passed": False, "error": str(exc), "errors": errors}
     print(json.dumps(result, indent=2))

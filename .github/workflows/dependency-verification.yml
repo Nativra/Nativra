@@ -53,9 +53,13 @@ jobs:
       - name: Resolve and record the two build entry points
         shell: bash
         run: |
+          extra_args=()
+          if [[ "${DARWINKIT_CROSS:-}" == "true" ]]; then
+            extra_args+=(--allow-darwinkit-cross)
+          fi
           python -B scripts/dependencies/five_host_verification.py "$VERIFY_MODE" \
             --source . --host "$VERIFY_HOST" --scratch "$RUNNER_TEMP/dependency-work" \
-            --output "$RUNNER_TEMP/dependency-evidence"
+            --output "$RUNNER_TEMP/dependency-evidence" "${extra_args[@]}"
       - name: Upload metadata and graph evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

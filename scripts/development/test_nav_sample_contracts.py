@@ -38,7 +38,7 @@ class NavSampleContractTest(unittest.TestCase):
         for key in ("NSCalendarsFullAccessUsageDescription", "NSCalendarsWriteOnlyAccessUsageDescription",
                     "NSLocalNetworkUsageDescription"):
             self.assertTrue(plist.get(key, "").strip())
-        self.assertIn("_lnp._tcp.", plist["NSBonjourServices"])
+        self.assertTrue(any(entry.rstrip(".") == "_lnp._tcp" for entry in plist["NSBonjourServices"]))
 
     def test_image_demo_uses_bounded_preparation_and_lazy_bounded_previews(self):
         saver = (SCREENS / "FileSaverScreen.kt").read_text()
@@ -50,7 +50,7 @@ class NavSampleContractTest(unittest.TestCase):
         self.assertIn("if (selectionVersion == generation)", saver)
         picker = (SCREENS / "ImagePickerScreen.kt").read_text()
         self.assertIn("LazyColumn(", picker)
-        self.assertIn("items(files)", picker)
+        self.assertIn("itemsIndexed(files,", picker)
         self.assertIn(".height(240.dp)", picker)
 
     def test_unused_jetbrains_navigation_dependency_is_not_declared_by_sample(self):

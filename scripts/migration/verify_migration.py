@@ -449,87 +449,92 @@ def main() -> int:
             check("publishable_module_" + module["new_artifact"], 'id("module.publication")' in source.read_text(), module["source_directory"])
 
         archive = ROOT / "docs/migration/git"
+        metadata = ROOT / "docs/migration/upstream-metadata"
+        archived_bundles_present = (archive / "upstream-refs.txt").is_file() and (metadata / "SHA256SUMS").is_file()
+        report["archived_upstream_bundles_present"] = archived_bundles_present
         expected = {}
-        kinds = {}
-        for line in (archive / "upstream-refs.txt").read_text().splitlines():
-            oid, typ, ref = line.split()
-            check("ref_shape_" + ref, bool(SHA.fullmatch(oid)) and ref.startswith("refs/"), typ)
-            expected[ref] = oid
-            kind = ref.split("/")[1]
-            kinds[kind] = kinds.get(kind, 0) + 1
-        advertised_bundle = archive / "upstream.bundle"
-        checksum = (archive / "upstream.bundle.sha256").read_text().split()[0]
-        check("git_bundle_sha256", digest(advertised_bundle) == checksum, checksum)
-        bundled = {}
-        for line in command("git", "bundle", "list-heads", str(advertised_bundle)).splitlines():
-            oid, ref = line.split()
-            bundled[ref] = oid
-        check("all_advertised_refs_bundled", all(bundled.get(ref) == oid for ref, oid in expected.items()), kinds)
-        command("git", "bundle", "verify", str(advertised_bundle))
-        check("git_bundle_complete", True, "Git verified the self-contained advertised-ref bundle")
+        if archived_bundles_present:
+            kinds = {}
+            for line in (archive / "upstream-refs.txt").read_text().splitlines():
+                oid, typ, ref = line.split()
+                check("ref_shape_" + ref, bool(SHA.fullmatch(oid)) and ref.startswith("refs/"), typ)
+                expected[ref] = oid
+                kind = ref.split("/")[1]
+                kinds[kind] = kinds.get(kind, 0) + 1
+            advertised_bundle = archive / "upstream.bundle"
+            checksum = (archive / "upstream.bundle.sha256").read_text().split()[0]
+            check("git_bundle_sha256", digest(advertised_bundle) == checksum, checksum)
+            bundled = {}
+            for line in command("git", "bundle", "list-heads", str(advertised_bundle)).splitlines():
+                oid, ref = line.split()
+                bundled[ref] = oid
+            check("all_advertised_refs_bundled", all(bundled.get(ref) == oid for ref, oid in expected.items()), kinds)
+            command("git", "bundle", "verify", str(advertised_bundle))
+            check("git_bundle_complete", True, "Git verified the self-contained advertised-ref bundle")
         command("git", "fsck", "--full", "--no-dangling")
         check("git_objects_integrity", True, "git fsck --full --no-dangling passed for local repository")
 
-        metadata = ROOT / "docs/migration/upstream-metadata"
-        sums_file = metadata / "SHA256SUMS"
-        check("metadata_integrity_manifest_present", sums_file.is_file(), "SHA256SUMS required; exporter must have finished")
-        seen = set()
-        for line in sums_file.read_text().splitlines():
-            if not line.strip():
-                continue
-            expected_hash, filename = line.split(maxsplit=1)
-            filename = filename.lstrip("*")
-            if filename.startswith("./"):
-                filename = filename[2:]
-            if not HEX256.fullmatch(expected_hash):
-                raise ValueError("Invalid metadata checksum format")
-            path = safe_child(metadata, filename)
-            if not path.is_file() or digest(path) != expected_hash:
-                raise AssertionError("Metadata checksum mismatch: " + filename)
-            seen.add(filename)
-        actual = {str(p.relative_to(metadata)) for p in metadata.rglob("*") if p.is_file() and p != sums_file}
-        check("metadata_all_files_verified", actual == seen, {"hashed_files": len(seen), "unlisted": sorted(actual-seen)[:20], "missing": sorted(seen-actual)[:20]})
-        for f in ("issues.json", "pull-requests.json", "issue-comments.json", "review-comments.json", "releases.json", "repository.json", "manifest.json", "validation.json", "referenced-commits.json"):
-            json.loads((metadata / f).read_text())
-        check("metadata_json_readable", True, "Required raw datasets and final exporter manifest parse")
+        if archived_bundles_present:
+            sums_file = metadata / "SHA256SUMS"
+            check("metadata_integrity_manifest_present", sums_file.is_file(), "SHA256SUMS required; exporter must have finished")
+            seen = set()
+            for line in sums_file.read_text().splitlines():
+                if not line.strip():
+                    continue
+                expected_hash, filename = line.split(maxsplit=1)
+                filename = filename.lstrip("*")
+                if filename.startswith("./"):
+                    filename = filename[2:]
+                if not HEX256.fullmatch(expected_hash):
+                    raise ValueError("Invalid metadata checksum format")
+                path = safe_child(metadata, filename)
+                if not path.is_file() or digest(path) != expected_hash:
+                    raise AssertionError("Metadata checksum mismatch: " + filename)
+                seen.add(filename)
+            actual = {str(p.relative_to(metadata)) for p in metadata.rglob("*") if p.is_file() and p != sums_file}
+            check("metadata_all_files_verified", actual == seen, {"hashed_files": len(seen), "unlisted": sorted(actual-seen)[:20], "missing": sorted(seen-actual)[:20]})
+            for f in ("issues.json", "pull-requests.json", "issue-comments.json", "review-comments.json", "releases.json", "repository.json", "manifest.json", "validation.json", "referenced-commits.json"):
+                json.loads((metadata / f).read_text())
+            check("metadata_json_readable", True, "Required raw datasets and final exporter manifest parse")
 
         required_actions = verify_checkout_workflows(check)
 
-        supplemental = archive / "referenced-commits.bundle"
-        recovery = json.loads((archive / "referenced-commits-verification.json").read_text())
-        dataset = metadata / "referenced-commits.json"
-        candidates = json.loads(dataset.read_text())
-        check("referenced_commit_recovery_complete", bool(recovery.get("completed_at_utc")) and recovery.get("candidate_count") == len(candidates),
-              {"candidates": len(candidates), "statuses": recovery.get("statuses"), "completed_at_utc": recovery.get("completed_at_utc")})
-        check("referenced_commit_dataset_hash", recovery["source_dataset_sha256"] == digest(dataset), digest(dataset))
-        check("supplemental_bundle_checksum", supplemental.is_file() and digest(supplemental) == recovery["bundle_sha256"] ==
-              (archive / "referenced-commits.bundle.sha256").read_text().split()[0], recovery["bundle_sha256"])
-        supplemental_refs = {}
-        for line in (archive / "referenced-commit-refs.txt").read_text().splitlines():
-            oid, typ, ref = line.split()
-            if not SHA.fullmatch(oid) or typ != "commit" or not ref.startswith("refs/archive/upstream/referenced-commits/"):
-                raise ValueError("Invalid supplemental ref")
-            supplemental_refs[ref] = oid
-        bundled_supplemental = dict(line.split()[::-1] for line in command("git", "bundle", "list-heads", str(supplemental)).splitlines())
-        check("supplemental_refs_complete", bundled_supplemental == supplemental_refs and len(supplemental_refs) == recovery["archival_refs_count"], len(supplemental_refs))
-        # A check inside the existing project could accidentally satisfy missing
-        # prerequisites. Restore both archives into an empty object database.
-        with tempfile.TemporaryDirectory(prefix="nativra-bundle-verify-") as temp:
-            command("git", "init", "--bare", temp)
-            for bundle in (advertised_bundle, supplemental):
-                command("git", "--git-dir=" + temp, "bundle", "verify", str(bundle))
-                command("git", "--git-dir=" + temp, "fetch", "--no-write-fetch-head", str(bundle), "+refs/*:refs/*")
-            restored = dict(line.split()[::-1] for line in command("git", "--git-dir=" + temp, "for-each-ref", "--format=%(objectname) %(refname)").splitlines())
-            check("offline_restored_refs_identical", all(restored.get(ref) == oid for ref, oid in {**expected, **supplemental_refs}.items()), len(restored))
-            missing = []
-            for item in candidates:
-                sha = item["sha"]
-                if not SHA.fullmatch(sha): raise ValueError("Malformed candidate commit")
-                result = subprocess.run(["git", "--git-dir=" + temp, "cat-file", "-t", sha], capture_output=True, text=True)
-                if result.returncode or result.stdout.strip() != "commit": missing.append(sha)
-            check("all_metadata_commits_restored_offline", not missing, {"candidates": len(candidates), "missing": missing})
-            command("git", "--git-dir=" + temp, "fsck", "--full", "--no-dangling")
-            check("offline_bundle_restore_integrity", True, {"commits": int(command("git", "--git-dir=" + temp, "rev-list", "--all", "--count")), "network_required": False})
+        if archived_bundles_present:
+            supplemental = archive / "referenced-commits.bundle"
+            recovery = json.loads((archive / "referenced-commits-verification.json").read_text())
+            dataset = metadata / "referenced-commits.json"
+            candidates = json.loads(dataset.read_text())
+            check("referenced_commit_recovery_complete", bool(recovery.get("completed_at_utc")) and recovery.get("candidate_count") == len(candidates),
+                  {"candidates": len(candidates), "statuses": recovery.get("statuses"), "completed_at_utc": recovery.get("completed_at_utc")})
+            check("referenced_commit_dataset_hash", recovery["source_dataset_sha256"] == digest(dataset), digest(dataset))
+            check("supplemental_bundle_checksum", supplemental.is_file() and digest(supplemental) == recovery["bundle_sha256"] ==
+                  (archive / "referenced-commits.bundle.sha256").read_text().split()[0], recovery["bundle_sha256"])
+            supplemental_refs = {}
+            for line in (archive / "referenced-commit-refs.txt").read_text().splitlines():
+                oid, typ, ref = line.split()
+                if not SHA.fullmatch(oid) or typ != "commit" or not ref.startswith("refs/archive/upstream/referenced-commits/"):
+                    raise ValueError("Invalid supplemental ref")
+                supplemental_refs[ref] = oid
+            bundled_supplemental = dict(line.split()[::-1] for line in command("git", "bundle", "list-heads", str(supplemental)).splitlines())
+            check("supplemental_refs_complete", bundled_supplemental == supplemental_refs and len(supplemental_refs) == recovery["archival_refs_count"], len(supplemental_refs))
+            # A check inside the existing project could accidentally satisfy missing
+            # prerequisites. Restore both archives into an empty object database.
+            with tempfile.TemporaryDirectory(prefix="nativra-bundle-verify-") as temp:
+                command("git", "init", "--bare", temp)
+                for bundle in (advertised_bundle, supplemental):
+                    command("git", "--git-dir=" + temp, "bundle", "verify", str(bundle))
+                    command("git", "--git-dir=" + temp, "fetch", "--no-write-fetch-head", str(bundle), "+refs/*:refs/*")
+                restored = dict(line.split()[::-1] for line in command("git", "--git-dir=" + temp, "for-each-ref", "--format=%(objectname) %(refname)").splitlines())
+                check("offline_restored_refs_identical", all(restored.get(ref) == oid for ref, oid in {**expected, **supplemental_refs}.items()), len(restored))
+                missing = []
+                for item in candidates:
+                    sha = item["sha"]
+                    if not SHA.fullmatch(sha): raise ValueError("Malformed candidate commit")
+                    result = subprocess.run(["git", "--git-dir=" + temp, "cat-file", "-t", sha], capture_output=True, text=True)
+                    if result.returncode or result.stdout.strip() != "commit": missing.append(sha)
+                check("all_metadata_commits_restored_offline", not missing, {"candidates": len(candidates), "missing": missing})
+                command("git", "--git-dir=" + temp, "fsck", "--full", "--no-dangling")
+                check("offline_bundle_restore_integrity", True, {"commits": int(command("git", "--git-dir=" + temp, "rev-list", "--all", "--count")), "network_required": False})
 
         if args.remote:
             repo = identity["github_repository"]

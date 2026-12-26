@@ -181,8 +181,13 @@ def dependency_refusal(root: Path, module: str, prefix: list[str], env: dict[str
             "restored_control_passed": True, "production_manifest_never_modified": True}
 
 
-def run(root: Path, platform: str, relative: str, reserve_mib: int) -> dict:
-    if platform != native.current_platform():
+def run(root: Path, platform: str, relative: str, reserve_mib: int, allow_darwinkit_cross: bool = False) -> dict:
+    cross_host = (
+        allow_darwinkit_cross
+        and native.current_platform() == "linux-x64"
+        and platform in ("macos-arm64", "macos-x64")
+    )
+    if not cross_host and platform != native.current_platform():
         raise ValueError("Actual host differs from selected native builder; no cross-target substitution")
     output = library.safe_path(root, relative)
     allowed = root / "build/ci-verification"
@@ -220,6 +225,8 @@ def run(root: Path, platform: str, relative: str, reserve_mib: int) -> dict:
                     args = ["scripts/native/artifacts.py", "build", "--module", module, "--platform", platform,
                             "--output", str(resources.relative_to(root)), "--cargo-target-dir", str(target.relative_to(root)),
                             "--version", "0.1.0-SNAPSHOT"]
+                    if cross_host:
+                        args.append("--allow-darwinkit-cross")
                     stage = "empty-cache-native-build"
                     execution = library.execute(root, [sys.executable, *args],
                                                 output / f"{module}-attempt{index + 1}.private.log",
@@ -285,6 +292,7 @@ def main() -> int:
     parser.add_argument("--platform", required=True, choices=sorted(native.SUPPORTED_PLATFORMS))
     parser.add_argument("--output", required=True)
     parser.add_argument("--reserve-mib", type=int, default=8192)
+    parser.add_argument("--allow-darwinkit-cross", action="store_true")
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
     if args.reserve_mib < 8192:
@@ -292,7 +300,7 @@ def main() -> int:
     if args.plan:
         print(json.dumps(plan(ROOT, args.platform), indent=2, sort_keys=True))
         return 0
-    result = run(ROOT, args.platform, args.output, args.reserve_mib)
+    result = run(ROOT, args.platform, args.output, args.reserve_mib, allow_darwinkit_cross=args.allow_darwinkit_cross)
     print(json.dumps({key: result[key] for key in ("platform", "passed", "modules", "native_runtime_tests_executed")}, indent=2))
     return 0 if result["passed"] else 1
 

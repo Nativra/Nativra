@@ -29,10 +29,10 @@ SPECS = {
 }
 ROWS = (
     {"slot": "desktop-linux-x64", "system": "Linux", "arch": "x64", "runner": "ubuntu-24.04", "focus": "tls-rendering", "selected": ("tls-rendering",)},
-    {"slot": "desktop-macos-arm64", "system": "Darwin", "arch": "arm64", "runner": "macos-26", "focus": "tls-rendering-cookies-policy", "selected": ("tls-rendering", "cookie", "policy")},
+    {"slot": "desktop-macos-arm64", "system": "Darwin", "arch": "arm64", "runner": "ubuntu-24.04", "focus": "tls-rendering-cookies-policy", "selected": ("tls-rendering", "cookie", "policy")},
     {"slot": "desktop-windows-x64", "system": "Windows", "arch": "x64", "runner": "windows-2025", "focus": "tls-rendering-cookies-policy", "selected": ("tls-rendering", "cookie", "policy")},
     {"slot": "desktop-linux-arm64", "system": "Linux", "arch": "arm64", "runner": "ubuntu-24.04-arm", "focus": "tls-rendering-cookies-policy-media", "selected": ("tls-rendering", "cookie", "policy", "media")},
-    {"slot": "desktop-macos-x64", "system": "Darwin", "arch": "x64", "runner": "macos-26-intel", "focus": "tls-rendering-cookies-policy", "selected": ("tls-rendering", "cookie", "policy")},
+    {"slot": "desktop-macos-x64", "system": "Darwin", "arch": "x64", "runner": "ubuntu-24.04", "focus": "tls-rendering-cookies-policy", "selected": ("tls-rendering", "cookie", "policy")},
 )
 EXPECTED_SELECTED = {
     ("Linux", "x64"): ("tls-rendering",),

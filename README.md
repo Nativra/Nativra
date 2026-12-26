@@ -162,7 +162,7 @@ Use this repository's [issues](https://github.com/Nativra/Nativra/issues)
 for development. No Nativra demo/documentation site was intentionally
 deployed. An [unintended legacy Pages deployment](docs/migration/pages-incident.md)
 from the imported historical branch was discovered. The owner completed Unpublish;
-the [verified closure of #171](docs/development/evidence/pages-unpublishing-closure.json)
+the [verified closure of #171](docs/migration/pages-incident.md#verified-owner-resolution--2026-10-24-development-phase)
 preserves that history. Pages redeployment remains prohibited.
 
 ## License and attribution
