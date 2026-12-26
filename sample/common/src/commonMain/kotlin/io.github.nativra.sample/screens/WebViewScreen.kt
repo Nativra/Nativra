@@ -118,7 +118,7 @@ private val DUMMY_HTML = """
             </ul>
         </div>
         <div class="card">
-            <p>Visit <a href="https://github.com/nickel-lang/nickel">a link</a> to test in-page navigation.</p>
+            <p>Visit <a href="https://github.com/Nativra/Nativra">Nativra on GitHub</a> to test in-page navigation.</p>
         </div>
     </body>
     </html>
@@ -147,45 +147,44 @@ fun WebViewScreen(
         }
     }
 
-    val iosItems by remember(navigator.canGoBack, navigator.canGoForward) {
-        mutableStateOf(
-            listOf(
-                UIKitUIBarButtonItem(
-                    image = UIKitImage.SystemName(SFSymbol.chevronLeft),
-                    enabled = navigator.canGoBack,
-                    accessibilityLabel = "Navigate Back",
-                    onClick = { navigator.navigateBack() },
-                ),
-                UIKitUIBarButtonItem(
-                    image = UIKitImage.SystemName(SFSymbol.chevronRight),
-                    enabled = navigator.canGoForward,
-                    accessibilityLabel = "Navigate Forward",
-                    onClick = { navigator.navigateForward() },
-                ),
-                UIKitUIBarButtonItem.flexibleSpace(),
-                UIKitUIBarButtonItem(
-                    image = UIKitImage.SystemName(SFSymbol.arrowClockwise),
-                    accessibilityLabel = "Reload",
-                    onClick = { navigator.reload() },
-                ),
-                UIKitUIBarButtonItem.flexibleSpace(),
-                UIKitUIBarButtonItem(
-                    image = UIKitImage.SystemName(SFSymbol.xmark),
-                    accessibilityLabel = "Stop Loading",
-                    onClick = { navigator.stopLoading() },
-                ),
-                UIKitUIBarButtonItem.flexibleSpace(),
-                UIKitUIBarButtonItem(
-                    image = UIKitImage.SystemName(SFSymbol.globe),
-                    accessibilityLabel = "Load URL",
-                    onClick = { navigator.loadUrl(INITIAL_URL) },
-                ),
-            )
+    val iosItems = remember(navigator.canGoBack, navigator.canGoForward) {
+        listOf(
+            UIKitUIBarButtonItem(
+                image = UIKitImage.SystemName(SFSymbol.chevronLeft),
+                enabled = navigator.canGoBack,
+                accessibilityLabel = "Navigate Back",
+                onClick = { navigator.navigateBack() },
+            ),
+            UIKitUIBarButtonItem(
+                image = UIKitImage.SystemName(SFSymbol.chevronRight),
+                enabled = navigator.canGoForward,
+                accessibilityLabel = "Navigate Forward",
+                onClick = { navigator.navigateForward() },
+            ),
+            UIKitUIBarButtonItem.flexibleSpace(),
+            UIKitUIBarButtonItem(
+                image = UIKitImage.SystemName(SFSymbol.arrowClockwise),
+                accessibilityLabel = "Reload",
+                onClick = { navigator.reload() },
+            ),
+            UIKitUIBarButtonItem.flexibleSpace(),
+            UIKitUIBarButtonItem(
+                image = UIKitImage.SystemName(SFSymbol.xmark),
+                accessibilityLabel = "Stop Loading",
+                onClick = { navigator.stopLoading() },
+            ),
+            UIKitUIBarButtonItem.flexibleSpace(),
+            UIKitUIBarButtonItem(
+                image = UIKitImage.SystemName(SFSymbol.globe),
+                accessibilityLabel = "Load URL",
+                onClick = { navigator.loadUrl(INITIAL_URL) },
+            ),
         )
     }
 
-    LaunchedEffect(Unit) {
+    remember(state) {
         state.settings.javaScriptEnabled = true
+        true
     }
 
     val pageTitle = state.pageTitle ?: "Web View"
