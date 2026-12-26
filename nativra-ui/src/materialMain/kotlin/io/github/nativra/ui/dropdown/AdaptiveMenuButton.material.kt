@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,8 +51,11 @@ actual fun AdaptiveMenuButton(
     trigger: @Composable BoxScope.() -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val hasItems = items.isNotEmpty() || sections.any { it.items.isNotEmpty() }
-    val interactive = enabled && hasItems
+    val hasContent = materialContent != null || items.isNotEmpty() || sections.any { it.items.isNotEmpty() }
+    val interactive = enabled && hasContent
+    LaunchedEffect(interactive) {
+        if (!interactive) expanded = false
+    }
 
     Box(
         modifier = modifier

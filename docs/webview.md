@@ -4,7 +4,7 @@ render_macros: true
 <!-- Modified for Nativra migration (2026-10-24): independent coordinates / project references; inherited APIs retained. -->
 # Web View
 
-> **Nativra migration:** new coordinates are **unpublished**. See [installation](installation.md) and the [source audit](audit/README.md). Historical Nativra version claims are preserved, not certified as Nativra releases.
+> **Maven Central (`io.github.nativra:nativra-webview:{{ nativra_version }}`):** See [installation](installation.md) for desktop JavaFX setup and platform notes.
 
 ## Installation
 

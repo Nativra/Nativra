@@ -601,6 +601,8 @@ def build_driver_command_and_caps(
         )
         if binary:
             webkit_opts["binary"] = binary
+            if Path(binary).name == "MiniBrowser":
+                webkit_opts["args"] = ["--automation"]
         caps: dict[str, Any] = {"alwaysMatch": {}}
         if webkit_opts:
             caps["alwaysMatch"]["webkitgtk:browserOptions"] = webkit_opts
@@ -1637,7 +1639,7 @@ def run_suite(
     samples = [
         verify_sample_bundle(
             client, f"{base_url}/{bundle}/index.html", label,
-            browser=browser, focus_canvas=browser == "safari" and bundle == "sample-js",
+            browser=browser, focus_canvas=browser in ("safari", "webkit") and bundle == "sample-js",
         )
         for bundle, label in bundles
     ]

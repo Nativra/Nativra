@@ -132,15 +132,12 @@ internal fun LiquidGlassSliderImpl(
     }
     val activeMark = if (policy.usesBackdrop) activeTickColor else activeTickColor.opaqueGlassColor(activeTrackColor)
     val inactiveMark = if (policy.usesBackdrop) inactiveTickColor else inactiveTickColor.opaqueGlassColor(trackColor)
-    val resolvedThumbColor = if (!enabled && disabledAlpha < 0.99f && colors.thumbColor == Color.White) {
-        Color.White.copy(alpha = 0.65f).compositeOver(if (darkSurface) solidBase else Color(0xFFE5E5EA))
+    val resolvedThumbColor = if (!enabled && disabledAlpha < 0.99f && colors.thumbColor.isSpecified) {
+        val base = if (darkSurface) solidBase else Color(0xFFE5E5EA)
+        val dimAlpha = if (colors.thumbColor == Color.White) 0.65f else colors.thumbColor.alpha * 0.65f
+        colors.thumbColor.copy(alpha = dimAlpha).compositeOver(base)
     } else if (!policy.usesBackdrop) {
-        if (!enabled && disabledAlpha < 0.99f && colors.thumbColor.isSpecified) {
-            colors.thumbColor.copy(alpha = colors.thumbColor.alpha * 0.65f)
-                .compositeOver(if (darkSurface) solidBase else Color(0xFFE5E5EA))
-        } else {
-            colors.thumbColor.opaqueGlassColor(solidBase)
-        }
+        colors.thumbColor.opaqueGlassColor(solidBase)
     } else {
         colors.thumbColor
     }

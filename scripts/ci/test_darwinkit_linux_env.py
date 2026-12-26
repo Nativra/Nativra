@@ -60,13 +60,13 @@ class DarwinKitLinuxEnvTests(unittest.TestCase):
     def test_default_ghcr_ref_is_private_nativra_package(self):
         self.assertEqual(dk.DEFAULT_GHCR_SDK_REF, "ghcr.io/nativra/darwinkit-apple-sdk:xcode-26")
 
-    def test_pinned_constants_match_darwinkit_v1_2_3_multi_target(self):
-        self.assertEqual(dk.PINNED_DARWINKIT_VERSION, "v1.2.3")
-        self.assertEqual(dk.PINNED_DARWINKIT_SHA, "8eff66f98f3f122127773d86699d004a95bf9f54")
-        self.assertEqual(dk.PINNED_APPIMAGE_NAME, "darwinkit-1.2.3-x86_64.AppImage")
+    def test_pinned_constants_match_darwinkit_v1_2_5_multi_target(self):
+        self.assertEqual(dk.PINNED_DARWINKIT_VERSION, "v1.2.5")
+        self.assertEqual(dk.PINNED_DARWINKIT_SHA, "d2a54a0b2b9c3f6f09b22bc6617dc8d45e6e9a79")
+        self.assertEqual(dk.PINNED_APPIMAGE_NAME, "darwinkit-1.2.5-x86_64.AppImage")
         self.assertEqual(
             dk.PINNED_APPIMAGE_SHA256,
-            "714c3a6a4c4fd2932c50b710a339e6a6727550a2ea706e24c31311ab9068a2a7",
+            "e959171066bbfffe7a0ea17cd55b9203ee25df4be5dcdd5e360addd1b7df3015",
         )
         self.assertEqual(dk.PINNED_KOTLIN_VERSION, "2.4.20")
         self.assertEqual(len(dk.PINNED_APPIMAGE_SHA256), 64)

@@ -53,7 +53,7 @@ theme:
 
 # Social
 extra:
-  nativra_version: '0.1.0-SNAPSHOT'
+  nativra_version: '1.1.0'
   social:
     - icon: fontawesome/brands/github-alt
       link: https://github.com/Nativra/Nativra
@@ -128,7 +128,7 @@ markdown_extensions:
 plugins:
   - search
   - macros:
-      # Only four explicitly opted-in usage guides interpolate the version.
+      # Only six explicitly opted-in usage guides (render_macros: true) interpolate the version.
       # Audit prose and archived upstream content must never become templates.
       render_by_default: false
   - minify:

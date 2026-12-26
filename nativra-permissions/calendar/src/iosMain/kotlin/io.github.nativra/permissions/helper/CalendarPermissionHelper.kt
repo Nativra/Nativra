@@ -108,12 +108,7 @@ internal class CalendarPermissionHelper(
         runOnPermissionMainThread {
             if (disposed) return@runOnPermissionMainThread
             val snapshot = calendarSnapshot(native.authorization(), mode)
-            onResult(snapshot.copy(details = snapshot.details.copy(
-                lastRequest = outcome,
-                requestability = if (outcome == PermissionRequestOutcome.ConfigurationError &&
-                    snapshot.details.requestability == PermissionRequestability.Requestable)
-                    PermissionRequestability.PrerequisiteRequired else snapshot.details.requestability,
-            )))
+            onResult(snapshot.withOutcome(outcome))
         }
     }
     override fun dispose() = runOnPermissionMainThread { disposed = true }

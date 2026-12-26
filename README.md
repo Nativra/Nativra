@@ -11,16 +11,14 @@ branches, tags and an extensive public GitHub metadata snapshot are preserved
 here; [unavailable records and archive boundaries](docs/migration/metadata-coverage.md)
 are documented explicitly.
 
-**Status: early preview (`0.1.0-alpha.1`) published on Maven Central under `io.github.nativra`.**
+**Status: `1.1.0` published on Maven Central under `io.github.nativra`.**
 All 23 multiplatform modules (`android`, `desktop`, `js`, `wasmJs`, `iosArm64`, `iosSimulatorArm64`)
-are published under **`io.github.nativra:nativra-*`** at version **`0.1.0-alpha.1`** from tag
-[`v0.1.0-alpha.1`](https://github.com/Nativra/Nativra/tree/v0.1.0-alpha.1)
-(earlier NativeCmpKit and Kira previews belong to superseded publication identities).
-This is an **early preview release** while platform hardening and physical-device verification
-continue; known defects and verification gaps remain tracked in the
-[technical audit](docs/audit/README.md) and [roadmap](docs/roadmap/README.md).
-Imported Calf tags retain their original history. GitHub Actions uses a selected action allowlist,
-mandatory commit SHA pinning and read-only default workflow permissions.
+are published under **`io.github.nativra:nativra-*`** at version **`1.1.0`** from tag
+[`v1.1.0`](https://github.com/Nativra/Nativra/tree/v1.1.0)
+(see [CHANGELOG.md](CHANGELOG.md) for the full release history from `v1.0.0` to `v1.1.0`).
+Binary compatibility across all 23 publishable modules is tracked via checked-in BCV `api/` dumps
+and enforced in CI. Imported Calf tags retain their original history. GitHub Actions uses a selected
+action allowlist, mandatory commit SHA pinning and read-only default workflow permissions.
 
 ## Installation
 
@@ -36,7 +34,7 @@ repositories {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            val nativraVersion = "0.1.0-alpha.1"
+            val nativraVersion = "1.1.0"
 
             implementation("io.github.nativra:nativra-ui:$nativraVersion")
             implementation("io.github.nativra:nativra-file-picker:$nativraVersion")
@@ -61,7 +59,7 @@ Or with a Gradle version catalog (`gradle/libs.versions.toml`):
 
 ```toml
 [versions]
-nativra = "0.1.0-alpha.2"
+nativra = "1.1.0"
 
 [libraries]
 nativra-ui = { module = "io.github.nativra:nativra-ui", version.ref = "nativra" }
@@ -71,29 +69,14 @@ nativra-webview = { module = "io.github.nativra:nativra-webview", version.ref = 
 ```
 
 > **Package imports:** Maven coordinates use group `io.github.nativra`, while Kotlin package
-> imports remain under `io.github.nativra.*` for source compatibility.
+> imports use `io.github.nativra.*`.
 > See [installation](docs/installation.md) for desktop WebView JavaFX setup, iOS framework export
 > notes, and the full list of all 23 published modules in
 > [current-identity.json](docs/migration/current-identity.json).
 
-Current contained work: [verified iOS memory-safety and Coil lifecycle fix](docs/development/native-io-verification.md).
-**17 issues closed** as observed on 2026-10-27, including [#4](https://github.com/Nativra/Nativra/issues/4)
-after reviewed 47/47 native simulator tests and [#5's Android saver fix](docs/development/android-saver-verification.md).
-This is a current development count;
-the migration counts below are historical snapshots.
-Specific verified fixes are not whole-library, native/device or release certification.
-
-The audit records **164 findings (37 High)**. The [170 verified audit/history issues](docs/migration/issues-verification.json)
-include six actionable historical topics; 167 are open and three migration fixes
-are closed. A separate [Pages cleanup issue #171](https://github.com/Nativra/Nativra/issues/171)
-brings the delivery snapshot to **171 issues (168 open, three closed)**; it is not
-an additional baseline library finding. Counts are observations, not future issue state.
-
-[Verified CI](https://github.com/Nativra/Nativra/actions/runs/40114966617)
-passed **300 target/host test executions (86 distinct original functions)** across
-desktop, Android-host, JS, Wasm and iOS simulator. Android/browser sample builds and
-simulator framework linking also succeeded. These are not physical-device,
-native-UI or ABI certifications; see the [execution ledger](docs/testing/README.md).
+Historical audit baseline, verification runs, and contained development records are archived in
+[docs/audit/README.md](docs/audit/README.md), [docs/testing/README.md](docs/testing/README.md), and
+[docs/development/README.md](docs/development/README.md).
 
 ## Library identity
 
@@ -102,7 +85,7 @@ native-UI or ABI certifications; see the [execution ledger](docs/testing/README.
 - Gradle project paths `:nativra-*`
 - Maven group `io.github.nativra` with 23 published modules such as
   `nativra-ui` and `nativra-file-picker`
-- Latest Maven Central early-preview release: **`0.1.0-alpha.2`** (branch development version: `0.1.0-SNAPSHOT`)
+- Latest Maven Central release: **`1.1.0`** (see [CHANGELOG.md](CHANGELOG.md))
 
 See [installation](docs/installation.md) and the
 [current artifact map](docs/migration/current-identity.json).

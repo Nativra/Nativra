@@ -23,19 +23,16 @@ class TimePickerManager internal constructor(
 ) {
     private var disposed = false
     private val changeSelector = sel_registerName("onTimeChanged:")
-    private val datePickerDelegate = object : NSObject() {
-        @ObjCAction
-        fun onTimeChanged(sender: UIDatePicker) {
-            requireMain()
-            if (disposed) return
-            val components = effectiveCalendar(sender).components(
-                NSCalendarUnitHour or NSCalendarUnitMinute,
-                sender.date
-            )
+    private var datePickerDelegate: TimePickerValueChangedTarget? = TimePickerValueChangedTarget { sender ->
+        requireMain()
+        if (disposed) return@TimePickerValueChangedTarget
+        val components = effectiveCalendar(sender).components(
+            NSCalendarUnitHour or NSCalendarUnitMinute,
+            sender.date
+        )
 
-            onHourChanged(components.hour.toInt())
-            onMinuteChanged(components.minute.toInt())
-        }
+        onHourChanged(components.hour.toInt())
+        onMinuteChanged(components.minute.toInt())
     }
 
     val datePickerWidth = mutableStateOf(0f)
@@ -70,7 +67,7 @@ class TimePickerManager internal constructor(
 
             // Add target using NSObject delegate
             addTarget(
-                target = datePickerDelegate,
+                target = datePickerDelegate!!,
                 action = changeSelector,
                 forControlEvents = UIControlEventValueChanged
             )
@@ -108,10 +105,29 @@ class TimePickerManager internal constructor(
         requireMain()
         if (disposed) return
         disposed = true
-        datePicker.removeTarget(datePickerDelegate, changeSelector, UIControlEventValueChanged)
+        datePickerDelegate?.let { target ->
+            datePicker.removeTarget(target, changeSelector, UIControlEventValueChanged)
+            target.release()
+        }
+        datePickerDelegate = null
     }
 
     private fun requireMain() = check(NSThread.isMainThread) { "UIKit time picker operations must run on Main" }
+}
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+private class TimePickerValueChangedTarget(
+    private var onChanged: ((UIDatePicker) -> Unit)?,
+) : NSObject() {
+    @Suppress("unused")
+    @ObjCAction
+    fun onTimeChanged(sender: UIDatePicker) {
+        onChanged?.invoke(sender)
+    }
+
+    fun release() {
+        onChanged = null
+    }
 }
 
 /** Preserve language/region and other locale keywords while selecting h12 or h23. */

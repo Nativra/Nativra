@@ -115,6 +115,18 @@ class MavenCentralPreflightTest(unittest.TestCase):
                 opener=fake_opener,
             )
 
+        receipt = preflight.verify_central_portal(
+            namespace="io.github.nativra",
+            artifact="nativra-core",
+            version="0.1.0-alpha.1",
+            username="user",
+            password="pw",
+            allow_published=True,
+            opener=fake_opener,
+        )
+        self.assertTrue(receipt["already_published"])
+        self.assertTrue(receipt["namespace_authorized"])
+
     def test_verify_central_portal_rejects_missing_credentials_and_network_errors(self):
         with self.assertRaisesRegex(preflight.PreflightError, "CENTRAL_USERNAME"):
             preflight.verify_central_portal(

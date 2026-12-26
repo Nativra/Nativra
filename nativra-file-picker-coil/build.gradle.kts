@@ -34,7 +34,7 @@ kotlin {
         implementation(libs.kotlinx.coroutines.core)
         api(projects.nativraCore)
         api(projects.nativraIo)
-        implementation(libs.coil)
+        api(libs.coil)
         implementation(libs.kotlinx.io.okio)
     }
 }

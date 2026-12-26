@@ -23,6 +23,16 @@ class MavenPublishWavesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             waves.gradle_tasks_for_wave("nonexistent-wave")
 
+    def test_preflight_artifact_for_wave_uses_wave_representative(self):
+        self.assertEqual("nativra-core", waves.preflight_artifact_for_wave("all"))
+        self.assertEqual("nativra-core", waves.preflight_artifact_for_wave("wave1-foundation"))
+        self.assertEqual("nativra-permissions-core", waves.preflight_artifact_for_wave("wave2-permissions-a"))
+        self.assertEqual("nativra-permissions-bluetooth", waves.preflight_artifact_for_wave("wave3-permissions-b"))
+        self.assertEqual("nativra-permissions-wifi", waves.preflight_artifact_for_wave("wave4-platform"))
+        self.assertEqual("nativra-share", waves.preflight_artifact_for_wave("wave5-ui"))
+        with self.assertRaises(ValueError):
+            waves.preflight_artifact_for_wave("nonexistent-wave")
+
     def test_measure_staged_repository_computes_per_wave_and_before_after_metrics(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

@@ -355,7 +355,8 @@ internal class DropDownMenuDelegate {
     fun buildMenu(canInvoke: () -> Boolean): UIMenu = UIMenu.menuWithTitle("", children =
         items.mapIndexed { index, item ->
             action(item, callback(index, null, canInvoke))
-        } + sections.mapIndexed { sectionIndex, section ->
+        } + sections.mapIndexedNotNull { sectionIndex, section ->
+            if (section.items.isEmpty()) return@mapIndexedNotNull null
             UIMenu.menuWithTitle(section.title, image = null, identifier = null,
                 options = UIMenuOptionsDisplayInline,
                 children = section.items.mapIndexed { index, item ->

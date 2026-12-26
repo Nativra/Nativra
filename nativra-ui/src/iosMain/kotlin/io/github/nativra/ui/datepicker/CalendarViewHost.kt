@@ -47,36 +47,22 @@ internal class CalendarViewHost(
 
     // The delegate notification was added in iOS 16.2. Layout observation covers 16.0/16.1
     // without a permanent frame loop, and also updates range highlights while scrolling.
-    val calendarView: UICalendarView = object : UICalendarView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
-        override fun layoutSubviews() {
-            super.layoutSubviews()
-            reportVisibleMonth()
-        }
-    }.apply {
+    private val observingCalendarView = ObservingCalendarView().apply {
         locale = pickerLocale
         calendar = gregorianCalendar(nativeTimeZone)
         timeZone = nativeTimeZone
         opaque = false
     }
+    val calendarView: UICalendarView
+        get() = observingCalendarView
 
     /** Draws no decorations, but lets [refresh] ask the calendar to rebuild its day cells. */
-    private val decorationDelegate = object : NSObject(), UICalendarViewDelegateProtocol {
-        @ObjCSignatureOverride
-        override fun calendarView(
-            calendarView: UICalendarView,
-            decorationForDateComponents: NSDateComponents,
-        ): UICalendarViewDecoration? = null
-
-        @ObjCSignatureOverride
-        override fun calendarView(
-            calendarView: UICalendarView,
-            didChangeVisibleDateComponentsFrom: NSDateComponents,
-        ) {
-            reportVisibleMonth()
-        }
+    private var decorationDelegate: CalendarDecorationDelegate? = CalendarDecorationDelegate {
+        reportVisibleMonth()
     }
 
     init {
+        observingCalendarView.onLayout = { reportVisibleMonth() }
         calendarView.delegate = decorationDelegate
     }
 
@@ -150,7 +136,10 @@ internal class CalendarViewHost(
 
     fun dispose() {
         onVisibleMonthChanged = {}
+        observingCalendarView.onLayout = null
         calendarView.delegate = null
+        decorationDelegate?.release()
+        decorationDelegate = null
     }
 
     /** Every day of the visible month and its two neighbours, which may be partly on screen. */
@@ -160,4 +149,35 @@ internal class CalendarViewHost(
             // count actual generated windows (including decoration refresh), not range length.
             onDayWindowAllocated?.invoke(it.size)
         }
+}
+
+private class ObservingCalendarView : UICalendarView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
+    var onLayout: (() -> Unit)? = null
+
+    override fun layoutSubviews() {
+        super.layoutSubviews()
+        onLayout?.invoke()
+    }
+}
+
+private class CalendarDecorationDelegate(
+    private var onVisibleDateChanged: (() -> Unit)?,
+) : NSObject(), UICalendarViewDelegateProtocol {
+    @ObjCSignatureOverride
+    override fun calendarView(
+        calendarView: UICalendarView,
+        decorationForDateComponents: NSDateComponents,
+    ): UICalendarViewDecoration? = null
+
+    @ObjCSignatureOverride
+    override fun calendarView(
+        calendarView: UICalendarView,
+        didChangeVisibleDateComponentsFrom: NSDateComponents,
+    ) {
+        onVisibleDateChanged?.invoke()
+    }
+
+    fun release() {
+        onVisibleDateChanged = null
+    }
 }

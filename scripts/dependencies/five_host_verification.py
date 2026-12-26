@@ -206,7 +206,11 @@ def gradle_graphs(workspace: Path, scratch: Path, graphs: Path, host: str, phase
         invocation = scratch / "invocations" / phase / name
         invocation.mkdir(parents=True)
         for attempt in range(1, 4):
-            log = invocation / ("gradle.log" if attempt == 1 else f"gradle-attempt-{attempt}.log")
+            attempt_dir = invocation if attempt == 1 else invocation / f"attempt-{attempt}"
+            attempt_dir.mkdir(parents=True, exist_ok=True)
+            log = attempt_dir / "gradle.log"
+            if attempt > 1 and (graphs / name).exists():
+                shutil.rmtree(graphs / name)
             if os.name == "nt":
                 m.require(shutil.disk_usage(workspace).free >= MIN_FREE * 1024**2, "Insufficient free disk for Gradle")
                 with log.open("xb") as stream:

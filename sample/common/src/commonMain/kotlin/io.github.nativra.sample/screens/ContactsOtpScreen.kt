@@ -78,7 +78,12 @@ internal fun ContactsOtpScreen(navigateBack: () -> Unit) {
                 onClick = {
                     pickingContact = true
                     contactStatus = "Waiting for contact selection"
-                    contactPicker.launch()
+                    try {
+                        contactPicker.launch()
+                    } catch (error: Exception) {
+                        pickingContact = false
+                        contactStatus = "Failed: ${error.message ?: "Unable to launch picker"}"
+                    }
                 },
                 enabled = !pickingContact,
             ) { Text("Pick one contact") }
@@ -93,7 +98,12 @@ internal fun ContactsOtpScreen(navigateBack: () -> Unit) {
                 onClick = {
                     retrievingOtp = true
                     otpStatus = "Waiting for an SMS"
-                    otpRetriever.launch(OtpRetrievalRequest(parser = parser))
+                    try {
+                        otpRetriever.launch(OtpRetrievalRequest(parser = parser))
+                    } catch (error: Exception) {
+                        retrievingOtp = false
+                        otpStatus = "Failed: ${error.message ?: "Unable to start OTP retrieval"}"
+                    }
                 },
                 enabled = !retrievingOtp,
             ) { Text("Start OTP retrieval") }

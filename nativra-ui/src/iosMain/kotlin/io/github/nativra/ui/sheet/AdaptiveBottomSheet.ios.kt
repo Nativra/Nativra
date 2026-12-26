@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.isFinite
+import io.github.nativra.ui.utils.LocalBackdrop
 import io.github.nativra.ui.utils.isDark
 import io.github.nativra.ui.utils.surfaceColorAtElevation
 
@@ -115,28 +116,32 @@ actual fun AdaptiveBottomSheet(
 
                 CompositionLocalProvider(compositionLocalContext.value) {
                     CompositionLocalProvider(sheetCompositionLocalContext) {
-                        Surface(
-                            color = containerColorState.value,
-                            contentColor = contentColorState.value,
-                            tonalElevation = tonalElevationState.value,
-                            modifier = Modifier.fillMaxSize(),
-                        ) {
-                            Box(
+                        // Isolate the modal VC's ComposeScene from the parent VC's LayerBackdrop so
+                        // Liquid Glass controls inside the sheet never sample across VC hierarchies.
+                        CompositionLocalProvider(LocalBackdrop provides null) {
+                            Surface(
+                                color = containerColorState.value,
+                                contentColor = contentColorState.value,
+                                tonalElevation = tonalElevationState.value,
                                 modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.TopCenter,
                             ) {
-                                val maxWidth = sheetMaxWidthState.value
-                                val widthModifier = if (maxWidth != Dp.Unspecified && maxWidth.isFinite) {
-                                    Modifier.widthIn(max = maxWidth).fillMaxWidth()
-                                } else {
-                                    Modifier.fillMaxWidth()
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.TopCenter,
+                                ) {
+                                    val maxWidth = sheetMaxWidthState.value
+                                    val widthModifier = if (maxWidth != Dp.Unspecified && maxWidth.isFinite) {
+                                        Modifier.widthIn(max = maxWidth).fillMaxWidth()
+                                    } else {
+                                        Modifier.fillMaxWidth()
+                                    }
+                                    Column(
+                                        modifier = widthModifier
+                                            .windowInsetsPadding(contentWindowInsetsState.value.invoke())
+                                            .then(modifierState.value),
+                                        content = contentState.value,
+                                    )
                                 }
-                                Column(
-                                    modifier = widthModifier
-                                        .windowInsetsPadding(contentWindowInsetsState.value.invoke())
-                                        .then(modifierState.value),
-                                    content = contentState.value,
-                                )
                             }
                         }
                     }

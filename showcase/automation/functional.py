@@ -737,6 +737,40 @@ def camera_permission_row(ui):
     return request["bounds"], row_labels
 
 
+def _android_permission_dialog_visible(ui):
+    return any(
+        (node.get("owner_app") in ANDROID_PERMISSION_OWNERS
+         or (node.get("resource_id") or "").partition(":")[0] in ANDROID_PERMISSION_OWNERS)
+        for node in visible_nodes(ui)
+    )
+
+
+def allow_android_permission_dialog(ui, *, timeout_ms=10000, attempts=3):
+    for attempt in range(attempts):
+        try:
+            allow_bounds = android_control(
+                ui,
+                ANDROID_PERMISSION_OWNERS,
+                {"While using the app"},
+                ":id/permission_allow_foreground_only_button",
+                timeout_ms=timeout_ms if attempt == 0 else 1500,
+            )
+        except AssertionError:
+            if attempt > 0 and not _android_permission_dialog_visible(ui):
+                return
+            raise
+        time.sleep(0.6 if attempt == 0 else 0.9)
+        if attempt == 1:
+            try:
+                tour.click_text(ui, "While using the app")
+            except Exception:
+                tap_bounds(ui, allow_bounds)
+        else:
+            tap_bounds(ui, allow_bounds)
+        if wait_for(lambda: not _android_permission_dialog_visible(ui), timeout_ms=3000):
+            return
+
+
 def check_camera_permission(ui, _platform):
     row = None
     for _ in range(5):
@@ -775,10 +809,7 @@ def check_camera_permission(ui, _platform):
     if not denied:
         raise AssertionError("Camera denial did not expose the OS rationale state")
     tap_bounds(ui, denied[0])
-    allow_bounds = android_control(ui, ANDROID_PERMISSION_OWNERS, {"While using the app"},
-                                   ":id/permission_allow_foreground_only_button")
-    time.sleep(0.4)
-    tap_bounds(ui, allow_bounds)
+    allow_android_permission_dialog(ui)
     if not wait_for(lambda: row_with("Is permission granted: true"), timeout_ms=8000):
         raise AssertionError("Camera grant did not update the Showcase row")
 
@@ -961,7 +992,7 @@ FLOWS = [
     ("file-saver", "File Saver", check_file_saver),
     ("camera", "Camera Picker", lambda ui, p: (
         tour.click_text(ui, "Open Camera"),
-        (tour.click_text(ui, "While using the app")
+        (allow_android_permission_dialog(ui, timeout_ms=4000)
          if tour.soft_find(ui, {"text_contains": "take pictures"}, timeout_ms=8000).get("satisfied") else None),
         tour.find(ui, {"label_contains": "Shutter"}, timeout_ms=12000),
         ui.action("element.click", {"selector": {"label_contains": "Shutter"}, "index": 0}),

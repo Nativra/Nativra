@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +66,13 @@ actual fun AdaptiveSearchBar(
     val keyboardController = LocalSoftwareKeyboardController.current
     var isFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(28.dp)
+
+    LaunchedEffect(enabled) {
+        if (!enabled && isFocused) {
+            focusManager.clearFocus()
+            keyboardController?.hide()
+        }
+    }
 
     Row(
         modifier = modifier
@@ -159,7 +167,7 @@ actual fun AdaptiveSearchBar(
             }
         }
         AnimatedVisibility(
-            visible = showCancelButton && onCancel != null && (isFocused || query.isNotEmpty()),
+            visible = enabled && showCancelButton && (isFocused || query.isNotEmpty()),
             enter = fadeIn(),
             exit = fadeOut(),
         ) {

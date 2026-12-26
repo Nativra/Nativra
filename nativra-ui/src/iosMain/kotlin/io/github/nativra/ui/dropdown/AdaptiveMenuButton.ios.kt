@@ -112,8 +112,8 @@ actual fun AdaptiveMenuButton(
         val canPresent = enabled && delegate.hasItems
         button.enabled = canPresent
         button.userInteractionEnabled = canPresent
-        button.accessibilityLabel = contentDescription
-        if (!canPresent) {
+        button.accessibilityLabel = contentDescription ?: if (!supportsProgrammatic) "Menu" else null
+        if (!canPresent || (structureChanged && button.isPresentingMenu)) {
             button.contextMenuInteraction?.dismissMenu()
         }
         if (structureChanged || presentationStyleChanged || button.menu == null) {
@@ -180,8 +180,10 @@ internal class NativeMenuTriggerButton : UIButton(frame = CGRectMake(0.0, 0.0, 0
     var menuOffsetX: Double = 0.0
     var menuOffsetY: Double = 0.0
     private var disposed = false
+    private var menuGeneration = 0L
     private var activeIdentifier: NSUUID? = null
     private var lastHostWindowRef: WeakReference<UIWindow>? = null
+    val isPresentingMenu: Boolean get() = activeIdentifier != null
 
     init {
         opaque = false
@@ -193,12 +195,13 @@ internal class NativeMenuTriggerButton : UIButton(frame = CGRectMake(0.0, 0.0, 0
 
     fun refreshMenu() {
         if (disposed) return
+        val generation = ++menuGeneration
         val delegate = menuDelegate
         val weakSelf = WeakReference(this)
         menu = if (delegate != null && delegate.hasItems) {
             delegate.buildMenu {
                 val current = weakSelf.get()
-                current != null && !current.disposed && current.enabled
+                current != null && !current.disposed && current.enabled && current.menuGeneration == generation
             }
         } else {
             null

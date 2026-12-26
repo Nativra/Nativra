@@ -1,7 +1,10 @@
+---
+render_macros: true
+---
 <!-- Modified for Nativra migration (2026-10-24): independent coordinates / project references; inherited APIs retained. -->
 # Content Sharing
 
-> **Nativra migration:** new coordinates are **unpublished**. See [installation](installation.md) and the [source audit](audit/README.md). Historical Nativra version claims are preserved, not certified as Nativra releases.
+> **Maven Central (`io.github.nativra:nativra-share:{{ nativra_version }}`):** See [installation](installation.md) for setup across Android, iOS, Desktop, and Web.
 
 `nativra-share` provides cross-platform content sharing using the platform's native share mechanism.
 
@@ -11,7 +14,7 @@
 ```kotlin
 // build.gradle.kts
 commonMain.dependencies {
-    implementation("io.github.nativra:nativra-share:<version>")
+    implementation("io.github.nativra:nativra-share:{{ nativra_version }}")
 }
 ```
 

@@ -4,7 +4,7 @@ render_macros: true
 <!-- Modified for nativra migration (2026-10-24): independent coordinates / project references; inherited APIs retained. -->
 # File Picker
 
-> **nativra migration:** new coordinates are **unpublished**. See [installation](installation.md) and the [source audit](audit/README.md). Historical Nativra version claims are preserved, not certified as nativra releases.
+> **Maven Central (`io.github.nativra:nativra-file-picker:{{ nativra_version }}`):** See [installation](installation.md) for target requirements and native desktop bridge notes.
 
 ## Installation
 

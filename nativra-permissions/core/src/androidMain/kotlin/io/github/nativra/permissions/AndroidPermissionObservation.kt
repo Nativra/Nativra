@@ -100,6 +100,9 @@ internal class AndroidObservationCache {
                 }
                 try {
                     performLoad(ioDispatcher, forceLocationRefresh = true, loadDeclarations, loadLocationEnabled)
+                    synchronized(refreshLock) {
+                        if (inFlightRefresh === current) inFlightRefresh = null
+                    }
                     current.complete(Unit)
                 } catch (failure: Throwable) {
                     synchronized(refreshLock) {
@@ -147,12 +150,13 @@ internal class AndroidObservationCache {
 
 /** Persist only actual native responses, never a refresh, an empty/cancelled response or a skipped stage. */
 internal class AndroidPermissionObservation(
-    private val context: Context,
+    context: Context,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    private val cache: AndroidObservationCache = cacheFor(context)
-    private val preferences by lazy(LazyThreadSafetyMode.NONE) {
-        context.getSharedPreferences("nativra.permission.requests", Context.MODE_PRIVATE)
+    private val appContext: Context = context.applicationContext ?: context
+    private val cache: AndroidObservationCache = cacheFor(appContext)
+    private val preferences by lazy {
+        appContext.getSharedPreferences("nativra.permission.requests", Context.MODE_PRIVATE)
     }
 
     val hasLoadedDeclarations: Boolean
@@ -178,7 +182,7 @@ internal class AndroidPermissionObservation(
     private fun queryDeclarations(): Set<String>? {
         testQueryObserver?.invoke("packageInfo")
         return try {
-            context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+            appContext.packageManager.getPackageInfo(appContext.packageName, PackageManager.GET_PERMISSIONS)
                 .requestedPermissions.orEmpty().toSet()
         } catch (_: PackageManager.NameNotFoundException) {
             null
@@ -190,9 +194,9 @@ internal class AndroidPermissionObservation(
         testQueryObserver?.invoke("locationEnabled")
         return try {
             if (Build.VERSION.SDK_INT >= 28) {
-                (context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager)?.isLocationEnabled
+                (appContext.getSystemService(Context.LOCATION_SERVICE) as? LocationManager)?.isLocationEnabled
             } else {
-                Settings.Secure.getInt(context.contentResolver, Settings.Secure.LOCATION_MODE) != Settings.Secure.LOCATION_MODE_OFF
+                Settings.Secure.getInt(appContext.contentResolver, Settings.Secure.LOCATION_MODE) != Settings.Secure.LOCATION_MODE_OFF
             }
         } catch (_: Settings.SettingNotFoundException) {
             null
@@ -215,7 +219,7 @@ internal class AndroidPermissionObservation(
         return AndroidPermissionRequestPlan(
             permissions,
             Build.VERSION.SDK_INT,
-            context.applicationInfo.targetSdkVersion,
+            appContext.applicationInfo.targetSdkVersion,
             if (observeLocation && cache.declarationsLoaded) cache.cachedDeclarations else null,
             if (observeLocation && cache.locationEnabledLoaded) cache.cachedLocationEnabled else null,
             ::history,
@@ -241,7 +245,7 @@ internal class AndroidPermissionObservation(
         return AndroidPermissionRequestPlan(
             permissions,
             Build.VERSION.SDK_INT,
-            context.applicationInfo.targetSdkVersion,
+            appContext.applicationInfo.targetSdkVersion,
             if (observeLocation) cache.cachedDeclarations else null,
             if (observeLocation) cache.cachedLocationEnabled else null,
             ::history,

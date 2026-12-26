@@ -73,8 +73,20 @@ private fun WebCameraControls(session: VerificationSession, setStatus: (String) 
         else { owner++; mounted = true }
     }) { Text(if (mounted) "Dismiss WebView" else "Remount WebView") }
     if (mounted) key(owner) {
-        CameraWebViewOwner(session, loadedUrl, inline, owner,
-            onCreated = { creations++ }, onDisposed = { disposals++ }, onEvaluator = { evaluate = it }, setStatus = setStatus)
+        val currentOwner = owner
+        CameraWebViewOwner(
+            session, loadedUrl, inline, currentOwner,
+            onCreated = { creations++ },
+            onDisposed = { disposals++ },
+            onEvaluator = { fn ->
+                if (fn != null) {
+                    evaluate = fn
+                } else if (currentOwner == owner) {
+                    evaluate = null
+                }
+            },
+            setStatus = setStatus,
+        )
     } else {
         Text("WebView dismissed. Remount to continue; diagnostic history is retained.")
     }

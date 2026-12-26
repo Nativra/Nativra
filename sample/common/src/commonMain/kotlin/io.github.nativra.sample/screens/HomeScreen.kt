@@ -70,16 +70,18 @@ fun HomeScreen(
         label = "homeHeaderScrollShadow",
     )
 
-    val visibleScreens = Screen.entries
-        .filter { it != Screen.Home && it != Screen.Showcase }
-        .filter { screen ->
-            query.isBlank() ||
-                screen.title.contains(query, ignoreCase = true) ||
-                screen.description.contains(query, ignoreCase = true) ||
-                screen.name.contains(query, ignoreCase = true) ||
-                screen.category.title.contains(query, ignoreCase = true)
-        }
-    val screensByCategory = visibleScreens.groupBy { it.category }
+    val visibleScreens = remember(query) {
+        Screen.entries
+            .filter { it != Screen.Home && it != Screen.Showcase }
+            .filter { screen ->
+                query.isBlank() ||
+                    screen.title.contains(query, ignoreCase = true) ||
+                    screen.description.contains(query, ignoreCase = true) ||
+                    screen.name.contains(query, ignoreCase = true) ||
+                    screen.category.title.contains(query, ignoreCase = true)
+            }
+    }
+    val screensByCategory = remember(visibleScreens) { visibleScreens.groupBy { it.category } }
 
     val colorScheme = MaterialTheme.colorScheme
     val bottomSafePadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -130,7 +132,7 @@ fun HomeScreen(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier
-                    .padding(bottom = 12.dp)
+                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
             )
 
             AdaptiveSearchBar(
@@ -207,7 +209,7 @@ fun HomeScreen(
                     )
                 }
 
-                item {
+                item(key = "${category.name}-spacer") {
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }

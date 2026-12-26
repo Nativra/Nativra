@@ -18,7 +18,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,7 +62,15 @@ fun CameraPickerScreen(
     var latencyMs by remember { mutableStateOf<Long?>(null) }
     var lastOutcome by remember { mutableStateOf("Idle") }
     var capturedFile by remember { mutableStateOf<KmpFile?>(null) }
+    var captureGeneration by remember { mutableIntStateOf(0) }
     var launchMark by remember { mutableStateOf<TimeSource.Monotonic.ValueTimeMark?>(null) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            capturedFile?.releaseTemporaryCopy(context)
+            capturedFile = null
+        }
+    }
 
     val cameraPickerLauncher = rememberCameraPickerResultLauncher(
         onResult = { result ->
@@ -68,16 +78,21 @@ fun CameraPickerScreen(
             launchMark = null
             when (result) {
                 is CameraPickerResult.Captured -> {
+                    val generation = ++captureGeneration
                     capturedFile?.releaseTemporaryCopy(context)
                     capturedFile = result.file
                     fileName = result.file.getName(context).orEmpty()
                     path = result.file.getPath(context).orEmpty()
+                    byteCount = null
+                    imageDimensions = null
                     latencyMs = elapsed
                     lastOutcome = "Captured (${elapsed ?: 0} ms)"
                     scope.launch {
                         val bytes = runCatching { result.file.readByteArray(context) }.getOrNull()
-                        byteCount = bytes?.size
-                        imageDimensions = bytes?.let(::parseImageDimensions)
+                        if (captureGeneration == generation) {
+                            byteCount = bytes?.size
+                            imageDimensions = bytes?.let(::parseImageDimensions)
+                        }
                     }
                 }
                 CameraPickerResult.Cancelled -> {
@@ -145,6 +160,7 @@ fun CameraPickerScreen(
                 if (capturedFile != null) {
                     OutlinedButton(
                         onClick = {
+                            captureGeneration++
                             val ref = capturedFile
                             ref?.releaseTemporaryCopy(context)
                             val stillExists = ref?.exists(context) == true
@@ -232,18 +248,26 @@ private fun parseImageDimensions(bytes: ByteArray): String? {
     }
     if (bytes.size >= 4 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()) {
         var i = 2
-        while (i + 9 < bytes.size) {
+        while (i + 1 < bytes.size) {
             if (bytes[i] != 0xFF.toByte()) break
-            val marker = bytes[i + 1].toInt() and 0xFF
+            while (i < bytes.size && bytes[i] == 0xFF.toByte()) i++
+            if (i >= bytes.size) break
+            val marker = bytes[i].toInt() and 0xFF
+            i++
+            if (marker == 0xD8 || marker == 0x01 || marker in 0xD0..0xD7) continue
+            if (marker == 0xD9 || marker == 0xDA) break
+            if (i + 1 >= bytes.size) break
+            val segLen = ((bytes[i].toInt() and 0xFF) shl 8) or (bytes[i + 1].toInt() and 0xFF)
+            if (segLen < 2 || i + segLen > bytes.size) break
             if (marker == 0xC0 || marker == 0xC1 || marker == 0xC2) {
-                val h = ((bytes[i + 5].toInt() and 0xFF) shl 8) or (bytes[i + 6].toInt() and 0xFF)
-                val w = ((bytes[i + 7].toInt() and 0xFF) shl 8) or (bytes[i + 8].toInt() and 0xFF)
-                if (w > 0 && h > 0) return "JPEG ${w}x${h}"
+                if (i + 6 < bytes.size) {
+                    val h = ((bytes[i + 3].toInt() and 0xFF) shl 8) or (bytes[i + 4].toInt() and 0xFF)
+                    val w = ((bytes[i + 5].toInt() and 0xFF) shl 8) or (bytes[i + 6].toInt() and 0xFF)
+                    if (w > 0 && h > 0) return "JPEG ${w}x${h}"
+                }
                 break
             }
-            val segLen = ((bytes[i + 2].toInt() and 0xFF) shl 8) or (bytes[i + 3].toInt() and 0xFF)
-            if (segLen < 2) break
-            i += 2 + segLen
+            i += segLen
         }
     }
     return null

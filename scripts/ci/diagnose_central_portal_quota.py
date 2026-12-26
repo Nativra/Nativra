@@ -236,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
 
-    versions = args.versions or ["0.1.0-alpha.1", "0.1.0-alpha.2", "0.1.0-alpha.3"]
+    versions = args.versions or ["0.1.0-alpha.1", "0.1.0-alpha.2", "1.0.0", "1.1.0"]
     dep_ids = args.deployment_ids or [dep_id for _, dep_id in KNOWN_DEPLOYMENTS]
 
     report = diagnose(

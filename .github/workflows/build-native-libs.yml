@@ -575,12 +575,12 @@ jobs:
       - name: Add Apple cross-compilation Rust targets for DarwinKit builds
         if: matrix.use_darwinkit
         run: rustup target add --toolchain 1.98.0 aarch64-apple-darwin x86_64-apple-darwin
-      - name: Check out pinned ios-linux/darwinkit (v1.2.3) for macOS cross-build on Linux
+      - name: Check out pinned ios-linux/darwinkit (v1.2.5) for macOS cross-build on Linux
         if: matrix.use_darwinkit
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: 8eff66f98f3f122127773d86699d004a95bf9f54
+          ref: d2a54a0b2b9c3f6f09b22bc6617dc8d45e6e9a79
           path: .darwinkit
           persist-credentials: false
       - name: Set up Linux DarwinKit toolchain for macOS cross-build
@@ -670,11 +670,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Check out pinned ios-linux/darwinkit (v1.2.3) for macOS JNI verification on Linux
+      - name: Check out pinned ios-linux/darwinkit (v1.2.5) for macOS JNI verification on Linux
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: 8eff66f98f3f122127773d86699d004a95bf9f54
+          ref: d2a54a0b2b9c3f6f09b22bc6617dc8d45e6e9a79
           path: .darwinkit
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec

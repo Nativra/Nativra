@@ -24,7 +24,7 @@ import platform.darwin.dispatch_get_main_queue
  */
 internal class CompactDatePickerContainer(
     val picker: UIDatePicker,
-    private val onIntrinsicSizeChanged: () -> Unit = {},
+    var onIntrinsicSizeChanged: (() -> Unit)? = null,
 ) : UIView(frame = picker.frame) {
     init {
         opaque = false
@@ -54,14 +54,14 @@ internal class CompactDatePickerContainer(
     override fun didMoveToWindow() {
         super.didMoveToWindow()
         if (window != null) {
-            dispatch_async(dispatch_get_main_queue()) { onIntrinsicSizeChanged() }
+            dispatch_async(dispatch_get_main_queue()) { onIntrinsicSizeChanged?.invoke() }
         }
     }
 
     override fun traitCollectionDidChange(previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         if (window != null) {
-            dispatch_async(dispatch_get_main_queue()) { onIntrinsicSizeChanged() }
+            dispatch_async(dispatch_get_main_queue()) { onIntrinsicSizeChanged?.invoke() }
         }
     }
 

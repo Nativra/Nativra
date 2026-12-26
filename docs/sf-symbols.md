@@ -1,7 +1,10 @@
+---
+render_macros: true
+---
 <!-- Modified for Nativra migration (2026-10-24): independent coordinates / project references; inherited APIs retained. -->
 # SF Symbols & Cupertino Icons
 
-> **Nativra migration:** new coordinates are **unpublished**. See [installation](installation.md) and the [source audit](audit/README.md). Historical Nativra version claims are preserved, not certified as Nativra releases.
+> **Maven Central (`io.github.nativra:nativra-cupertino-icons:{{ nativra_version }}`):** See [installation](installation.md) for setup and resource notes.
 
 Nativra provides two ways to work with Apple-style icons:
 
@@ -89,7 +92,7 @@ unmodified original guide remains in Git history.
 
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.nativra:nativra-cupertino-icons:<version>")
+    implementation("io.github.nativra:nativra-cupertino-icons:{{ nativra_version }}")
 }
 ```
 
