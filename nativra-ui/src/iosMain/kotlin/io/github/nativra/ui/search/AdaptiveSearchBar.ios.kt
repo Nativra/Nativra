@@ -166,7 +166,8 @@ internal class NativeSearchBarHost(
 internal class NativeSearchBarManager {
     private var disposed = false
     private var isEditing = false
-    private var lastSyncedQuery: String? = null
+    private var lastAppliedComposeQuery: String? = null
+    private val pendingEmittedQueries = ArrayDeque<String>()
     var onQueryChange: (String) -> Unit = {}
     var onSearch: (String) -> Unit = {}
     var onCancel: (() -> Unit)? = null
@@ -187,7 +188,7 @@ internal class NativeSearchBarManager {
     private val delegate = object : NSObject(), UISearchBarDelegateProtocol {
         override fun searchBar(searchBar: UISearchBar, textDidChange: String) {
             if (disposed || !enabled) return
-            lastSyncedQuery = textDidChange
+            recordEmittedQuery(textDidChange)
             updateCancelVisibility(text = textDidChange, animated = true)
             onQueryChange(textDidChange)
         }
@@ -214,13 +215,20 @@ internal class NativeSearchBarManager {
         override fun searchBarCancelButtonClicked(searchBar: UISearchBar) {
             if (disposed || !enabled) return
             isEditing = false
-            lastSyncedQuery = ""
+            recordEmittedQuery("")
             searchBar.text = ""
             searchBar.setShowsCancelButton(false, animated = true)
             searchBar.resignFirstResponder()
             onQueryChange("")
             onCancel?.invoke()
         }
+    }
+
+    private fun recordEmittedQuery(value: String) {
+        if (pendingEmittedQueries.size >= 32) {
+            pendingEmittedQueries.removeFirst()
+        }
+        pendingEmittedQueries.addLast(value)
     }
 
     init {
@@ -241,10 +249,22 @@ internal class NativeSearchBarManager {
         this.showCancelButton = showCancelButton
 
         val textField = searchBar.searchTextField
-        if (query != lastSyncedQuery && (searchBar.text ?: "") != query && textField.markedTextRange == null) {
-            searchBar.text = query
+        if (query != lastAppliedComposeQuery) {
+            val matchedIndex = pendingEmittedQueries.indexOfFirst { it == query }
+            if (matchedIndex >= 0) {
+                repeat(matchedIndex + 1) { pendingEmittedQueries.removeFirst() }
+                if (pendingEmittedQueries.isEmpty() && (searchBar.text ?: "") != query && textField.markedTextRange == null) {
+                    searchBar.text = query
+                }
+                lastAppliedComposeQuery = query
+            } else if (textField.markedTextRange == null) {
+                pendingEmittedQueries.clear()
+                if ((searchBar.text ?: "") != query) {
+                    searchBar.text = query
+                }
+                lastAppliedComposeQuery = query
+            }
         }
-        lastSyncedQuery = query
         if (searchBar.placeholder != placeholder) {
             searchBar.placeholder = placeholder
         }
@@ -267,7 +287,7 @@ internal class NativeSearchBarManager {
             }
             searchBar.setShowsCancelButton(false, animated = false)
         } else {
-            updateCancelVisibility(text = query, animated = false)
+            updateCancelVisibility(text = searchBar.text ?: "", animated = false)
         }
 
         val accent = if (isDark) Color(0xFF6AB2FF) else Color(0xFF0055D4)
@@ -294,6 +314,7 @@ internal class NativeSearchBarManager {
         if (disposed) return
         disposed = true
         isEditing = false
+        pendingEmittedQueries.clear()
         host.onMeasuredHeight = null
         searchBar.resignFirstResponder()
         searchBar.delegate = null

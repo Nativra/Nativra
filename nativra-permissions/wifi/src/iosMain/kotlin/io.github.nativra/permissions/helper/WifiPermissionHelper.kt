@@ -159,6 +159,7 @@ internal class LocalNetworkProbeOwner(
                 if (activeRequest === request) {
                     activeRequest = null
                     waiters = null
+                    request.cancel()
                 }
                 throw failure
             }

@@ -1731,8 +1731,14 @@ def main(argv: list[str] | None = None) -> int:
     driver_proc: subprocess.Popen[str] | None = None
     client: WebDriverClient | None = None
     session_caps: dict[str, Any] = {}
-    downloads = tempfile.TemporaryDirectory(prefix="nativra-downloads-") if args.browser != "safari" else None
+    downloads = (
+        tempfile.TemporaryDirectory(prefix="nativra-downloads-")
+        if args.browser not in {"safari", "webkit"}
+        else None
+    )
     download_directory = Path(downloads.name) if downloads is not None else Path.home() / "Downloads"
+    if downloads is None:
+        download_directory.mkdir(parents=True, exist_ok=True)
     try:
         server, http_port = start_fixture_server(args.js_dist, args.wasm_dist)
         servers.append(server)

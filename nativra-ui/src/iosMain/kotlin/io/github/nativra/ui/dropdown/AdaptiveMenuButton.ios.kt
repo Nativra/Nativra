@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
@@ -56,6 +57,7 @@ import platform.UIKit.UIContextMenuConfiguration
 import platform.UIKit.UIContextMenuInteraction
 import platform.UIKit.UIContextMenuInteractionAnimatingProtocol
 import platform.UIKit.UIContextMenuInteractionDelegateProtocol
+import platform.UIKit.UIDevice
 import platform.UIKit.UIWindow
 import platform.UIKit.accessibilityLabel
 import platform.UIKit.accessibilityTraits
@@ -90,8 +92,10 @@ actual fun AdaptiveMenuButton(
     var postDismissRedrawNonce by remember { mutableIntStateOf(0) }
     val button = remember { NativeMenuTriggerButton() }
     val delegate = remember(button) { DropDownMenuDelegate() }
+    val supportsProgrammatic = remember { supportsProgrammaticNativeMenu(UIDevice.currentDevice.systemVersion) }
     val hasItems = items.isNotEmpty() || sections.any { it.items.isNotEmpty() }
     val interactive = enabled && hasItems
+    val useNativeAccessibility = contentDescription != null || !supportsProgrammatic
 
     SideEffect {
         button.menuDelegate = delegate
@@ -101,7 +105,7 @@ actual fun AdaptiveMenuButton(
         delegate.density = density.density
         delegate.layoutDirection = direction
         button.onPresentationEnded = { postDismissRedrawNonce++ }
-        button.menuOffsetX = offset.x.value.toDouble()
+        button.menuOffsetX = if (direction == LayoutDirection.Rtl) -offset.x.value.toDouble() else offset.x.value.toDouble()
         button.menuOffsetY = offset.y.value.toDouble()
         button.applyLayoutDirection(direction)
         button.applyTheme(darkTheme)
@@ -109,6 +113,9 @@ actual fun AdaptiveMenuButton(
         button.enabled = canPresent
         button.userInteractionEnabled = canPresent
         button.accessibilityLabel = contentDescription
+        if (!canPresent) {
+            button.contextMenuInteraction?.dismissMenu()
+        }
         if (structureChanged || presentationStyleChanged || button.menu == null) {
             button.refreshMenu()
         }
@@ -126,35 +133,32 @@ actual fun AdaptiveMenuButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (contentDescription != null) {
-            Box(
-                modifier = Modifier.clearAndSetSemantics {},
-                contentAlignment = Alignment.Center,
-                content = trigger,
-            )
+        val triggerSemanticsModifier = if (useNativeAccessibility) {
+            Modifier.clearAndSetSemantics {}
         } else {
-            Box(
-                modifier = Modifier.semantics(mergeDescendants = true) {
-                    role = Role.Button
-                    if (!interactive) {
-                        disabled()
-                    } else {
-                        onClick {
-                            button.performPrimaryAction()
-                            true
-                        }
+            Modifier.semantics(mergeDescendants = true) {
+                role = Role.Button
+                if (!interactive) {
+                    disabled()
+                } else {
+                    onClick {
+                        button.performPrimaryAction()
+                        true
                     }
-                },
-                contentAlignment = Alignment.Center,
-                content = trigger,
-            )
+                }
+            }
         }
+        Box(
+            modifier = triggerSemanticsModifier,
+            contentAlignment = Alignment.Center,
+            content = trigger,
+        )
         UIKitView(
             factory = { button },
             modifier = Modifier.matchParentSize(),
             properties = UIKitInteropProperties(
                 interactionMode = UIKitInteropInteractionMode.NonCooperative,
-                isNativeAccessibilityEnabled = contentDescription != null,
+                isNativeAccessibilityEnabled = useNativeAccessibility,
                 placedAsOverlay = true,
             ),
             onRelease = { it.dispose() },

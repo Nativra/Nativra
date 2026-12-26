@@ -58,34 +58,6 @@ internal fun SearchMagnifyingGlassGlyph(
 }
 
 @Composable
-internal fun IosClearCircleGlyph(
-    circleColor: Color,
-    crossColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    Canvas(modifier = modifier) {
-        val radius = size.minDimension * 0.48f
-        drawCircle(color = circleColor, radius = radius, center = center)
-        val arm = radius * 0.44f
-        val stroke = size.minDimension * 0.11f
-        drawLine(
-            color = crossColor,
-            start = Offset(center.x - arm, center.y - arm),
-            end = Offset(center.x + arm, center.y + arm),
-            strokeWidth = stroke,
-            cap = StrokeCap.Round,
-        )
-        drawLine(
-            color = crossColor,
-            start = Offset(center.x + arm, center.y - arm),
-            end = Offset(center.x - arm, center.y + arm),
-            strokeWidth = stroke,
-            cap = StrokeCap.Round,
-        )
-    }
-}
-
-@Composable
 internal fun MaterialCloseGlyph(
     color: Color,
     modifier: Modifier = Modifier,
