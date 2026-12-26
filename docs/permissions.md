@@ -628,7 +628,7 @@ a modern purpose key does not substitute for the legacy key or the other modern
 mode. If a native request would be needed but its selected key is missing, blank
 or not a string, the callback returns `false` with
 `details.lastRequest == PermissionRequestOutcome.ConfigurationError` and
-`details.requestability == PermissionRequestability.PrerequisiteRequired`, without
+`details.requestability == PermissionRequestability.ConfigurationError`, without
 invoking EventKit or changing OS authorization. This is an app configuration
 error, not a permanent user denial. Requests and status observations are Main-confined.
 

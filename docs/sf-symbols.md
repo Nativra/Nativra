@@ -92,7 +92,7 @@ unmodified original guide remains in Git history.
 
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.nativra:nativra-cupertino-icons:<version>")
+    implementation("io.github.nativra:nativra-cupertino-icons:{{ nativra_version }}")
 }
 ```
 

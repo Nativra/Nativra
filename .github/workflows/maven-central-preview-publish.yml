@@ -85,12 +85,17 @@ jobs:
           fi
           python -B scripts/ci/maven_publish_waves.py validate
           preflight_artifact="$(python -B scripts/ci/maven_publish_waves.py preflight-artifact --wave "$PUBLISH_WAVE")"
-          python -B scripts/ci/verify_maven_central_preflight.py \
-            --namespace "$MAVEN_NAMESPACE" \
-            --artifact "$preflight_artifact" \
-            --version "$PUBLISH_VERSION" \
-            --verify-gpg \
+          preflight_args=(
+            --namespace "$MAVEN_NAMESPACE"
+            --artifact "$preflight_artifact"
+            --version "$PUBLISH_VERSION"
+            --verify-gpg
             --output build/maven-central-preflight.json
+          )
+          if [[ "${{ inputs.diagnose_quota }}" == "true" ]]; then
+            preflight_args+=(--allow-published)
+          fi
+          python -B scripts/ci/verify_maven_central_preflight.py "${preflight_args[@]}"
           if [[ "${{ inputs.diagnose_quota }}" == "true" ]]; then
             python -B scripts/ci/diagnose_central_portal_quota.py \
               --namespace "$MAVEN_NAMESPACE" \
@@ -580,6 +585,7 @@ jobs:
           echo "Publishing wave '$PUBLISH_WAVE' via Gradle tasks: ${publish_tasks[*]}"
           export APP=nativecmpkit
           export XTOOL_FIXTURE_CENTRAL_MIRROR=1
+          export GRADLE_OPTS="${GRADLE_OPTS:+$GRADLE_OPTS }-Dorg.gradle.internal.repository.max.retries=10 -Dorg.gradle.internal.repository.initial.backoff=5000"
           ./gradlew "${publish_tasks[@]}" \
             --init-script "$DARWINKIT_KMP_INIT_SCRIPT" \
             --dependency-verification=lenient \

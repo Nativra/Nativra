@@ -79,6 +79,7 @@ def verify_central_portal(
     version: str,
     username: str,
     password: str,
+    allow_published: bool = False,
     endpoint: str = CENTRAL_PUBLISHED_URL,
     timeout: float = 30.0,
     opener=None,
@@ -135,7 +136,7 @@ def verify_central_portal(
             "Sonatype Central Portal response did not include boolean 'published' field; "
             "cannot confirm namespace authorization."
         )
-    if payload["published"]:
+    if payload["published"] and not allow_published:
         raise PreflightError(
             f"Coordinate '{namespace}:{artifact}:{version}' is already published on Maven Central "
             "(immutable). Choose a new version before publishing."
@@ -148,7 +149,7 @@ def verify_central_portal(
         "http_status": status,
         "credentials_valid": True,
         "namespace_authorized": True,
-        "already_published": False,
+        "already_published": payload["published"],
     }
 
 
@@ -263,6 +264,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--namespace", required=True, help="Target Maven Central namespace (groupId).")
     parser.add_argument("--version", required=True, help="Target non-SNAPSHOT publication version.")
     parser.add_argument("--artifact", default="nativra-core", help="Representative artifact ID to check.")
+    parser.add_argument(
+        "--allow-published",
+        action="store_true",
+        help="Do not fail if the checked coordinate is already published (useful for quota diagnostics).",
+    )
     parser.add_argument("--verify-gpg", action="store_true", help="Also verify SIGNING_KEY + SIGNING_PASSPHRASE.")
     parser.add_argument("--output", type=Path, help="Optional JSON receipt path (contains no secrets).")
     args = parser.parse_args(argv)
@@ -275,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
             version=args.version,
             username=os.environ.get("CENTRAL_USERNAME", ""),
             password=os.environ.get("CENTRAL_PASSWORD", ""),
+            allow_published=args.allow_published,
         )
         if args.verify_gpg:
             receipt.update(

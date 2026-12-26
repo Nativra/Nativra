@@ -128,7 +128,7 @@ markdown_extensions:
 plugins:
   - search
   - macros:
-      # Only four explicitly opted-in usage guides interpolate the version.
+      # Only six explicitly opted-in usage guides (render_macros: true) interpolate the version.
       # Audit prose and archived upstream content must never become templates.
       render_by_default: false
   - minify:
