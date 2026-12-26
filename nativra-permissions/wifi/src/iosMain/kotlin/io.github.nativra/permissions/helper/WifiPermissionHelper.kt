@@ -11,6 +11,7 @@ import platform.Foundation.NSBundle
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSTimer
+import platform.Foundation.NSUUID
 import platform.Network.nw_advertise_descriptor_create_bonjour_service
 import platform.Network.nw_browse_descriptor_create_bonjour_service
 import platform.Network.nw_browse_result_copy_endpoint
@@ -294,7 +295,8 @@ private class AppleLocalNetworkProbe : LocalNetworkProbe {
 
     override fun start(onResult: (PermissionRequestOutcome) -> Unit) {
         activeCallback = onResult
-        val probeName = "nativraLocalNetworkProbe-${++nextProbeSequence}"
+        val suffix = NSUUID().UUIDString.take(8)
+        val probeName = "nativraLocalNetworkProbe-${++nextProbeSequence}-$suffix"
         val queue = dispatch_get_main_queue()
 
         val parameters = nw_parameters_create()
@@ -318,9 +320,13 @@ private class AppleLocalNetworkProbe : LocalNetworkProbe {
             type = "_lnp._tcp",
             domain = "local.",
         )
+        if (advertiseDescriptor == null || browseDescriptor == null) {
+            deliver(PermissionRequestOutcome.Failed)
+            return
+        }
         val createdListener = nw_listener_create(parameters)
         val createdBrowser = nw_browser_create(browseDescriptor, parameters)
-        if (advertiseDescriptor == null || browseDescriptor == null || createdListener == null || createdBrowser == null) {
+        if (createdListener == null || createdBrowser == null) {
             createdBrowser?.let { nw_browser_cancel(it) }
             createdListener?.let { nw_listener_cancel(it) }
             deliver(PermissionRequestOutcome.Failed)

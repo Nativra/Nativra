@@ -130,7 +130,10 @@ internal class CallbackPermissionState(
 
     private fun apply(snapshot: PermissionSnapshot) {
         status = snapshot.status
-        permissionDetails = snapshot.details.copy(lastRequest = snapshot.details.lastRequest ?: permissionDetails.lastRequest)
+        val preservePrevious = snapshot.details.capability != "local-network-probe"
+        val resolvedLastRequest = snapshot.details.lastRequest
+            ?: if (preservePrevious) permissionDetails.lastRequest else null
+        permissionDetails = snapshot.details.copy(lastRequest = resolvedLastRequest)
     }
 
     /** Called by composition disposal on the owning/main thread, even if its scope is cancelled. */

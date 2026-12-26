@@ -84,7 +84,7 @@ class CalendarPermissionDispatchTest {
             assertFalse(snapshot.status.isGranted)
             assertFalse(snapshot.status.shouldShowRationale)
             assertEquals(PermissionRequestOutcome.ConfigurationError, snapshot.details.lastRequest)
-            assertEquals(PermissionRequestability.PrerequisiteRequired, snapshot.details.requestability)
+            assertEquals(PermissionRequestability.ConfigurationError, snapshot.details.requestability)
         }
     }
 

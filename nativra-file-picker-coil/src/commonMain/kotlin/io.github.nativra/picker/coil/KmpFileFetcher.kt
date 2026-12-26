@@ -9,6 +9,7 @@ import coil3.fetch.Fetcher
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
 import io.github.nativra.io.KmpFile
+import io.github.nativra.io.readByteArray
 import io.github.nativra.io.source
 import io.github.nativra.io.getSize
 import io.github.nativra.io.getMimeType
@@ -40,7 +41,7 @@ class KmpFileFetcher(
     private val options: Options,
 ) : Fetcher {
     private var maxInMemoryBytes: Int = DEFAULT_BROWSER_MAX_BYTES
-    private var sourceOpener: suspend (PlatformContext) -> RawSource = { context -> file.source(context) }
+    private var customSourceOpener: (suspend (PlatformContext) -> RawSource)? = null
 
     private var wrapSource: (BufferedSource) -> ImageSource = { ImageSource(it, options.fileSystem) }
 
@@ -58,7 +59,7 @@ class KmpFileFetcher(
         wrapSource: (BufferedSource) -> ImageSource,
     ) : this(file, options, maxInMemoryBytes) {
         this.wrapSource = wrapSource
-        this.sourceOpener = sourceOpener
+        this.customSourceOpener = sourceOpener
     }
 
     override suspend fun fetch(): FetchResult {
@@ -69,8 +70,33 @@ class KmpFileFetcher(
             if (size == null || size < 0 || size > maxInMemoryBytes) {
                 throw IOException("Browser image exceeds the $maxInMemoryBytes byte in-memory limit")
             }
+            if (customSourceOpener == null) {
+                val bytes = file.readByteArray(context, maxInMemoryBytes)
+                currentCoroutineContext().ensureActive()
+                val mimeType = file.getMimeType(context)
+                currentCoroutineContext().ensureActive()
+                val buffered = Buffer().write(bytes)
+                var closeOwned: () -> Unit = { buffered.close() }
+                try {
+                    val image = wrapSource(buffered)
+                    closeOwned = { image.close() }
+                    currentCoroutineContext().ensureActive()
+                    return SourceFetchResult(
+                        source = image,
+                        mimeType = mimeType,
+                        dataSource = DataSource.MEMORY,
+                    )
+                } catch (failure: Throwable) {
+                    try {
+                        closeOwned()
+                    } catch (cleanup: Throwable) {
+                        if (cleanup !== failure) failure.addSuppressed(cleanup)
+                    }
+                    throw failure
+                }
+            }
         }
-        val raw = sourceOpener(context)
+        val raw = customSourceOpener?.invoke(context) ?: file.source(context)
         var closeOwned: () -> Unit = { raw.close() }
         try {
             currentCoroutineContext().ensureActive()

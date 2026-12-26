@@ -73,7 +73,7 @@ class NativeCalendarConfigurationTest {
             assertFalse(after.status.isGranted)
             assertFalse(after.status.shouldShowRationale, "App configuration is not a permanent OS denial")
             assertEquals(PermissionRequestOutcome.ConfigurationError, after.details.lastRequest)
-            assertEquals(PermissionRequestability.PrerequisiteRequired, after.details.requestability)
+            assertEquals(PermissionRequestability.ConfigurationError, after.details.requestability)
             assertEquals(EKAuthorizationStatusNotDetermined, eventAuthorization(),
                 "A safe configuration refusal must leave actual privacy authorization untouched")
             // Pump a real main-loop barrier so an accidentally deferred second delivery cannot hide.

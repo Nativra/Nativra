@@ -95,6 +95,7 @@ internal class AndroidPermissionRequestPlan(
             denied.any { history(it) == PermissionRequestHistory.Denied } -> PermissionRequestability.SettingsOnly
             else -> PermissionRequestability.Unknown // false rationale alone cannot prove NeverAsked or permanent denial.
         }
+        val isLocation = natives.any { it in LOCATION }
         return PermissionSnapshot(
             if (isAllowed) PermissionStatus.Granted else PermissionStatus.Denied(showRationale),
             PermissionDetails(
@@ -106,8 +107,8 @@ internal class AndroidPermissionRequestPlan(
                     else -> PermissionAccess.None
                 },
                 requestability = requestability,
-                missingManifestPermissions = if (native in LOCATION) declaredPermissions?.let { missing } else null,
-                locationServicesEnabled = if (native in LOCATION) locationServicesEnabled else null,
+                missingManifestPermissions = if (isLocation) declaredPermissions?.let { missing } else null,
+                locationServicesEnabled = if (isLocation) locationServicesEnabled else null,
                 requestHistory = requestHistory,
             ),
         )
