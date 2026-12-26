@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import io.github.nativra.ui.internal.requireOwnedApplicationWindow
 import io.github.nativra.ui.internal.runApplicationUiTest
 import io.github.nativra.ui.internal.waitForNative
+import platform.Foundation.valueForKey
 import platform.UIKit.UISearchBar
 import platform.UIKit.UISearchBarStyle
 import platform.UIKit.UISemanticContentAttributeForceRightToLeft
@@ -68,7 +69,7 @@ class NativeSearchBarTest {
             assertEquals(UISearchBarStyle.UISearchBarStyleMinimal, bar.searchBarStyle)
             assertFalse(bar.opaque)
             assertEquals("Search components", bar.placeholder)
-            assertEquals("home.search", bar.searchTextField.accessibilityIdentifier())
+            assertEquals("home.search", bar.searchTextField.valueForKey("accessibilityIdentifier") as? String)
             assertEquals("Search components", bar.searchTextField.accessibilityLabel)
             assertTrue(bar.userInteractionEnabled)
             assertTrue(bar.searchTextField.enabled)

@@ -29,6 +29,8 @@ import io.github.nativra.ui.utils.toUIColor
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
+import platform.Foundation.setValue
+import platform.Foundation.valueForKey
 import platform.UIKit.NSTextAlignmentNatural
 import platform.UIKit.NSTextAlignmentRight
 import platform.UIKit.UIColor
@@ -247,8 +249,8 @@ internal class NativeSearchBarManager {
             searchBar.placeholder = placeholder
         }
         val effectiveTag = testTag?.takeIf { it.isNotBlank() }
-        if (textField.accessibilityIdentifier() != effectiveTag) {
-            textField.setAccessibilityIdentifier(effectiveTag)
+        if ((textField.valueForKey("accessibilityIdentifier") as? String) != effectiveTag) {
+            textField.setValue(effectiveTag, forKey = "accessibilityIdentifier")
         }
         val effectiveLabel = placeholder.takeIf { it.isNotEmpty() }
         if (textField.accessibilityLabel != effectiveLabel) {
