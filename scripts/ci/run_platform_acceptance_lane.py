@@ -862,8 +862,10 @@ def build006():
     desktop_task, modules = CONTRACT["desktop"]
     desktop_args = [project_task(module, desktop_task) for module in modules] + [":sample:common:desktopTest"]
     if sys.platform == "linux" and not os.environ.get("NATIVRA_PICKER_PORTAL_PID"):
-        # Interactive GTK FileChooser portal tests require OwnedPickerPortal (verified in linux-wayland-portal-and-webview).
+        # Interactive GTK FileChooser portal tests require OwnedPickerPortal (verified in linux-wayland-portal-and-webview),
+        # and headless stock-OpenJFX Linux runners lack a GStreamer audio sink / adopted OpenJFX socket cancel patch.
         desktop_args.append("-PnativraExcludeLinuxPortalTests=true")
+        desktop_args.append("-PnativraBuild006LinuxHeadless=true")
     tests = gradle(*desktop_args)
     env = os.environ.copy()
     cargo_home = Path(env.get("CARGO_HOME") or Path.home() / ".cargo")
