@@ -3,6 +3,7 @@ package io.github.nativra.permissions.helper
 import io.github.nativra.permissions.ExperimentalPermissionsApi
 import io.github.nativra.permissions.PermissionAccess
 import io.github.nativra.permissions.PermissionRequestOutcome
+import io.github.nativra.permissions.shouldShowRationale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

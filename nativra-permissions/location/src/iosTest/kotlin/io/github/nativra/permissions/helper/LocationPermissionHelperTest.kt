@@ -7,6 +7,7 @@ import io.github.nativra.permissions.PermissionRequestOutcome
 import io.github.nativra.permissions.PermissionRequestability
 import io.github.nativra.permissions.PermissionSnapshot
 import io.github.nativra.permissions.PermissionStatus
+import io.github.nativra.permissions.shouldShowRationale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
