@@ -31,161 +31,161 @@
       "gradle_project": ":nativra-camera-picker",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-camera-picker",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-core",
       "gradle_project": ":nativra-core",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-core",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-cupertino-icons",
       "gradle_project": ":nativra-cupertino-icons",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-cupertino-icons",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-file-picker",
       "gradle_project": ":nativra-file-picker",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-file-picker",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-file-picker-coil",
       "gradle_project": ":nativra-file-picker-coil",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-file-picker-coil",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-geo",
       "gradle_project": ":nativra-geo",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-geo",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-io",
       "gradle_project": ":nativra-io",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-io",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-navigation",
       "gradle_project": ":nativra-navigation",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-navigation",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/background-location",
       "gradle_project": ":nativra-permissions:nativra-permissions-background-location",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-background-location",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/bluetooth",
       "gradle_project": ":nativra-permissions:nativra-permissions-bluetooth",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-bluetooth",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions",
       "gradle_project": ":nativra-permissions",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/calendar",
       "gradle_project": ":nativra-permissions:nativra-permissions-calendar",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-calendar",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/camera",
       "gradle_project": ":nativra-permissions:nativra-permissions-camera",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-camera",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/contacts",
       "gradle_project": ":nativra-permissions:nativra-permissions-contacts",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-contacts",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/core",
       "gradle_project": ":nativra-permissions:nativra-permissions-core",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-core",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/gallery",
       "gradle_project": ":nativra-permissions:nativra-permissions-gallery",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-gallery",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/location",
       "gradle_project": ":nativra-permissions:nativra-permissions-location",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-location",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/microphone",
       "gradle_project": ":nativra-permissions:nativra-permissions-microphone",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-microphone",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/notifications",
       "gradle_project": ":nativra-permissions:nativra-permissions-notifications",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-notifications",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-permissions/wifi",
       "gradle_project": ":nativra-permissions:nativra-permissions-wifi",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-permissions-wifi",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-share",
       "gradle_project": ":nativra-share",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-share",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-ui",
       "gradle_project": ":nativra-ui",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-ui",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     },
     {
       "source_directory": "nativra-webview",
       "gradle_project": ":nativra-webview",
       "new_group": "io.github.nativra",
       "new_artifact": "nativra-webview",
-      "publication_status": "unpublished"
+      "publication_status": "published"
     }
   ]
 }

@@ -3,25 +3,21 @@
 
 ## Publication status
 
-Nativra **`0.1.0-alpha.1`** (early preview) publishes to **Maven Central** under group
+Nativra **`1.1.0`** is published on **Maven Central** under group
 `io.github.nativra` across all 23 multiplatform modules (`android`, `desktop`, `js`, `wasmJs`,
-`iosArm64`, `iosSimulatorArm64`). Branch snapshots (`0.1.0-SNAPSHOT` on `development/preview-hardening`)
-remain unpublished. (For the older superseded Kira preview, see the
-[installation instructions for v0.1.0-preview.1](https://github.com/Nativra/Nativra/blob/v0.1.0-preview.1/docs/installation.md).)
+`iosArm64`, `iosSimulatorArm64`). Branch snapshots remain unpublished.
 
 ```kotlin
-// Maven Central early-preview coordinates (0.1.0-alpha.1):
-implementation("io.github.nativra:nativra-ui:0.1.0-alpha.1")
-implementation("io.github.nativra:nativra-file-picker:0.1.0-alpha.1")
-implementation("io.github.nativra:nativra-permissions-camera:0.1.0-alpha.1")
-implementation("io.github.nativra:nativra-navigation:0.1.0-alpha.1")
-implementation("io.github.nativra:nativra-geo:0.1.0-alpha.1")
+// Maven Central coordinates (1.1.0):
+implementation("io.github.nativra:nativra-ui:1.1.0")
+implementation("io.github.nativra:nativra-file-picker:1.1.0")
+implementation("io.github.nativra:nativra-permissions-camera:1.1.0")
+implementation("io.github.nativra:nativra-navigation:1.1.0")
+implementation("io.github.nativra:nativra-geo:1.1.0")
 ```
 
-A future publication requires owner authorization, namespace verification,
-license packaging, signing, native artifact completeness and release-gate tests.
-See [the roadmap](roadmap/README.md). Historical Calf Maven coordinates and tags
-do **not** designate Nativra builds; their history is [archived](migration/legacy/installation.upstream.md).
+Historical Calf Maven coordinates and tags do **not** designate Nativra builds; their history is
+[archived](migration/legacy/installation.upstream.md).
 
 ## Work with the checked-in source
 

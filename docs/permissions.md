@@ -4,7 +4,7 @@ render_macros: true
 <!-- Modified for Nativra migration (2026-10-24): independent coordinates / project references; inherited APIs retained. -->
 # Permissions
 
-> **Nativra migration:** new coordinates are **unpublished**. See [installation](installation.md) and the [source audit](audit/README.md). Historical Nativra version claims are preserved, not certified as Nativra releases.
+> **Maven Central (`io.github.nativra:nativra-permissions*:{{ nativra_version }}`):** See [installation](installation.md) for setup across Android and iOS.
 
 Nativra Permissions provides a Compose Multiplatform API for requesting and observing runtime permissions on Android and iOS.
 
@@ -530,7 +530,9 @@ Add the following permissions to your `AndroidManifest.xml` file:
 ```xml
 <!-- For legacy Bluetooth LE (Android 11 and earlier) -->
 <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-<!-- For Bluetooth Scan (Android 12+) -->
+<!-- Optional on Android 11 and earlier if your app initiates BLE scans -->
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+<!-- For Bluetooth Scan (Android 12+); add android:usesPermissionFlags="neverForLocation" if you do not derive location -->
 <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
 <!-- For Bluetooth Connect (Android 12+) -->
 <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />

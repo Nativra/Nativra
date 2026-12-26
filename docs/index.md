@@ -2,13 +2,10 @@
 
 Independent Kotlin Multiplatform native components, derived from Apache-2.0 Calf.
 
-**Migration/audit state, not a production certification. No Nativra packages
-or releases have been published.** Original Git history and GitHub metadata are
-retained locally in this repository. No new demo/documentation site was intentionally
-deployed. GitHub recorded an [unintended legacy Pages deployment](migration/pages-incident.md)
-from the preserved historical branch. The owner's subsequent Unpublish action
-was [verified and #171 closed](development/evidence/pages-unpublishing-closure.json);
-no redeployment is authorized.
+**Nativra `1.1.0` is published on Maven Central under `io.github.nativra:nativra-*` across all
+23 multiplatform modules (`android`, `desktop`, `js`, `wasmJs`, `iosArm64`, `iosSimulatorArm64`).**
+Original Git history and GitHub metadata are retained locally in this repository. No GitHub Pages
+site is deployed ([Pages unpublishing record](development/evidence/pages-unpublishing-closure.json)).
 
 ## Read first
 

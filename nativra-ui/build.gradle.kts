@@ -71,7 +71,7 @@ kotlin {
     }
 
     sourceSets.iosMain.dependencies {
-        implementation(libs.kyant.backdrop)
+        api(libs.kyant.backdrop)
         implementation(libs.kyant.shapes)
     }
 
