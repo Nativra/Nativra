@@ -6,7 +6,7 @@ on:
       version:
         description: Native library manifest version string for verification
         required: false
-        default: 0.1.0-alpha.2
+        default: 1.1.0
 
 permissions:
   contents: read
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   macos-jni-on-ubuntu:
-    name: "Cross-build macos-arm64 & macos-x64 JNI dylibs on ubuntu-24.04 (darwinkit v1.2.3)"
+    name: "Cross-build macos-arm64 & macos-x64 JNI dylibs on ubuntu-24.04 (darwinkit v1.2.5)"
     if: github.repository == 'Nativra/Nativra'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -26,11 +26,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out pinned ios-linux/darwinkit (v1.2.3)
+      - name: Check out pinned ios-linux/darwinkit (v1.2.5)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: 8eff66f98f3f122127773d86699d004a95bf9f54
+          ref: d2a54a0b2b9c3f6f09b22bc6617dc8d45e6e9a79
           path: .darwinkit
           persist-credentials: false
 
@@ -46,7 +46,7 @@ jobs:
           rustup target add --toolchain "$channel" aarch64-apple-darwin x86_64-apple-darwin
           rustup run "$channel" rustc --version
 
-      - name: Install darwinkit v1.2.3 Linux cross-toolchain (clang-18, lld-18, llvm-18, rcodesign)
+      - name: Install darwinkit v1.2.5 Linux cross-toolchain (clang-18, lld-18, llvm-18, rcodesign)
         run: |
           set -euo pipefail
           sudo apt-get -o Acquire::Retries=3 update -qq

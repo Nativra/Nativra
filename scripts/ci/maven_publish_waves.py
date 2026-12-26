@@ -184,6 +184,14 @@ def gradle_tasks_for_wave(wave: str) -> list[str]:
     return [f"{gradle_project}:publishToMavenCentral" for gradle_project, _ in WAVE_MAP[wave]]
 
 
+def preflight_artifact_for_wave(wave: str) -> str:
+    if wave == "all":
+        return "nativra-core"
+    if wave not in WAVE_MAP:
+        raise ValueError(f"Unknown publish wave {wave!r}; expected 'all' or one of {WAVE_NAMES}")
+    return WAVE_MAP[wave][0][1]
+
+
 def _categorize(filename: str) -> str:
     if filename.endswith("-javadoc.jar"):
         return "javadoc.jar"
@@ -371,6 +379,12 @@ def main(argv: list[str] | None = None) -> int:
     tasks_cmd = sub.add_parser("tasks", help="Print Gradle publishToMavenCentral task arguments for a wave.")
     tasks_cmd.add_argument("--wave", default="all", choices=("all",) + WAVE_NAMES)
 
+    preflight_cmd = sub.add_parser(
+        "preflight-artifact",
+        help="Print the representative Maven artifact ID to check for duplicate publication in a wave.",
+    )
+    preflight_cmd.add_argument("--wave", default="all", choices=("all",) + WAVE_NAMES)
+
     report_cmd = sub.add_parser("report", help="Measure staged verification repository footprint by category and wave.")
     report_cmd.add_argument("--repository", type=Path, required=True)
     report_cmd.add_argument("--version", required=True)
@@ -386,6 +400,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "tasks":
         for task in gradle_tasks_for_wave(args.wave):
             print(task)
+        return 0
+    if args.command == "preflight-artifact":
+        print(preflight_artifact_for_wave(args.wave))
         return 0
     if args.command == "report":
         report = measure_staged_repository(args.repository, args.version)

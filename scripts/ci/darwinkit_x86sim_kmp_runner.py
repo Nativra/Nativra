@@ -66,7 +66,7 @@ PRIVACY_USAGE_DESCRIPTIONS = {
     "NSBonjourServices": ["_lnp._tcp"],
 }
 
-# Privacy scenarios supported by x86sim v1.2.3 PRIVACY_SERVICES.
+# Privacy scenarios supported by x86sim v1.2.5 PRIVACY_SERVICES.
 PRIVACY_SCENARIOS: dict[str, dict] = {
     "calendar-full": {
         "filter": "io.github.nativra.permissions.helper.IosCalendarConfiguredPrivacyTest.configuredEventKitStateMatchesBothPublicCalendarCapabilities",

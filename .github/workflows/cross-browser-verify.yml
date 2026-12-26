@@ -119,7 +119,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get -o Acquire::Retries=3 update -qq
-          sudo apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends webkit2gtk-driver libwebkit2gtk-4.1-dev xvfb dbus-x11
+          sudo apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends webkit2gtk-driver libwebkit2gtk-4.1-dev xvfb dbus-x11 openbox libgl1-mesa-dri libegl-mesa0 xdg-user-dirs
       - name: Download built web distributions from Linux job
         if: inputs.include_samples
         shell: bash
@@ -145,9 +145,16 @@ jobs:
             test -n "$WASM_DIR" || { echo "Missing downloaded WasmJS distribution directory" >&2; exit 2; }
             EXTRA+=(--js-dist "$JS_DIR" --wasm-dist "$WASM_DIR")
           fi
-          mkdir -p "$RUNNER_TEMP/safari-evidence"
-          xvfb-run -a dbus-run-session -- env LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 python3 -B scripts/ci/cross_browser_verify.py --browser webkit "${EXTRA[@]}" \
-            --output "$RUNNER_TEMP/safari-evidence/linux-webkit.json"
+          mkdir -p "$RUNNER_TEMP/safari-evidence" "$HOME/Downloads" "$HOME/.config"
+          printf 'XDG_DOWNLOAD_DIR="$HOME/Downloads"\n' > "$HOME/.config/user-dirs.dirs"
+          xvfb-run -a -s "-screen 0 1280x960x24" dbus-run-session -- bash -c '
+            openbox >/dev/null 2>&1 &
+            wm_pid=$!
+            trap "kill $wm_pid 2>/dev/null || true" EXIT
+            sleep 0.5
+            LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
+              python3 -B scripts/ci/cross_browser_verify.py --browser webkit "$@"
+          ' _ "${EXTRA[@]}" --output "$RUNNER_TEMP/safari-evidence/linux-webkit.json"
       - name: Upload WebKit cross-browser evidence
         if: ${{ !cancelled() && (steps.verify_safari.outcome == 'success' || steps.verify_safari.outcome == 'failure') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

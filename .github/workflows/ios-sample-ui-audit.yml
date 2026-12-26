@@ -40,13 +40,13 @@ env:
   GIT_CONFIG_VALUE_1: 'true'
   IOS_BUNDLE_ID: io.github.nativra.sample
   UI_TEST_ACTIONS_REF: 08b217d7d09cf1504d99a7dc920212b2a0a669c5
-  DARWINKIT_VERSION: v1.2.3
-  DARWINKIT_REF: 8eff66f98f3f122127773d86699d004a95bf9f54
+  DARWINKIT_VERSION: v1.2.5
+  DARWINKIT_REF: d2a54a0b2b9c3f6f09b22bc6617dc8d45e6e9a79
   DARWINKIT_IOS_BUILD: '24B8117'
 
 jobs:
   audit-darwinkit:
-    name: iOS Sample UI Audit on Linux (darwinkit v1.2.3 + x86sim + ui-test-actions v5.9.0)
+    name: iOS Sample UI Audit on Linux (darwinkit v1.2.5 + x86sim + ui-test-actions v5.9.0)
     if: github.repository == 'Nativra/Nativra' && inputs.backend == 'darwinkit'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -68,7 +68,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out pinned ios-linux/darwinkit (v1.2.3)
+      - name: Check out pinned ios-linux/darwinkit (v1.2.5)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
@@ -97,7 +97,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
 
-      - name: Install darwinkit v1.2.3 Linux toolchain (xtool + x86sim + rcodesign)
+      - name: Install darwinkit v1.2.5 Linux toolchain (xtool + x86sim + rcodesign)
         run: |
           set -euo pipefail
           sudo install -d -m 700 -o "$(id -u)" -g "$(id -g)" /mnt/darwinkit /mnt/x86sim /mnt/x86sim/data /mnt/x86sim/cache /mnt/x86sim/data/applesim
@@ -139,8 +139,7 @@ jobs:
         run: |
           set -euo pipefail
           /usr/bin/python3 -B scripts/ci/darwinkit_linux_env.py patch-xtool-yml \
-            --xtool-yml xtool.yml \
-            --sdk-root "$IPHONESIMULATOR_SDKROOT"
+            --xtool-yml xtool.yml
           rm -rf xtool/Nativra.app
           TERM=dumb xtool dev build --configuration debug --triple arm64-apple-ios-simulator </dev/null
           app="$PWD/xtool/Nativra.app"

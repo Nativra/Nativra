@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Provision ios-linux/darwinkit v1.2.3 (8eff66f98) environments on ubuntu-24.04 runners.
+"""Provision ios-linux/darwinkit v1.2.5 (d2a54a0b2) environments on ubuntu-24.04 runners.
 
 Fail-closed Private GHCR Apple SDK provisioning (zero external URL secrets,
 zero graceful skips):
@@ -23,14 +23,14 @@ import sys
 import tempfile
 import zipfile
 
-PINNED_DARWINKIT_VERSION = "v1.2.3"
-PINNED_DARWINKIT_SHA = "8eff66f98f3f122127773d86699d004a95bf9f54"
-PINNED_APPIMAGE_NAME = "darwinkit-1.2.3-x86_64.AppImage"
+PINNED_DARWINKIT_VERSION = "v1.2.5"
+PINNED_DARWINKIT_SHA = "d2a54a0b2b9c3f6f09b22bc6617dc8d45e6e9a79"
+PINNED_APPIMAGE_NAME = "darwinkit-1.2.5-x86_64.AppImage"
 PINNED_APPIMAGE_URL = (
     f"https://github.com/ios-linux/darwinkit/releases/download/"
     f"{PINNED_DARWINKIT_VERSION}/{PINNED_APPIMAGE_NAME}"
 )
-PINNED_APPIMAGE_SHA256 = "714c3a6a4c4fd2932c50b710a339e6a6727550a2ea706e24c31311ab9068a2a7"
+PINNED_APPIMAGE_SHA256 = "e959171066bbfffe7a0ea17cd55b9203ee25df4be5dcdd5e360addd1b7df3015"
 PINNED_IOS_BUILD = "24B8117"
 PINNED_KOTLIN_VERSION = "2.4.20"
 DEFAULT_GHCR_SDK_REF = "ghcr.io/nativra/darwinkit-apple-sdk:xcode-26"

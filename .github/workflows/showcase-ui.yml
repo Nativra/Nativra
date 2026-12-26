@@ -44,13 +44,11 @@ env:
     -Dorg.gradle.internal.repository.max.retries=10
     -Dorg.gradle.internal.repository.initial.backoff=5000
   UI_TEST_ACTIONS_REF: 08b217d7d09cf1504d99a7dc920212b2a0a669c5
-  DARWINKIT_REF: 8eff66f98f3f122127773d86699d004a95bf9f54
+  DARWINKIT_REF: d2a54a0b2b9c3f6f09b22bc6617dc8d45e6e9a79
   DARWINKIT_IOS_BUILD: '24B8117'
   ANDROID_APP_ID: io.github.nativra.sample
   IOS_BUNDLE_ID: io.github.nativra.sample
   DEVICE_CLASS: ${{ inputs.device_class }}
-  AXE_VERSION: v2.1.1
-  AXE_SHA256: 8788838b1b32059d143cf06541b72fcaead85c16274457cdbff086510a5b17fa
 
 jobs:
   android:
@@ -394,7 +392,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out pinned ios-linux/darwinkit (v1.2.3)
+      - name: Check out pinned ios-linux/darwinkit (v1.2.5)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, allowlisted
         with:
           repository: ios-linux/darwinkit
@@ -440,7 +438,7 @@ jobs:
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
 
-      - name: Install darwinkit v1.2.3 Linux toolchain (xtool + x86sim + rcodesign)
+      - name: Install darwinkit v1.2.5 Linux toolchain (xtool + x86sim + rcodesign)
         shell: bash
         run: |
           set -euo pipefail
@@ -486,8 +484,7 @@ jobs:
         run: |
           set -euo pipefail
           /usr/bin/python3 -B scripts/ci/darwinkit_linux_env.py patch-xtool-yml \
-            --xtool-yml xtool.yml \
-            --sdk-root "$IPHONESIMULATOR_SDKROOT"
+            --xtool-yml xtool.yml
           rm -rf xtool/Nativra.app
           TERM=dumb xtool dev build --configuration debug --triple arm64-apple-ios-simulator </dev/null
           app="$PWD/xtool/Nativra.app"

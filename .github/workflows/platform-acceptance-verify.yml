@@ -60,12 +60,12 @@ jobs:
         id: checkout
         with:
           persist-credentials: false
-      - name: Check out pinned ios-linux/darwinkit (v1.2.3 / 8eff66f98) for Apple lanes on Linux
+      - name: Check out pinned ios-linux/darwinkit (v1.2.5 / d2a54a0b2) for Apple lanes on Linux
         if: startsWith(inputs.lane, 'macos-') || inputs.lane == 'macos15-pre26-ios' || inputs.lane == 'build006-api-and-inventory' || inputs.lane == 'abi-dump'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: 8eff66f98f3f122127773d86699d004a95bf9f54
+          ref: d2a54a0b2b9c3f6f09b22bc6617dc8d45e6e9a79
           path: .darwinkit
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
