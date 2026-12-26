@@ -23,6 +23,12 @@ allprojects {
         maxParallelForks = 1
         maxHeapSize = "1024m"
         jvmArgs("-Xcheck:jni")
+        if (providers.gradleProperty("nativraExcludeLinuxPortalTests").orNull == "true" && path == ":nativra-file-picker:desktopTest") {
+            filter {
+                excludeTestsMatching("*NativeLinuxPortalFunctionalityTest*")
+                excludeTestsMatching("*NativePickerComposeLifetimeTest*")
+            }
+        }
     }
     tasks.matching { it.name == "connectedAndroidDeviceTest" }.configureEach {
         // AGP9.4.0's inspected DeviceProviderInstrumentTestTask is NOT an

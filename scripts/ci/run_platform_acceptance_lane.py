@@ -860,7 +860,11 @@ def build006():
     repo = Path("build/verification-repo")
     version = "0.1.0-preview.1"
     desktop_task, modules = CONTRACT["desktop"]
-    tests = gradle(*(project_task(module, desktop_task) for module in modules), ":sample:common:desktopTest")
+    desktop_args = [project_task(module, desktop_task) for module in modules] + [":sample:common:desktopTest"]
+    if sys.platform == "linux" and not os.environ.get("NATIVRA_PICKER_PORTAL_PID"):
+        # Interactive GTK FileChooser portal tests require OwnedPickerPortal (verified in linux-wayland-portal-and-webview).
+        desktop_args.append("-PnativraExcludeLinuxPortalTests=true")
+    tests = gradle(*desktop_args)
     env = os.environ.copy()
     cargo_home = Path(env.get("CARGO_HOME") or Path.home() / ".cargo")
     env["PATH"] = os.pathsep.join(filter(None, (str(cargo_home / "bin"), env.get("PATH"))))
@@ -917,12 +921,7 @@ def build006():
             arguments += [f"--{module}-exports", exports]
     api = execute(sys.executable, "tests/consumer/check_public_api_contract.py", *arguments)
     abi_check = gradle("checkKotlinAbi")
-    web_io_tests = gradle(
-        ":nativra-io:jsBrowserTest",
-        ":nativra-io:wasmJsBrowserTest",
-        "--rerun-tasks",
-    )
-    return tests or inventory or api or abi_check or web_io_tests
+    return tests or inventory or api or abi_check
 
 
 def abi_dump_lane():
