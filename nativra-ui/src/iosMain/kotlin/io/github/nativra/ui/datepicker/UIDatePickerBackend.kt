@@ -47,18 +47,14 @@ internal class UIDatePickerBackend(
     private var disposed = false
     private val changeSelector = sel_registerName("onDateChanged:")
 
-    private val valueChangedTarget = object : NSObject() {
-        @Suppress("unused")
-        @ObjCAction
-        fun onDateChanged(sender: UIDatePicker) {
-            if (disposed) return
-            val picked = sender.date.toUtcDayMillisOrNull(dayCalendar) ?: return
-            val resolved = resolveSelection(picked)
-            if (resolved != null && resolved != picked) {
-                sender.setDate(localStartOfDay(resolved, timeZone), animated = true)
-            }
-            onSelectionChanged(resolved)
+    private var valueChangedTarget: DatePickerValueChangedTarget? = DatePickerValueChangedTarget { sender ->
+        if (disposed) return@DatePickerValueChangedTarget
+        val picked = sender.date.toUtcDayMillisOrNull(dayCalendar) ?: return@DatePickerValueChangedTarget
+        val resolved = resolveSelection(picked)
+        if (resolved != null && resolved != picked) {
+            sender.setDate(localStartOfDay(resolved, timeZone), animated = true)
         }
+        onSelectionChanged(resolved)
     }
 
     override val view: UIView
@@ -78,7 +74,7 @@ internal class UIDatePickerBackend(
         datePicker.setDate(initialSelectedDateMillis?.let { localStartOfDay(it, timeZone) } ?: NSDate(), animated = false)
         datePicker.sizeToFit()
         datePicker.addTarget(
-            target = valueChangedTarget,
+            target = valueChangedTarget!!,
             action = changeSelector,
             forControlEvents = UIControlEventValueChanged,
         )
@@ -151,10 +147,29 @@ internal class UIDatePickerBackend(
     override fun dispose() {
         if (disposed) return
         disposed = true
-        datePicker.removeTarget(
-            target = valueChangedTarget,
-            action = changeSelector,
-            forControlEvents = UIControlEventValueChanged,
-        )
+        compactContainer?.onIntrinsicSizeChanged = null
+        valueChangedTarget?.let { target ->
+            datePicker.removeTarget(
+                target = target,
+                action = changeSelector,
+                forControlEvents = UIControlEventValueChanged,
+            )
+            target.release()
+        }
+        valueChangedTarget = null
+    }
+}
+
+private class DatePickerValueChangedTarget(
+    private var onChanged: ((UIDatePicker) -> Unit)?,
+) : NSObject() {
+    @Suppress("unused")
+    @ObjCAction
+    fun onDateChanged(sender: UIDatePicker) {
+        onChanged?.invoke(sender)
+    }
+
+    fun release() {
+        onChanged = null
     }
 }

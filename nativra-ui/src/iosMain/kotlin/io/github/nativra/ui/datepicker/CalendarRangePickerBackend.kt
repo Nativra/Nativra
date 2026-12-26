@@ -44,39 +44,24 @@ internal class CalendarRangePickerBackend(
     private var refreshQueued = false
     private var renderedDays: List<Long>? = null
 
-    private val selectionDelegate = object : NSObject(), UICalendarSelectionMultiDateDelegateProtocol {
-        @ObjCSignatureOverride
-        override fun multiDateSelection(
-            selection: UICalendarSelectionMultiDate,
-            didSelectDate: NSDateComponents,
-        ) {
-            val day = didSelectDate.toUtcDayMillisOrNull(host.calendarView.calendar) ?: return
-            onTap(day)
-        }
-
-        @ObjCSignatureOverride
-        override fun multiDateSelection(
-            selection: UICalendarSelectionMultiDate,
-            didDeselectDate: NSDateComponents,
-        ) {
-            val day = didDeselectDate.toUtcDayMillisOrNull(host.calendarView.calendar) ?: return
-            onTap(day)
-        }
-
-        @ObjCSignatureOverride
-        override fun multiDateSelection(
-            selection: UICalendarSelectionMultiDate,
-            canSelectDate: NSDateComponents,
-        ): Boolean = !disposed &&
-            canSelectDate.toUtcDayMillisOrNull(host.calendarView.calendar)?.let(::canSelectDay) == true
-
-        @ObjCSignatureOverride
-        override fun multiDateSelection(
-            selection: UICalendarSelectionMultiDate,
-            canDeselectDate: NSDateComponents,
-        ): Boolean = !disposed &&
-            canDeselectDate.toUtcDayMillisOrNull(host.calendarView.calendar) != null
-    }
+    private var selectionDelegate: MultiDateSelectionDelegate? = MultiDateSelectionDelegate(
+        onDidSelect = { didSelectDate ->
+            val day = didSelectDate.toUtcDayMillisOrNull(host.calendarView.calendar)
+            if (day != null) onTap(day)
+        },
+        onDidDeselect = { didDeselectDate ->
+            val day = didDeselectDate.toUtcDayMillisOrNull(host.calendarView.calendar)
+            if (day != null) onTap(day)
+        },
+        onCanSelect = { canSelectDate ->
+            !disposed &&
+                canSelectDate.toUtcDayMillisOrNull(host.calendarView.calendar)?.let(::canSelectDay) == true
+        },
+        onCanDeselect = { canDeselectDate ->
+            !disposed &&
+                canDeselectDate.toUtcDayMillisOrNull(host.calendarView.calendar) != null
+        },
+    )
 
     private val multiSelection = UICalendarSelectionMultiDate(delegate = selectionDelegate)
 
@@ -167,11 +152,55 @@ internal class CalendarRangePickerBackend(
         disposed = true
         host.dispose()
         host.calendarView.selectionBehavior = null
+        selectionDelegate?.release()
+        selectionDelegate = null
     }
 
     fun applyColors(containerColor: Color, dayContentColor: Color, selectedDayContainerColor: Color) {
         if (disposed) return
         host.applyColors(containerColor, dayContentColor, selectedDayContainerColor)
+    }
+}
+
+private class MultiDateSelectionDelegate(
+    private var onDidSelect: ((NSDateComponents) -> Unit)?,
+    private var onDidDeselect: ((NSDateComponents) -> Unit)?,
+    private var onCanSelect: ((NSDateComponents) -> Boolean)?,
+    private var onCanDeselect: ((NSDateComponents) -> Boolean)?,
+) : NSObject(), UICalendarSelectionMultiDateDelegateProtocol {
+    @ObjCSignatureOverride
+    override fun multiDateSelection(
+        selection: UICalendarSelectionMultiDate,
+        didSelectDate: NSDateComponents,
+    ) {
+        onDidSelect?.invoke(didSelectDate)
+    }
+
+    @ObjCSignatureOverride
+    override fun multiDateSelection(
+        selection: UICalendarSelectionMultiDate,
+        didDeselectDate: NSDateComponents,
+    ) {
+        onDidDeselect?.invoke(didDeselectDate)
+    }
+
+    @ObjCSignatureOverride
+    override fun multiDateSelection(
+        selection: UICalendarSelectionMultiDate,
+        canSelectDate: NSDateComponents,
+    ): Boolean = onCanSelect?.invoke(canSelectDate) ?: false
+
+    @ObjCSignatureOverride
+    override fun multiDateSelection(
+        selection: UICalendarSelectionMultiDate,
+        canDeselectDate: NSDateComponents,
+    ): Boolean = onCanDeselect?.invoke(canDeselectDate) ?: false
+
+    fun release() {
+        onDidSelect = null
+        onDidDeselect = null
+        onCanSelect = null
+        onCanDeselect = null
     }
 }
 

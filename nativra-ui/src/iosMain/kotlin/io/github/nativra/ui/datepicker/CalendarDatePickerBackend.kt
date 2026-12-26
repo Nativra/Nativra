@@ -31,32 +31,27 @@ internal class CalendarDatePickerBackend(
     private val host = CalendarViewHost(timeZone, pickerLocale)
     private var disposed = false
 
-    private val selectionDelegate = object : NSObject(), UICalendarSelectionSingleDateDelegateProtocol {
-        @ObjCSignatureOverride
-        override fun dateSelection(
-            selection: UICalendarSelectionSingleDate,
-            didSelectDate: NSDateComponents?,
-        ) {
-            if (disposed) return
-            if (didSelectDate == null) {
-                onSelectionChanged(null)
-            } else {
-                val day = didSelectDate.toUtcDayMillisOrNull(host.calendarView.calendar) ?: return
-                onSelectionChanged(day)
+    private var selectionDelegate: SingleDateSelectionDelegate? = SingleDateSelectionDelegate(
+        onDidSelect = { didSelectDate ->
+            if (!disposed) {
+                if (didSelectDate == null) {
+                    onSelectionChanged(null)
+                } else {
+                    val day = didSelectDate.toUtcDayMillisOrNull(host.calendarView.calendar)
+                    if (day != null) onSelectionChanged(day)
+                }
             }
-        }
-
-        @ObjCSignatureOverride
-        override fun dateSelection(
-            selection: UICalendarSelectionSingleDate,
-            canSelectDate: NSDateComponents?,
-        ): Boolean {
-            if (disposed) return false
-            if (canSelectDate == null) return true
-            val day = canSelectDate.toUtcDayMillisOrNull(host.calendarView.calendar) ?: return false
-            return isDaySelectable(day)
-        }
-    }
+        },
+        onCanSelect = { canSelectDate ->
+            if (disposed) {
+                false
+            } else if (canSelectDate == null) {
+                true
+            } else {
+                canSelectDate.toUtcDayMillisOrNull(host.calendarView.calendar)?.let(isDaySelectable) == true
+            }
+        },
+    )
 
     private val selection = UICalendarSelectionSingleDate(delegate = selectionDelegate)
 
@@ -117,5 +112,31 @@ internal class CalendarDatePickerBackend(
         disposed = true
         host.dispose()
         host.calendarView.selectionBehavior = null
+        selectionDelegate?.release()
+        selectionDelegate = null
+    }
+}
+
+private class SingleDateSelectionDelegate(
+    private var onDidSelect: ((NSDateComponents?) -> Unit)?,
+    private var onCanSelect: ((NSDateComponents?) -> Boolean)?,
+) : NSObject(), UICalendarSelectionSingleDateDelegateProtocol {
+    @ObjCSignatureOverride
+    override fun dateSelection(
+        selection: UICalendarSelectionSingleDate,
+        didSelectDate: NSDateComponents?,
+    ) {
+        onDidSelect?.invoke(didSelectDate)
+    }
+
+    @ObjCSignatureOverride
+    override fun dateSelection(
+        selection: UICalendarSelectionSingleDate,
+        canSelectDate: NSDateComponents?,
+    ): Boolean = onCanSelect?.invoke(canSelectDate) ?: false
+
+    fun release() {
+        onDidSelect = null
+        onCanSelect = null
     }
 }

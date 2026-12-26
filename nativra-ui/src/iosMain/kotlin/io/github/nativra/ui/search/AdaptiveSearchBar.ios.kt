@@ -189,44 +189,7 @@ internal class NativeSearchBarManager {
 
     internal val host: NativeSearchBarHost = NativeSearchBarHost(searchBar)
 
-    private val delegate = object : NSObject(), UISearchBarDelegateProtocol {
-        override fun searchBar(searchBar: UISearchBar, textDidChange: String) {
-            if (disposed || !enabled) return
-            recordEmittedQuery(textDidChange)
-            updateCancelVisibility(text = textDidChange, animated = true)
-            onQueryChange(textDidChange)
-        }
-
-        override fun searchBarTextDidBeginEditing(searchBar: UISearchBar) {
-            if (disposed) return
-            isEditing = true
-            updateCancelVisibility(text = searchBar.text ?: "", animated = true)
-        }
-
-        override fun searchBarTextDidEndEditing(searchBar: UISearchBar) {
-            if (disposed) return
-            isEditing = false
-            updateCancelVisibility(text = searchBar.text ?: "", animated = true)
-        }
-
-        override fun searchBarSearchButtonClicked(searchBar: UISearchBar) {
-            if (disposed || !enabled) return
-            val currentText = searchBar.text ?: ""
-            searchBar.resignFirstResponder()
-            onSearch(currentText)
-        }
-
-        override fun searchBarCancelButtonClicked(searchBar: UISearchBar) {
-            if (disposed || !enabled) return
-            isEditing = false
-            recordEmittedQuery("")
-            searchBar.text = ""
-            searchBar.setShowsCancelButton(false, animated = true)
-            searchBar.resignFirstResponder()
-            onQueryChange("")
-            onCancel?.invoke()
-        }
-    }
+    private var delegate: NativeSearchBarDelegate? = null
 
     private fun recordEmittedQuery(value: String) {
         if (pendingEmittedQueries.size >= 32) {
@@ -236,7 +199,48 @@ internal class NativeSearchBarManager {
     }
 
     init {
-        searchBar.delegate = delegate
+        val searchDelegate = NativeSearchBarDelegate(
+            shouldBeginEditing = { !disposed && enabled },
+            onTextDidChange = { textDidChange ->
+                if (!disposed && enabled) {
+                    recordEmittedQuery(textDidChange)
+                    updateCancelVisibility(animated = true)
+                    onQueryChange(textDidChange)
+                }
+            },
+            onDidBeginEditing = {
+                if (!disposed) {
+                    isEditing = true
+                    updateCancelVisibility(animated = true)
+                }
+            },
+            onDidEndEditing = {
+                if (!disposed) {
+                    isEditing = false
+                    updateCancelVisibility(animated = true)
+                }
+            },
+            onSearchClicked = { bar ->
+                if (!disposed && enabled) {
+                    val currentText = bar.text ?: ""
+                    bar.resignFirstResponder()
+                    onSearch(currentText)
+                }
+            },
+            onCancelClicked = { bar ->
+                if (!disposed && enabled) {
+                    isEditing = false
+                    recordEmittedQuery("")
+                    bar.text = ""
+                    bar.setShowsCancelButton(false, animated = true)
+                    bar.resignFirstResponder()
+                    onQueryChange("")
+                    onCancel?.invoke()
+                }
+            },
+        )
+        delegate = searchDelegate
+        searchBar.delegate = searchDelegate
     }
 
     fun update(
@@ -263,8 +267,11 @@ internal class NativeSearchBarManager {
                     externalQueryUpdated = true
                 }
                 lastAppliedComposeQuery = query
-            } else if (textField.markedTextRange == null) {
+            } else {
                 pendingEmittedQueries.clear()
+                if (textField.markedTextRange != null) {
+                    textField.unmarkText()
+                }
                 if ((searchBar.text ?: "") != query) {
                     searchBar.text = query
                     externalQueryUpdated = true
@@ -305,7 +312,7 @@ internal class NativeSearchBarManager {
             lastShowCancelButton = showCancelButton
         }
         if (enabled && (enabledChanged || showCancelChanged || externalQueryUpdated)) {
-            updateCancelVisibility(text = searchBar.text ?: "", animated = false)
+            updateCancelVisibility(animated = false)
         }
 
         if (lastIsDark != isDark) {
@@ -327,8 +334,10 @@ internal class NativeSearchBarManager {
         }
     }
 
-    private fun updateCancelVisibility(text: String, animated: Boolean) {
-        val shouldShow = enabled && showCancelButton && (isEditing || text.isNotEmpty())
+    private fun updateCancelVisibility(animated: Boolean) {
+        // Native UISearchBar disables its Cancel UIButton whenever not first responder; keep
+        // Cancel visible strictly during active editing (clear (x) stays tappable otherwise).
+        val shouldShow = enabled && showCancelButton && isEditing
         if (searchBar.showsCancelButton != shouldShow) {
             searchBar.setShowsCancelButton(shouldShow, animated = animated)
         }
@@ -342,8 +351,51 @@ internal class NativeSearchBarManager {
         host.onMeasuredHeight = null
         searchBar.resignFirstResponder()
         searchBar.delegate = null
+        delegate?.release()
+        delegate = null
         onQueryChange = {}
         onSearch = {}
         onCancel = null
+    }
+}
+
+private class NativeSearchBarDelegate(
+    private var shouldBeginEditing: (() -> Boolean)?,
+    private var onTextDidChange: ((String) -> Unit)?,
+    private var onDidBeginEditing: (() -> Unit)?,
+    private var onDidEndEditing: (() -> Unit)?,
+    private var onSearchClicked: ((UISearchBar) -> Unit)?,
+    private var onCancelClicked: ((UISearchBar) -> Unit)?,
+) : NSObject(), UISearchBarDelegateProtocol {
+    override fun searchBarShouldBeginEditing(searchBar: UISearchBar): Boolean =
+        shouldBeginEditing?.invoke() ?: false
+
+    override fun searchBar(searchBar: UISearchBar, textDidChange: String) {
+        onTextDidChange?.invoke(textDidChange)
+    }
+
+    override fun searchBarTextDidBeginEditing(searchBar: UISearchBar) {
+        onDidBeginEditing?.invoke()
+    }
+
+    override fun searchBarTextDidEndEditing(searchBar: UISearchBar) {
+        onDidEndEditing?.invoke()
+    }
+
+    override fun searchBarSearchButtonClicked(searchBar: UISearchBar) {
+        onSearchClicked?.invoke(searchBar)
+    }
+
+    override fun searchBarCancelButtonClicked(searchBar: UISearchBar) {
+        onCancelClicked?.invoke(searchBar)
+    }
+
+    fun release() {
+        shouldBeginEditing = null
+        onTextDidChange = null
+        onDidBeginEditing = null
+        onDidEndEditing = null
+        onSearchClicked = null
+        onCancelClicked = null
     }
 }

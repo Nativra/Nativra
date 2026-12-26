@@ -75,6 +75,8 @@ class NativeSearchBarTest {
             assertTrue(bar.searchTextField.enabled)
 
             val delegate = assertNotNull(bar.delegate)
+            assertTrue(delegate.searchBarShouldBeginEditing(bar))
+            assertFalse(bar.showsCancelButton)
             delegate.searchBarTextDidBeginEditing(bar)
             bar.text = "Tab"
             delegate.searchBar(bar, textDidChange = "Tab")
@@ -92,6 +94,8 @@ class NativeSearchBarTest {
             val delegate = assertNotNull(searchBar.delegate)
             delegate.searchBarSearchButtonClicked(searchBar)
             assertEquals(listOf("Tab"), submitted)
+            delegate.searchBarTextDidEndEditing(searchBar)
+            assertFalse(searchBar.showsCancelButton)
             delegate.searchBarCancelButtonClicked(searchBar)
             assertEquals("", query.value)
             assertEquals(1, cancelCalls)
@@ -105,6 +109,7 @@ class NativeSearchBarTest {
         runOnIdle {
             assertFalse(searchBar.userInteractionEnabled)
             assertFalse(searchBar.searchTextField.enabled)
+            assertFalse(assertNotNull(searchBar.delegate).searchBarShouldBeginEditing(searchBar))
             assertEquals(UIUserInterfaceStyle.UIUserInterfaceStyleDark, searchBar.overrideUserInterfaceStyle)
             assertEquals(UISemanticContentAttributeForceRightToLeft, searchBar.semanticContentAttribute)
             mounted.value = false

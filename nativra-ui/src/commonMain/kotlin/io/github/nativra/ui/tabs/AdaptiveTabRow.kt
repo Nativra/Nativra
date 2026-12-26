@@ -1,10 +1,12 @@
 package io.github.nativra.ui.tabs
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
@@ -201,29 +203,29 @@ internal fun SegmentedPillTabRow(
     val activeMetrics = tabMetrics[clampedIndex]
     val targetOffsetDp = with(density) { (activeMetrics?.xPx ?: 0f).toDp() }
     val targetWidthDp = with(density) { (activeMetrics?.widthPx ?: 0f).toDp() }
-    val animatedOffsetX by animateDpAsState(
-        targetValue = targetOffsetDp,
-        animationSpec = spring(
+    val offsetAnimatable = remember { Animatable(0.dp, Dp.VectorConverter) }
+    val widthAnimatable = remember { Animatable(0.dp, Dp.VectorConverter) }
+    val indicatorSpec = remember {
+        spring<Dp>(
             dampingRatio = 0.84f,
             stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "adaptiveTabIndicatorOffset",
-    )
-    val animatedWidth by animateDpAsState(
-        targetValue = targetWidthDp,
-        animationSpec = spring(
-            dampingRatio = 0.84f,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "adaptiveTabIndicatorWidth",
-    )
-    // Snap directly on the first measurement so initial composition with selectedTabIndex > 0
-    // never flashes an indicator sliding in from 0.dp.
-    val indicatorOffsetX = if (hasPlacedIndicator) animatedOffsetX else targetOffsetDp
-    val indicatorWidth = if (hasPlacedIndicator) animatedWidth else targetWidthDp
-    if (activeMetrics != null && !hasPlacedIndicator) {
-        SideEffect { hasPlacedIndicator = true }
+        )
     }
+    // Snap directly on the first measurement so initial composition with selectedTabIndex > 0
+    // never flashes or jumps back toward 0.dp before sliding into place.
+    LaunchedEffect(activeMetrics, targetOffsetDp, targetWidthDp) {
+        if (activeMetrics == null) return@LaunchedEffect
+        if (!hasPlacedIndicator) {
+            offsetAnimatable.snapTo(targetOffsetDp)
+            widthAnimatable.snapTo(targetWidthDp)
+            hasPlacedIndicator = true
+        } else {
+            launch { offsetAnimatable.animateTo(targetOffsetDp, animationSpec = indicatorSpec) }
+            launch { widthAnimatable.animateTo(targetWidthDp, animationSpec = indicatorSpec) }
+        }
+    }
+    val indicatorOffsetX = if (hasPlacedIndicator) offsetAnimatable.value else targetOffsetDp
+    val indicatorWidth = if (hasPlacedIndicator) widthAnimatable.value else targetWidthDp
     val indicatorHeight = with(density) { (activeMetrics?.heightPx ?: 0f).toDp() }
 
     val trackModifier = modifier

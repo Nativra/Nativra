@@ -49,6 +49,10 @@ class NativeMenuButtonTest {
                             ),
                             sections = listOf(
                                 AdaptiveDropDownSection(
+                                    title = "Empty",
+                                    items = emptyList(),
+                                ),
+                                AdaptiveDropDownSection(
                                     title = "Danger",
                                     items = listOf(
                                         AdaptiveDropDownItem(title = "Delete", isDestructive = true, onClick = {}),

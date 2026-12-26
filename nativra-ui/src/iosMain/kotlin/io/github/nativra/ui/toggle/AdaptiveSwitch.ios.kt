@@ -81,6 +81,22 @@ actual fun AdaptiveSwitch(
         materialDefaults.disabledUncheckedBorderColor,
         Color.Transparent,
     )
+    // Resolve icon colors against Material 3 defaults so default thumbContent glyphs remain
+    // legible on iOS white/dimmed thumbs while still honoring explicit caller icon overrides.
+    val iosCheckedIcon = if (dark) Color(0xFF1C1C1E) else iosCheckedTrack
+    val iosUncheckedIcon = Color(0xFF636366)
+    val checkedIcon = resolve(colors.checkedIconColor, materialDefaults.checkedIconColor, iosCheckedIcon)
+    val uncheckedIcon = resolve(colors.uncheckedIconColor, materialDefaults.uncheckedIconColor, iosUncheckedIcon)
+    val disabledCheckedIcon = resolve(
+        colors.disabledCheckedIconColor,
+        materialDefaults.disabledCheckedIconColor,
+        iosCheckedIcon.copy(alpha = 0.45f),
+    )
+    val disabledUncheckedIcon = resolve(
+        colors.disabledUncheckedIconColor,
+        materialDefaults.disabledUncheckedIconColor,
+        iosUncheckedIcon.copy(alpha = 0.45f),
+    )
 
     if (ios26) {
         LiquidGlassSwitchImpl(
@@ -90,9 +106,9 @@ actual fun AdaptiveSwitch(
             thumbContent = thumbContent?.let { content ->
                 {
                     val iconColor = if (enabled) {
-                        if (checked) colors.checkedIconColor else colors.uncheckedIconColor
+                        if (checked) checkedIcon else uncheckedIcon
                     } else {
-                        if (checked) colors.disabledCheckedIconColor else colors.disabledUncheckedIconColor
+                        if (checked) disabledCheckedIcon else disabledUncheckedIcon
                     }
                     CompositionLocalProvider(LocalContentColor provides iconColor) { content() }
                 }
@@ -125,19 +141,19 @@ actual fun AdaptiveSwitch(
                 checkedThumbColor = checkedThumb,
                 checkedTrackColor = checkedTrack,
                 checkedBorderColor = checkedBorder,
-                checkedIconColor = colors.checkedIconColor,
+                checkedIconColor = checkedIcon,
                 uncheckedThumbColor = uncheckedThumb,
                 uncheckedTrackColor = uncheckedTrack,
                 uncheckedBorderColor = uncheckedBorder,
-                uncheckedIconColor = colors.uncheckedIconColor,
+                uncheckedIconColor = uncheckedIcon,
                 disabledCheckedThumbColor = disabledCheckedThumb,
                 disabledCheckedTrackColor = disabledCheckedTrack,
                 disabledCheckedBorderColor = disabledCheckedBorder,
-                disabledCheckedIconColor = colors.disabledCheckedIconColor,
+                disabledCheckedIconColor = disabledCheckedIcon,
                 disabledUncheckedThumbColor = disabledUncheckedThumb,
                 disabledUncheckedTrackColor = disabledUncheckedTrack,
                 disabledUncheckedBorderColor = disabledUncheckedBorder,
-                disabledUncheckedIconColor = colors.disabledUncheckedIconColor,
+                disabledUncheckedIconColor = disabledUncheckedIcon,
             ),
             interactionSource = interactionSource,
         )

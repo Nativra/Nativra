@@ -14,12 +14,13 @@ import androidx.compose.ui.graphics.Color
 import io.github.nativra.ui.ExperimentalNativraUiApi
 
 /**
- * An adaptive navigation bar that uses UIKit bottom bar for iOS and Material3 bottom bar for other platforms.
+ * An adaptive scaffold that coordinates Material3 [Scaffold] layout with native UIKit bars and
+ * live Liquid Glass backdrop layers on iOS.
  *
- * @param modifier The modifier to be applied to the navigation bar.
- * @param containerColor The color used for the background of this navigation bar.
- * @param contentColor The preferred color for content inside this navigation bar.
- * @param content The content of the navigation bar, typically [AdaptiveNavigationBarItem]s.
+ * @param modifier The modifier to be applied to the scaffold.
+ * @param containerColor The color used for the background of this scaffold.
+ * @param contentColor The preferred color for content inside this scaffold.
+ * @param content The main screen body receiving scaffold [PaddingValues].
  */
 @ExperimentalNativraUiApi
 @Composable

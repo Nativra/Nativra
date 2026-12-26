@@ -56,54 +56,46 @@ class AlertDialogManager internal constructor(
     // UIAlertController's Alert presentation delegate belongs to UIKit: even
     // assigning null throws on current iOS. Only ActionSheet's public popover
     // delegate is ours, including its adapted compact presentation callbacks.
-    private val presentationDelegate = object : NSObject(), UIPopoverPresentationControllerDelegateProtocol {
-        override fun presentationControllerShouldDismiss(presentationController: UIPresentationController): Boolean =
-            canDismissNatively(presentationController)
-
-        override fun presentationControllerDidDismiss(presentationController: UIPresentationController) =
-            dismissedNatively(presentationController)
-
-        override fun popoverPresentationControllerShouldDismissPopover(
-            popoverPresentationController: UIPopoverPresentationController,
-        ): Boolean = canDismissNatively(popoverPresentationController)
-
-        override fun popoverPresentationControllerDidDismissPopover(
-            popoverPresentationController: UIPopoverPresentationController,
-        ) = dismissedNatively(popoverPresentationController)
-
-        override fun prepareForPopoverPresentation(popoverPresentationController: UIPopoverPresentationController) {
+    // Non-inner delegate detaches callbacks on dispose to prevent an ObjC↔ObjC retain cycle.
+    private var presentationDelegate: AlertPresentationDelegate? = AlertPresentationDelegate(
+        onShouldDismiss = { canDismissNatively(it) },
+        onDidDismiss = { dismissedNatively(it) },
+        onPreparePopover = { popover ->
             requireMain()
-            if (ownsPopover(popoverPresentationController)) refreshPopoverAnchor()
-        }
+            if (ownsPopover(popover)) refreshPopoverAnchor()
+        },
+        onRepositionPopover = { popover, willRepositionPopoverToRect, inView ->
+            handleRepositionPopover(popover, willRepositionPopoverToRect, inView)
+        },
+    )
 
-        override fun popoverPresentationController(
-            popoverPresentationController: UIPopoverPresentationController,
-            willRepositionPopoverToRect: CPointer<CGRect>?,
-            inView: CPointer<ObjCObjectVar<UIView?>>?,
-        ) {
-            requireMain()
-            if (!ownsPopover(popoverPresentationController) || presentation.disposed ||
-                presentation.phase == NativePresentationState.Phase.Dismissing) return
-            when (val anchor = popoverAnchor.resolveFor(parentUIViewController)) {
-                null -> Unit
-                is ResolvedAlertPopoverAnchor.BarButton -> {
-                    // UIKit owns system bar-item geometry; never guess its private view.
-                    applyPopoverAnchor(popoverPresentationController, anchor)
+    private fun handleRepositionPopover(
+        popoverPresentationController: UIPopoverPresentationController,
+        willRepositionPopoverToRect: CPointer<CGRect>?,
+        inView: CPointer<ObjCObjectVar<UIView?>>?,
+    ) {
+        requireMain()
+        if (!ownsPopover(popoverPresentationController) || presentation.disposed ||
+            presentation.phase == NativePresentationState.Phase.Dismissing) return
+        when (val anchor = popoverAnchor.resolveFor(parentUIViewController)) {
+            null -> Unit
+            is ResolvedAlertPopoverAnchor.BarButton -> {
+                // UIKit owns system bar-item geometry; never guess its private view.
+                applyPopoverAnchor(popoverPresentationController, anchor)
+            }
+            is ResolvedAlertPopoverAnchor.ViewRect -> {
+                // Both are UIKit-owned in/out pointers valid only for this callback.
+                // A partial pointer pair is not permission to change one coordinate space.
+                if (willRepositionPopoverToRect == null || inView == null) return
+                anchor.rect.useContents {
+                    val target = willRepositionPopoverToRect.pointed
+                    target.origin.x = origin.x
+                    target.origin.y = origin.y
+                    target.size.width = size.width
+                    target.size.height = size.height
                 }
-                is ResolvedAlertPopoverAnchor.ViewRect -> {
-                    // Both are UIKit-owned in/out pointers valid only for this callback.
-                    // A partial pointer pair is not permission to change one coordinate space.
-                    if (willRepositionPopoverToRect == null || inView == null) return
-                    anchor.rect.useContents {
-                        val target = willRepositionPopoverToRect.pointed
-                        target.origin.x = origin.x
-                        target.origin.y = origin.y
-                        target.size.width = size.width
-                        target.size.height = size.height
-                    }
-                    inView.pointed.value = anchor.view
-                    applyPopoverAnchor(popoverPresentationController, anchor)
-                }
+                inView.pointed.value = anchor.view
+                applyPopoverAnchor(popoverPresentationController, anchor)
             }
         }
     }
@@ -120,8 +112,10 @@ class AlertDialogManager internal constructor(
             (native.objcPtr() == ownedPopover?.objcPtr() || native.objcPtr() == ownedPresentationController?.objcPtr()) &&
             hasOwnedDelegate(native)
 
-    private fun hasOwnedDelegate(native: UIPresentationController): Boolean =
-        (native.delegate as? NSObject)?.objcPtr() == presentationDelegate.objcPtr()
+    private fun hasOwnedDelegate(native: UIPresentationController): Boolean {
+        val owned = presentationDelegate ?: return false
+        return (native.delegate as? NSObject)?.objcPtr() == owned.objcPtr()
+    }
 
     private fun canDismissNatively(native: UIPresentationController): Boolean {
         requireMain()
@@ -305,6 +299,14 @@ class AlertDialogManager internal constructor(
             clearController()
         }
         pump()
+        if (controller == null && presentation.phase == NativePresentationState.Phase.Hidden) {
+            releasePresentationDelegate()
+        }
+    }
+
+    private fun releasePresentationDelegate() {
+        presentationDelegate?.releaseCallbacks()
+        presentationDelegate = null
     }
 
     private fun pump() {
@@ -399,6 +401,9 @@ class AlertDialogManager internal constructor(
         textFieldTargets.clear()
         controller = null
         controllerStructure = null
+        if (presentation.disposed) {
+            releasePresentationDelegate()
+        }
     }
 
     private fun ownsPopover(popover: UIPopoverPresentationController): Boolean {
@@ -454,5 +459,50 @@ class AlertDialogManager internal constructor(
         fun AlertDialogIosAction.toUIAlertAction(): UIAlertAction = UIAlertAction.actionWithTitle(
             title, style.toUIAlertActionStyle(), handler = { onClick() },
         )
+    }
+}
+
+private class AlertPresentationDelegate(
+    private var onShouldDismiss: ((UIPresentationController) -> Boolean)?,
+    private var onDidDismiss: ((UIPresentationController) -> Unit)?,
+    private var onPreparePopover: ((UIPopoverPresentationController) -> Unit)?,
+    private var onRepositionPopover: (
+        (UIPopoverPresentationController, CPointer<CGRect>?, CPointer<ObjCObjectVar<UIView?>>?) -> Unit
+    )?,
+) : NSObject(), UIPopoverPresentationControllerDelegateProtocol {
+    override fun presentationControllerShouldDismiss(presentationController: UIPresentationController): Boolean =
+        onShouldDismiss?.invoke(presentationController) ?: false
+
+    override fun presentationControllerDidDismiss(presentationController: UIPresentationController) {
+        onDidDismiss?.invoke(presentationController)
+    }
+
+    override fun popoverPresentationControllerShouldDismissPopover(
+        popoverPresentationController: UIPopoverPresentationController,
+    ): Boolean = onShouldDismiss?.invoke(popoverPresentationController) ?: false
+
+    override fun popoverPresentationControllerDidDismissPopover(
+        popoverPresentationController: UIPopoverPresentationController,
+    ) {
+        onDidDismiss?.invoke(popoverPresentationController)
+    }
+
+    override fun prepareForPopoverPresentation(popoverPresentationController: UIPopoverPresentationController) {
+        onPreparePopover?.invoke(popoverPresentationController)
+    }
+
+    override fun popoverPresentationController(
+        popoverPresentationController: UIPopoverPresentationController,
+        willRepositionPopoverToRect: CPointer<CGRect>?,
+        inView: CPointer<ObjCObjectVar<UIView?>>?,
+    ) {
+        onRepositionPopover?.invoke(popoverPresentationController, willRepositionPopoverToRect, inView)
+    }
+
+    fun releaseCallbacks() {
+        onShouldDismiss = null
+        onDidDismiss = null
+        onPreparePopover = null
+        onRepositionPopover = null
     }
 }
