@@ -1,60 +1,50 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package io.github.nativra.ui.search
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
+import androidx.compose.ui.viewinterop.UIKitInteropProperties
+import androidx.compose.ui.viewinterop.UIKitView
 import io.github.nativra.ui.ExperimentalNativraUiApi
+import io.github.nativra.ui.utils.applyLayoutDirection
+import io.github.nativra.ui.utils.applyTheme
+import io.github.nativra.ui.utils.toUIColor
+import kotlinx.cinterop.useContents
+import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGSizeMake
+import platform.Foundation.setValue
+import platform.Foundation.valueForKey
+import platform.UIKit.NSTextAlignmentNatural
+import platform.UIKit.NSTextAlignmentRight
+import platform.UIKit.UIColor
+import platform.UIKit.UIImage
+import platform.UIKit.UISearchBar
+import platform.UIKit.UISearchBarDelegateProtocol
+import platform.UIKit.UISearchBarStyle
+import platform.UIKit.UITraitCollection
+import platform.UIKit.UIView
+import platform.UIKit.accessibilityLabel
+import platform.darwin.NSObject
+import kotlin.math.abs
 
+@OptIn(ExperimentalComposeUiApi::class)
 @ExperimentalNativraUiApi
 @Composable
 actual fun AdaptiveSearchBar(
@@ -69,157 +59,291 @@ actual fun AdaptiveSearchBar(
     textFieldTestTag: String?,
 ) {
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    var isFocused by remember { mutableStateOf(false) }
+    val layoutDirection = LocalLayoutDirection.current
+    val manager = remember { NativeSearchBarManager() }
+    var measuredHeightDp by remember { mutableStateOf(56.dp) }
 
-    val capsuleFill = if (isDark) {
-        Color(0xFF767680).copy(alpha = 0.26f)
-    } else {
-        Color(0xFF767680).copy(alpha = 0.12f)
+    SideEffect {
+        manager.onQueryChange = onQueryChange
+        manager.onSearch = onSearch
+        manager.onCancel = onCancel
+        manager.showCancelButton = showCancelButton
+        manager.enabled = enabled
     }
-    val capsuleBorder = if (isDark) {
-        BorderStroke(0.5.dp, Color.White.copy(alpha = if (isFocused) 0.22f else 0.11f))
-    } else {
-        BorderStroke(0.5.dp, Color.Black.copy(alpha = if (isFocused) 0.10f else 0.04f))
-    }
-    val textColor = if (isDark) Color.White else Color(0xFF111318)
-    val secondaryColor = if (isDark) Color(0xFFA8A8B0) else Color(0xFF5A5A5F)
-    val iosBlue = if (isDark) Color(0xFF5CA9FF) else Color(0xFF0055D4)
-    val clearCircleColor = if (isDark) Color(0xFF8E8E93).copy(alpha = 0.65f) else Color(0xFF8E8E93).copy(alpha = 0.55f)
-    val clearCrossColor = if (isDark) Color(0xFF1C1C1E) else Color.White
 
-    Row(
-        modifier = modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.45f),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = 44.dp)
-                .clip(CircleShape)
-                .background(capsuleFill, CircleShape)
-                .border(capsuleBorder, CircleShape)
-                .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SearchMagnifyingGlassGlyph(
-                color = secondaryColor,
-                modifier = Modifier.size(16.dp),
-                strokeWidthFactor = 0.13f,
+    DisposableEffect(manager) {
+        onDispose { manager.dispose() }
+    }
+
+    UIKitView(
+        factory = {
+            manager.host.apply {
+                onMeasuredHeight = { heightPt ->
+                    val next = heightPt.coerceAtLeast(44.0).dp
+                    if (abs(next.value - measuredHeightDp.value) >= 0.5f) {
+                        measuredHeightDp = next
+                    }
+                }
+            }
+        },
+        modifier = modifier
+            .fillMaxWidth()
+            .height(measuredHeightDp),
+        update = {
+            manager.update(
+                query = query,
+                placeholder = placeholder,
+                enabled = enabled,
+                showCancelButton = showCancelButton,
+                isDark = isDark,
+                layoutDirection = layoutDirection,
+                testTag = textFieldTestTag,
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (query.isEmpty()) {
-                    Text(
-                        text = placeholder,
-                        color = secondaryColor,
-                        fontSize = 16.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = FontWeight.Normal,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                }
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    enabled = enabled,
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        color = textColor,
-                        fontSize = 16.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = FontWeight.Normal,
-                    ),
-                    cursorBrush = SolidColor(iosBlue),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(
-                        onSearch = {
-                            onSearch(query)
-                            keyboardController?.hide()
-                        },
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics {
-                            if (query.isEmpty() && placeholder.isNotEmpty()) {
-                                contentDescription = placeholder
-                            }
-                        }
-                        .onFocusChanged { isFocused = it.isFocused }
-                        .let { base ->
-                            if (!textFieldTestTag.isNullOrBlank()) base.testTag(textFieldTestTag) else base
-                        },
-                )
-            }
-            AnimatedVisibility(
-                visible = query.isNotEmpty() && enabled,
-                enter = fadeIn() + scaleIn(initialScale = 0.8f),
-                exit = fadeOut() + scaleOut(targetScale = 0.8f),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .semantics {
-                            role = Role.Button
-                            contentDescription = "Clear"
-                        }
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = { onQueryChange("") },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    IosClearCircleGlyph(
-                        circleColor = clearCircleColor,
-                        crossColor = clearCrossColor,
-                        modifier = Modifier.size(17.dp),
-                    )
-                }
+        },
+        onRelease = { manager.dispose() },
+        properties = UIKitInteropProperties(
+            interactionMode = UIKitInteropInteractionMode.NonCooperative,
+            isNativeAccessibilityEnabled = true,
+            placedAsOverlay = true,
+        ),
+    )
+}
+
+internal class NativeSearchBarHost(
+    internal val searchBar: UISearchBar,
+) : UIView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
+    private var lastHeight = 0.0
+    var onMeasuredHeight: ((Double) -> Unit)? = null
+        set(value) {
+            field = value
+            if (value != null) {
+                lastHeight = 0.0
+                setNeedsLayout()
             }
         }
 
-        AnimatedVisibility(
-            visible = showCancelButton && (isFocused || query.isNotEmpty()),
-            enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
-            exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start),
-        ) {
-            Box(
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .heightIn(min = 44.dp)
-                    .clip(CircleShape)
-                    .semantics { role = Role.Button }
-                    .clickable(
-                        enabled = enabled,
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {
-                            onQueryChange("")
-                            focusManager.clearFocus()
-                            keyboardController?.hide()
-                            onCancel?.invoke()
-                        },
-                    )
-                    .padding(horizontal = 6.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "Cancel",
-                    color = iosBlue,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Normal,
-                    maxLines = 1,
-                    softWrap = false,
-                )
+    init {
+        opaque = false
+        backgroundColor = UIColor.clearColor
+        clipsToBounds = false
+        searchBar.translatesAutoresizingMaskIntoConstraints = true
+        addSubview(searchBar)
+    }
+
+    override fun layoutSubviews() {
+        super.layoutSubviews()
+        searchBar.setFrame(bounds)
+        if (superview == null) return
+        val proposedSize = bounds.useContents { CGSizeMake(size.width, 0.0) }
+        if (proposedSize.useContents { width <= 0.0 }) return
+        val fittedHeight = searchBar.sizeThatFits(proposedSize).useContents { height }
+        if (fittedHeight > 0.0 && abs(fittedHeight - lastHeight) >= 0.5) {
+            lastHeight = fittedHeight
+            onMeasuredHeight?.invoke(fittedHeight)
+        }
+    }
+
+    override fun didMoveToSuperview() {
+        super.didMoveToSuperview()
+        if (superview != null) {
+            lastHeight = 0.0
+            setNeedsLayout()
+        }
+    }
+
+    override fun didMoveToWindow() {
+        super.didMoveToWindow()
+        if (window != null) setNeedsLayout()
+    }
+
+    override fun traitCollectionDidChange(previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        lastHeight = 0.0
+        setNeedsLayout()
+    }
+}
+
+internal class NativeSearchBarManager {
+    private var disposed = false
+    private var isEditing = false
+    private var lastAppliedComposeQuery: String? = null
+    private var lastEnabled: Boolean? = null
+    private var lastShowCancelButton: Boolean? = null
+    private var lastIsDark: Boolean? = null
+    private var lastLayoutDirection: LayoutDirection? = null
+    private val pendingEmittedQueries = ArrayDeque<String>()
+    var onQueryChange: (String) -> Unit = {}
+    var onSearch: (String) -> Unit = {}
+    var onCancel: (() -> Unit)? = null
+    var showCancelButton: Boolean = true
+    var enabled: Boolean = true
+
+    internal val searchBar: UISearchBar = UISearchBar(frame = CGRectMake(0.0, 0.0, 0.0, 56.0)).apply {
+        searchBarStyle = UISearchBarStyle.UISearchBarStyleMinimal
+        opaque = false
+        backgroundColor = UIColor.clearColor
+        barTintColor = UIColor.clearColor
+        translucent = true
+        backgroundImage = UIImage()
+    }
+
+    internal val host: NativeSearchBarHost = NativeSearchBarHost(searchBar)
+
+    private val delegate = object : NSObject(), UISearchBarDelegateProtocol {
+        override fun searchBar(searchBar: UISearchBar, textDidChange: String) {
+            if (disposed || !enabled) return
+            recordEmittedQuery(textDidChange)
+            updateCancelVisibility(text = textDidChange, animated = true)
+            onQueryChange(textDidChange)
+        }
+
+        override fun searchBarTextDidBeginEditing(searchBar: UISearchBar) {
+            if (disposed) return
+            isEditing = true
+            updateCancelVisibility(text = searchBar.text ?: "", animated = true)
+        }
+
+        override fun searchBarTextDidEndEditing(searchBar: UISearchBar) {
+            if (disposed) return
+            isEditing = false
+            updateCancelVisibility(text = searchBar.text ?: "", animated = true)
+        }
+
+        override fun searchBarSearchButtonClicked(searchBar: UISearchBar) {
+            if (disposed || !enabled) return
+            val currentText = searchBar.text ?: ""
+            searchBar.resignFirstResponder()
+            onSearch(currentText)
+        }
+
+        override fun searchBarCancelButtonClicked(searchBar: UISearchBar) {
+            if (disposed || !enabled) return
+            isEditing = false
+            recordEmittedQuery("")
+            searchBar.text = ""
+            searchBar.setShowsCancelButton(false, animated = true)
+            searchBar.resignFirstResponder()
+            onQueryChange("")
+            onCancel?.invoke()
+        }
+    }
+
+    private fun recordEmittedQuery(value: String) {
+        if (pendingEmittedQueries.size >= 32) {
+            pendingEmittedQueries.removeFirst()
+        }
+        pendingEmittedQueries.addLast(value)
+    }
+
+    init {
+        searchBar.delegate = delegate
+    }
+
+    fun update(
+        query: String,
+        placeholder: String,
+        enabled: Boolean,
+        showCancelButton: Boolean,
+        isDark: Boolean,
+        layoutDirection: LayoutDirection,
+        testTag: String?,
+    ) {
+        if (disposed) return
+        this.enabled = enabled
+        this.showCancelButton = showCancelButton
+
+        val textField = searchBar.searchTextField
+        var externalQueryUpdated = false
+        if (query != lastAppliedComposeQuery) {
+            val matchedIndex = pendingEmittedQueries.indexOfLast { it == query }
+            if (matchedIndex >= 0) {
+                repeat(matchedIndex + 1) { pendingEmittedQueries.removeFirst() }
+                if (pendingEmittedQueries.isEmpty() && (searchBar.text ?: "") != query && textField.markedTextRange == null) {
+                    searchBar.text = query
+                    externalQueryUpdated = true
+                }
+                lastAppliedComposeQuery = query
+            } else if (textField.markedTextRange == null) {
+                pendingEmittedQueries.clear()
+                if ((searchBar.text ?: "") != query) {
+                    searchBar.text = query
+                    externalQueryUpdated = true
+                }
+                lastAppliedComposeQuery = query
+            }
+        } else if ((searchBar.text ?: "") == query && pendingEmittedQueries.lastOrNull() == query) {
+            pendingEmittedQueries.clear()
+        }
+        if (searchBar.placeholder != placeholder) {
+            searchBar.placeholder = placeholder
+        }
+        val effectiveTag = testTag?.takeIf { it.isNotBlank() }
+        if ((textField.valueForKey("accessibilityIdentifier") as? String) != effectiveTag) {
+            textField.setValue(effectiveTag, forKey = "accessibilityIdentifier")
+        }
+        val effectiveLabel = placeholder.takeIf { it.isNotEmpty() }
+        if (textField.accessibilityLabel != effectiveLabel) {
+            textField.accessibilityLabel = effectiveLabel
+        }
+
+        val enabledChanged = lastEnabled != enabled
+        val showCancelChanged = lastShowCancelButton != showCancelButton
+        if (enabledChanged) {
+            lastEnabled = enabled
+            searchBar.userInteractionEnabled = enabled
+            textField.enabled = enabled
+            searchBar.alpha = if (enabled) 1.0 else 0.45
+            if (!enabled) {
+                if (isEditing || textField.isFirstResponder()) {
+                    isEditing = false
+                    searchBar.resignFirstResponder()
+                }
+                searchBar.setShowsCancelButton(false, animated = false)
             }
         }
+        if (showCancelChanged) {
+            lastShowCancelButton = showCancelButton
+        }
+        if (enabled && (enabledChanged || showCancelChanged || externalQueryUpdated)) {
+            updateCancelVisibility(text = searchBar.text ?: "", animated = false)
+        }
+
+        if (lastIsDark != isDark) {
+            lastIsDark = isDark
+            val accent = if (isDark) Color(0xFF6AB2FF) else Color(0xFF0055D4)
+            searchBar.tintColor = accent.toUIColor()
+            searchBar.applyTheme(isDark)
+            host.applyTheme(isDark)
+        }
+        if (lastLayoutDirection != layoutDirection) {
+            lastLayoutDirection = layoutDirection
+            searchBar.applyLayoutDirection(layoutDirection)
+            textField.applyLayoutDirection(layoutDirection)
+            textField.textAlignment = if (layoutDirection == LayoutDirection.Rtl) {
+                NSTextAlignmentRight
+            } else {
+                NSTextAlignmentNatural
+            }
+        }
+    }
+
+    private fun updateCancelVisibility(text: String, animated: Boolean) {
+        val shouldShow = enabled && showCancelButton && (isEditing || text.isNotEmpty())
+        if (searchBar.showsCancelButton != shouldShow) {
+            searchBar.setShowsCancelButton(shouldShow, animated = animated)
+        }
+    }
+
+    fun dispose() {
+        if (disposed) return
+        disposed = true
+        isEditing = false
+        pendingEmittedQueries.clear()
+        host.onMeasuredHeight = null
+        searchBar.resignFirstResponder()
+        searchBar.delegate = null
+        onQueryChange = {}
+        onSearch = {}
+        onCancel = null
     }
 }

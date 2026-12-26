@@ -22,6 +22,7 @@ private const val imageProfile = "UIImageMemoryDiagnosticsTest.actualLibraryConv
 // UIKit-object and Skiko tests in the regular simctl-spawn test executable.
 private val ownedApplicationCases = listOf(
     "AdaptiveControlCustomizationMatrixTest",
+    "AdaptiveScaffoldBackdropTest",
     "AdaptiveSliderNativeMatrixTest",
     "AdaptiveToolbarFallbackNativeTest",
     "DampedDragLifecycleRegressionTest",
@@ -46,10 +47,12 @@ private val ownedApplicationCases = listOf(
     "NativeDateYearPolicyImportantTest",
     "NativeDropDownLifecycleTest",
     "NativeDropDownOutsideInputTest",
+    "NativeMenuButtonTest",
     "NativeModalLifecycleReplacementTest",
     "NativeModalOwnershipBatchTest",
     "NativeModalXcuiBatchTest",
     "NativePopoverAnchorTest",
+    "NativeSearchBarTest",
     "NativeSecureAlertInputTest",
     "NativeSheetCancellationRepeatTest",
     "NativeSheetLifecycleTest.cancellingAShowWaiterDoesNotReuseItsCompletionForHide",

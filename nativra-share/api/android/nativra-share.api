@@ -1,0 +1,311 @@
+public final class io/github/nativra/share/FilePreviewLauncher {
+	public static final field $stable I
+	public final fun cancel ()V
+	public final fun getCapabilities ()Lio/github/nativra/share/PreviewCapabilities;
+	public final fun launch (Lio/github/nativra/io/KmpFile;)V
+	public final fun launch (Lio/github/nativra/share/PreviewContent;)V
+}
+
+public final class io/github/nativra/share/FilePreviewLauncher_androidKt {
+	public static final fun rememberFilePreviewLauncher (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Lio/github/nativra/share/FilePreviewLauncher;
+}
+
+public final class io/github/nativra/share/PreviewCapabilities {
+	public static final field $stable I
+	public fun <init> (ZZZ)V
+	public synthetic fun <init> (ZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun copy (ZZZ)Lio/github/nativra/share/PreviewCapabilities;
+	public static synthetic fun copy$default (Lio/github/nativra/share/PreviewCapabilities;ZZZILjava/lang/Object;)Lio/github/nativra/share/PreviewCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getObservesDismissal ()Z
+	public final fun getRequiresUserGesture ()Z
+	public fun hashCode ()I
+	public final fun isAvailable ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/PreviewContent {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/nativra/io/KmpFile;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;)Lio/github/nativra/share/PreviewContent;
+	public static synthetic fun copy$default (Lio/github/nativra/share/PreviewContent;Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/share/PreviewContent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Lio/github/nativra/io/KmpFile;
+	public final fun getMimeType ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/share/PreviewResult {
+}
+
+public final class io/github/nativra/share/PreviewResult$Cancelled : io/github/nativra/share/PreviewResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/PreviewResult$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/PreviewResult$Dismissed : io/github/nativra/share/PreviewResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/PreviewResult$Dismissed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/PreviewResult$Error : io/github/nativra/share/PreviewResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Throwable;)Lio/github/nativra/share/PreviewResult$Error;
+	public static synthetic fun copy$default (Lio/github/nativra/share/PreviewResult$Error;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lio/github/nativra/share/PreviewResult$Error;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/PreviewResult$Opened : io/github/nativra/share/PreviewResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/PreviewResult$Opened;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/PreviewResult$Unsupported : io/github/nativra/share/PreviewResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/nativra/share/PreviewResult$Unsupported;
+	public static synthetic fun copy$default (Lio/github/nativra/share/PreviewResult$Unsupported;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/share/PreviewResult$Unsupported;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/share/ShareContent {
+}
+
+public final class io/github/nativra/share/ShareContent$File : io/github/nativra/share/ShareContent {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/nativra/io/KmpFile;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;)Lio/github/nativra/share/ShareContent$File;
+	public static synthetic fun copy$default (Lio/github/nativra/share/ShareContent$File;Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/share/ShareContent$File;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Lio/github/nativra/io/KmpFile;
+	public final fun getMimeType ()Ljava/lang/String;
+	public final fun getSubject ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareContent$Files : io/github/nativra/share/ShareContent {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;)Lio/github/nativra/share/ShareContent$Files;
+	public static synthetic fun copy$default (Lio/github/nativra/share/ShareContent$Files;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/share/ShareContent$Files;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getMimeType ()Ljava/lang/String;
+	public final fun getSubject ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareContent$Text : io/github/nativra/share/ShareContent {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/nativra/share/ShareContent$Text;
+	public static synthetic fun copy$default (Lio/github/nativra/share/ShareContent$Text;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/share/ShareContent$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSubject ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareContent$Url : io/github/nativra/share/ShareContent {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/nativra/share/ShareContent$Url;
+	public static synthetic fun copy$default (Lio/github/nativra/share/ShareContent$Url;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/share/ShareContent$Url;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSubject ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareFailureReason : java/lang/Enum {
+	public static final field Configuration Lio/github/nativra/share/ShareFailureReason;
+	public static final field InvalidContent Lio/github/nativra/share/ShareFailureReason;
+	public static final field Permission Lio/github/nativra/share/ShareFailureReason;
+	public static final field Platform Lio/github/nativra/share/ShareFailureReason;
+	public static final field TimedOut Lio/github/nativra/share/ShareFailureReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/share/ShareFailureReason;
+	public static fun values ()[Lio/github/nativra/share/ShareFailureReason;
+}
+
+public final class io/github/nativra/share/ShareLauncher {
+	public static final field $stable I
+	public fun <init> (Lkotlin/jvm/functions/Function1;)V
+	public final fun launch (Lio/github/nativra/share/ShareContent;)V
+}
+
+public final class io/github/nativra/share/ShareLauncher_androidKt {
+	public static final fun rememberShareLauncher (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Lio/github/nativra/share/ShareLauncher;
+	public static final fun rememberShareOutcomeLauncher (Lio/github/nativra/share/ShareOptions;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/share/ShareLauncher;
+}
+
+public final class io/github/nativra/share/ShareOptions {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;ZJ)V
+	public synthetic fun <init> (Ljava/lang/String;ZJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;ZJ)Lio/github/nativra/share/ShareOptions;
+	public static synthetic fun copy$default (Lio/github/nativra/share/ShareOptions;Ljava/lang/String;ZJILjava/lang/Object;)Lio/github/nativra/share/ShareOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllowClipboardFallback ()Z
+	public final fun getAndroidFileProviderAuthority ()Ljava/lang/String;
+	public final fun getDesktopTimeoutMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/share/ShareOutcome {
+}
+
+public final class io/github/nativra/share/ShareOutcome$Busy : io/github/nativra/share/ShareOutcome {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/ShareOutcome$Busy;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareOutcome$Completed : io/github/nativra/share/ShareOutcome {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/ShareOutcome$Completed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareOutcome$CopiedToClipboard : io/github/nativra/share/ShareOutcome {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/ShareOutcome$CopiedToClipboard;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareOutcome$Dismissed : io/github/nativra/share/ShareOutcome {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/ShareOutcome$Dismissed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareOutcome$Failed : io/github/nativra/share/ShareOutcome {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/share/ShareFailureReason;Ljava/lang/String;)V
+	public final fun component1 ()Lio/github/nativra/share/ShareFailureReason;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lio/github/nativra/share/ShareFailureReason;Ljava/lang/String;)Lio/github/nativra/share/ShareOutcome$Failed;
+	public static synthetic fun copy$default (Lio/github/nativra/share/ShareOutcome$Failed;Lio/github/nativra/share/ShareFailureReason;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/share/ShareOutcome$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getReason ()Lio/github/nativra/share/ShareFailureReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareOutcome$Presented : io/github/nativra/share/ShareOutcome {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/ShareOutcome$Presented;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareOutcome$Selected : io/github/nativra/share/ShareOutcome {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/ShareOutcome$Selected;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareOutcome$Unavailable : io/github/nativra/share/ShareOutcome {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/nativra/share/ShareOutcome$Unavailable;
+	public static synthetic fun copy$default (Lio/github/nativra/share/ShareOutcome$Unavailable;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/share/ShareOutcome$Unavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/share/ShareResult {
+}
+
+public final class io/github/nativra/share/ShareResult$Dismissed : io/github/nativra/share/ShareResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/ShareResult$Dismissed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareResult$Success : io/github/nativra/share/ShareResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/ShareResult$Success;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/share/ShareResult$Unavailable : io/github/nativra/share/ShareResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/share/ShareResult$Unavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

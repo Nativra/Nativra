@@ -1,0 +1,299 @@
+public final class io/github/nativra/picker/ComposeResource_androidKt {
+	public static final fun toAndroidBitmap ([B)Landroid/graphics/Bitmap;
+	public static final fun toImageBitmap ([B)Landroidx/compose/ui/graphics/ImageBitmap;
+}
+
+public final class io/github/nativra/picker/FilePickerException : java/lang/Exception {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public abstract class io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field AllContentType Ljava/lang/String;
+	public static final field AudioContentType Ljava/lang/String;
+	public static final field Companion Lio/github/nativra/picker/FilePickerFileType$Companion;
+	public static final field DocumentContentType Ljava/lang/String;
+	public static final field ExcelSpreadsheetContentType Ljava/lang/String;
+	public static final field ExcelSpreadsheetOpenXmlContentType Ljava/lang/String;
+	public static final field FolderContentType Ljava/lang/String;
+	public static final field ImageContentType Ljava/lang/String;
+	public static final field OpenDocumentPresentationContentType Ljava/lang/String;
+	public static final field OpenDocumentSpreadsheetContentType Ljava/lang/String;
+	public static final field OpenDocumentTextContentType Ljava/lang/String;
+	public static final field PdfContentType Ljava/lang/String;
+	public static final field PowerPointOpenXmlPresentationContentType Ljava/lang/String;
+	public static final field PowerPointPresentationContentType Ljava/lang/String;
+	public static final field TextContentType Ljava/lang/String;
+	public static final field VideoContentType Ljava/lang/String;
+	public static final field WordDocumentContentType Ljava/lang/String;
+	public static final field WordOpenXmlDocumentContentType Ljava/lang/String;
+	public synthetic fun <init> ([Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getValue ()[Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$All : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$All;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Audio : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Audio;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Companion {
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Custom : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lio/github/nativra/picker/FilePickerFileType$Custom;
+	public static synthetic fun copy$default (Lio/github/nativra/picker/FilePickerFileType$Custom;Ljava/util/List;ILjava/lang/Object;)Lio/github/nativra/picker/FilePickerFileType$Custom;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContentType ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Document : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Document;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Extension : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lio/github/nativra/picker/FilePickerFileType$Extension;
+	public static synthetic fun copy$default (Lio/github/nativra/picker/FilePickerFileType$Extension;Ljava/util/List;ILjava/lang/Object;)Lio/github/nativra/picker/FilePickerFileType$Extension;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExtensions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Folder : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Folder;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Image : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Image;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$ImageVideo : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$ImageVideo;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Pdf : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Pdf;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Presentation : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Presentation;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Spreadsheet : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Spreadsheet;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Text : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Video : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Video;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerFileType$Word : io/github/nativra/picker/FilePickerFileType {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerFileType$Word;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerLauncher {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/picker/FilePickerFileType;Lio/github/nativra/picker/FilePickerSelectionMode;Lkotlin/jvm/functions/Function0;)V
+	public final fun launch ()V
+}
+
+public final class io/github/nativra/picker/FilePickerLauncher_androidKt {
+	public static final fun rememberFilePickerLauncher (Lio/github/nativra/picker/FilePickerFileType;Lio/github/nativra/picker/FilePickerSelectionMode;Lio/github/nativra/picker/FilePickerSettings;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/picker/FilePickerLauncher;
+	public static final fun rememberFilePickerLauncher (Lio/github/nativra/picker/FilePickerFileType;Lio/github/nativra/picker/FilePickerSelectionMode;Lio/github/nativra/picker/FilePickerSettings;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/picker/FilePickerLauncher;
+}
+
+public abstract class io/github/nativra/picker/FilePickerSelectionMode {
+	public static final field $stable I
+}
+
+public class io/github/nativra/picker/FilePickerSelectionMode$Multiple : io/github/nativra/picker/FilePickerSelectionMode {
+	public static final field $stable I
+	public static final field Companion Lio/github/nativra/picker/FilePickerSelectionMode$Multiple$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getMaxItems ()Ljava/lang/Integer;
+}
+
+public final class io/github/nativra/picker/FilePickerSelectionMode$Multiple$Companion : io/github/nativra/picker/FilePickerSelectionMode$Multiple {
+}
+
+public final class io/github/nativra/picker/FilePickerSelectionMode$Single : io/github/nativra/picker/FilePickerSelectionMode {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FilePickerSelectionMode$Single;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/picker/FilePickerSettings {
+	public fun getImageRepresentationMode ()Lio/github/nativra/picker/ImageRepresentationMode;
+	public abstract fun getInitialDirectory ()Ljava/lang/String;
+	public abstract fun getTitle ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FilePickerSettings$DefaultImpls {
+	public static fun getImageRepresentationMode (Lio/github/nativra/picker/FilePickerSettings;)Lio/github/nativra/picker/ImageRepresentationMode;
+}
+
+public final class io/github/nativra/picker/FilePickerSettingsKt {
+	public static final fun FilePickerSettings (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Lio/github/nativra/picker/ImageRepresentationMode;)Lio/github/nativra/picker/FilePickerSettings;
+	public static final fun FilePickerSettings (Ljava/lang/String;Ljava/lang/String;Lio/github/nativra/picker/ImageRepresentationMode;)Lio/github/nativra/picker/FilePickerSettings;
+	public static synthetic fun FilePickerSettings$default (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Lio/github/nativra/picker/ImageRepresentationMode;ILjava/lang/Object;)Lio/github/nativra/picker/FilePickerSettings;
+	public static synthetic fun FilePickerSettings$default (Ljava/lang/String;Ljava/lang/String;Lio/github/nativra/picker/ImageRepresentationMode;ILjava/lang/Object;)Lio/github/nativra/picker/FilePickerSettings;
+	public static final fun defaultFilePickerSettings ()Lio/github/nativra/picker/FilePickerSettings;
+	public static final fun rememberFilePickerSettings (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Lio/github/nativra/picker/ImageRepresentationMode;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/picker/FilePickerSettings;
+	public static final fun rememberFilePickerSettings (Ljava/lang/String;Ljava/lang/String;Lio/github/nativra/picker/ImageRepresentationMode;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/picker/FilePickerSettings;
+}
+
+public final class io/github/nativra/picker/FileSaverCapability : java/lang/Enum {
+	public static final field DownloadOnly Lio/github/nativra/picker/FileSaverCapability;
+	public static final field SaveDestination Lio/github/nativra/picker/FileSaverCapability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/picker/FileSaverCapability;
+	public static fun values ()[Lio/github/nativra/picker/FileSaverCapability;
+}
+
+public abstract interface class io/github/nativra/picker/FileSaverEvent {
+}
+
+public final class io/github/nativra/picker/FileSaverEvent$Cancelled : io/github/nativra/picker/FileSaverEvent {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/picker/FileSaverEvent$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FileSaverEvent$DownloadStarted : io/github/nativra/picker/FileSaverEvent {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/nativra/picker/FileSaverEvent$DownloadStarted;
+	public static synthetic fun copy$default (Lio/github/nativra/picker/FileSaverEvent$DownloadStarted;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/picker/FileSaverEvent$DownloadStarted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFileName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FileSaverEvent$Failed : io/github/nativra/picker/FileSaverEvent {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/picker/FilePickerException;)V
+	public final fun component1 ()Lio/github/nativra/picker/FilePickerException;
+	public final fun copy (Lio/github/nativra/picker/FilePickerException;)Lio/github/nativra/picker/FileSaverEvent$Failed;
+	public static synthetic fun copy$default (Lio/github/nativra/picker/FileSaverEvent$Failed;Lio/github/nativra/picker/FilePickerException;ILjava/lang/Object;)Lio/github/nativra/picker/FileSaverEvent$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/github/nativra/picker/FilePickerException;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FileSaverEvent$Saved : io/github/nativra/picker/FileSaverEvent {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/io/KmpFile;)V
+	public final fun component1 ()Lio/github/nativra/io/KmpFile;
+	public final fun copy (Lio/github/nativra/io/KmpFile;)Lio/github/nativra/picker/FileSaverEvent$Saved;
+	public static synthetic fun copy$default (Lio/github/nativra/picker/FileSaverEvent$Saved;Lio/github/nativra/io/KmpFile;ILjava/lang/Object;)Lio/github/nativra/picker/FileSaverEvent$Saved;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Lio/github/nativra/io/KmpFile;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/picker/FileSaverEvent_androidKt {
+	public static final fun fileSaverCapability ()Lio/github/nativra/picker/FileSaverCapability;
+	public static final fun rememberFileSaverEventLauncher (Lio/github/nativra/picker/FilePickerSettings;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/picker/FileSaverLauncher;
+}
+
+public final class io/github/nativra/picker/FileSaverLauncher {
+	public static final field $stable I
+	public fun <init> (Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;)V
+	public final fun launch (Landroid/net/Uri;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun launch (Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun launch (Ljava/io/File;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun launch ([BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun launch$default (Lio/github/nativra/picker/FileSaverLauncher;Landroid/net/Uri;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public static synthetic fun launch$default (Lio/github/nativra/picker/FileSaverLauncher;Lio/github/nativra/io/KmpFile;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public static synthetic fun launch$default (Lio/github/nativra/picker/FileSaverLauncher;Ljava/io/File;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public static synthetic fun launch$default (Lio/github/nativra/picker/FileSaverLauncher;[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class io/github/nativra/picker/FileSaverLauncher_androidKt {
+	public static final fun rememberFileSaverLauncher (Lio/github/nativra/picker/FilePickerSettings;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/picker/FileSaverLauncher;
+	public static final fun rememberFileSaverLauncher (Lio/github/nativra/picker/FilePickerSettings;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/picker/FileSaverLauncher;
+}
+
+public final class io/github/nativra/picker/ImageRepresentationMode : java/lang/Enum {
+	public static final field Compatible Lio/github/nativra/picker/ImageRepresentationMode;
+	public static final field Current Lio/github/nativra/picker/ImageRepresentationMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/picker/ImageRepresentationMode;
+	public static fun values ()[Lio/github/nativra/picker/ImageRepresentationMode;
+}
+

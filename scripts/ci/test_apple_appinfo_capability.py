@@ -233,10 +233,12 @@ class AppinfoCapabilityTests(unittest.TestCase):
     def test_capability_workflow_is_fast_exact_guarded_read_only_without_build_setup(self):
         text=(ROOT/'.github/workflows/gradle.yml').read_text()
         job=text.split('\n  apple-appinfo-capability:\n',1)[1].split('\n  sample-platforms:\n',1)[0]
-        for token in ("inputs.profile == 'ios-appinfo-capability'",'needs: tooling','runs-on: macos-26','timeout-minutes: 5',
+        for token in ("inputs.profile == 'ios-appinfo-capability'",'needs: tooling','runs-on: ubuntu-24.04','timeout-minutes: 5',
+                      'ios-linux/darwinkit',
                       "github.ref == 'refs/heads/development/preview-hardening'",'persist-credentials: false',
                       'python3 -B scripts/ci/apple_appinfo_capability.py','build/ci-verification/apple-appinfo-capability/receipt.json'):
             self.assertIn(token,job)
+        self.assertNotIn('runs-on: macos-',job)
         for token in ('permissions:','setup-java','setup-android','rustup','library_tests.py','gradlew','simctl boot','listapps',
                       'xctrace','uses: actions/cache','*.log','private/','release','deploy'):
             self.assertNotIn(token,job)

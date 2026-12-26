@@ -1,0 +1,10 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-permissions-microphone>
+final val io.github.nativra.permissions/RecordAudio // io.github.nativra.permissions/RecordAudio|@io.github.nativra.permissions.Permission.Companion{}RecordAudio[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-RecordAudio>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/RecordAudio.<get-RecordAudio>|<get-RecordAudio>@io.github.nativra.permissions.Permission.Companion(){}[0]

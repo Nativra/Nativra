@@ -235,7 +235,7 @@ internal fun UIKitUIBarButtonItem.toUIBarButtonItem(
     density: Float,
     layoutDirection: LayoutDirection = LayoutDirection.Ltr,
 ): UIBarButtonItem = createUIBarButtonItem(actionHandler, density, layoutDirection).also { item ->
-    accessibilityLabel?.let { item.setAccessibilityLabel(it) }
+    (accessibilityLabel ?: title)?.takeIf { it.isNotEmpty() }?.let { item.setAccessibilityLabel(it) }
 }
 
 @OptIn(ExperimentalForeignApi::class)

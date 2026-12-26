@@ -3,6 +3,7 @@ package io.github.nativra.permissions.helper
 import io.github.nativra.permissions.ExperimentalPermissionsApi
 import io.github.nativra.permissions.PermissionAccess
 import io.github.nativra.permissions.PermissionRequestOutcome
+import io.github.nativra.permissions.shouldShowRationale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -125,7 +126,7 @@ class WifiPermissionHelperTest {
             assertEquals(PermissionAccess.Unknown, it.details.access)
         }
 
-        // Disposing the last active waiter mid-probe stops the underlying NSNetService immediately.
+        // Disposing the last active waiter mid-probe stops the underlying Network.framework probe immediately.
         wifiAccess.launchPermissionRequest { error("Disposed waiter must not receive callback") }
         assertEquals(3, probes)
         wifiAccess.dispose()
@@ -133,5 +134,90 @@ class WifiPermissionHelperTest {
         wifiNearby.dispose()
         assertEquals(3, stops)
         assertFalse(owner.hasActiveProbe)
+    }
+
+    @Test
+    fun policyDeniedOutcomePropagatesAcrossAliasesStopsProbeAndResetsOnRefresh() {
+        var stops = 0
+        lateinit var complete: (PermissionRequestOutcome) -> Unit
+        val owner = LocalNetworkProbeOwner(
+            createProbe = {
+                object : LocalNetworkProbe {
+                    override fun start(onResult: (PermissionRequestOutcome) -> Unit) { complete = onResult }
+                    override fun stop() { stops++ }
+                }
+            },
+            isConfigured = { true },
+            isActive = { true },
+            scheduleTimeout = { {} },
+            dispatch = { it() },
+        )
+        val wifiAccess = WifiPermissionHelper(dispatch = { it() }, probeOwner = owner)
+        val wifiNearby = WifiPermissionHelper(dispatch = { it() }, probeOwner = owner)
+        val results = mutableListOf<Boolean>()
+
+        wifiAccess.launchPermissionRequest { results += it }
+        wifiNearby.launchPermissionRequest { results += it }
+        complete(PermissionRequestOutcome.Denied)
+
+        assertEquals(listOf(false, false), results)
+        assertEquals(1, stops)
+        wifiAccess.getPermissionSnapshot { snapshot ->
+            assertTrue(snapshot.status.shouldShowRationale)
+            assertEquals(PermissionAccess.None, snapshot.details.access)
+            assertEquals(PermissionRequestOutcome.Denied, snapshot.details.lastRequest)
+        }
+        wifiNearby.getPermissionSnapshot { snapshot ->
+            assertEquals(PermissionAccess.None, snapshot.details.access)
+            assertEquals(PermissionRequestOutcome.Denied, snapshot.details.lastRequest)
+        }
+
+        // Resume/refresh invalidates the cached probe outcome without restarting a probe,
+        // and propagates invalidation to sibling aliases without requiring their own onRefresh().
+        wifiAccess.onRefresh()
+        wifiAccess.getPermissionSnapshot { snapshot ->
+            assertEquals(PermissionAccess.Unknown, snapshot.details.access)
+            assertNull(snapshot.details.lastRequest)
+        }
+        wifiNearby.getPermissionSnapshot { snapshot ->
+            assertEquals(PermissionAccess.Unknown, snapshot.details.access)
+            assertNull(snapshot.details.lastRequest)
+        }
+        wifiAccess.dispose()
+        wifiNearby.dispose()
+    }
+
+    @Test
+    fun createProbeFailureDoesNotDeadlockSubsequentLocalNetworkRequests() {
+        var attempts = 0
+        lateinit var complete: (PermissionRequestOutcome) -> Unit
+        val owner = LocalNetworkProbeOwner(
+            createProbe = {
+                attempts++
+                if (attempts == 1) error("transient probe init failure")
+                object : LocalNetworkProbe {
+                    override fun start(onResult: (PermissionRequestOutcome) -> Unit) { complete = onResult }
+                    override fun stop() = Unit
+                }
+            },
+            isConfigured = { true },
+            isActive = { true },
+            scheduleTimeout = { {} },
+            dispatch = { it() },
+        )
+        val helper = WifiPermissionHelper(dispatch = { it() }, probeOwner = owner)
+        try {
+            kotlin.test.assertFailsWith<IllegalStateException> {
+                helper.launchPermissionRequest { error("first attempt should throw") }
+            }
+            assertFalse(owner.hasActiveProbe)
+
+            val results = mutableListOf<Boolean>()
+            helper.launchPermissionRequest { results += it }
+            complete(PermissionRequestOutcome.Granted)
+            assertEquals(listOf(true), results)
+        } finally {
+            helper.dispose()
+        }
     }
 }

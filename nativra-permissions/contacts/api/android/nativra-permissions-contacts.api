@@ -1,0 +1,97 @@
+public final class io/github/nativra/permissions/ContactPermissionsKt {
+	public static final fun getReadContacts (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getWriteContacts (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+
+public final class io/github/nativra/permissions/ContactPickerCapabilities {
+	public static final field $stable I
+	public fun <init> (ZZ)V
+	public synthetic fun <init> (ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun copy (ZZ)Lio/github/nativra/permissions/ContactPickerCapabilities;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/ContactPickerCapabilities;ZZILjava/lang/Object;)Lio/github/nativra/permissions/ContactPickerCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBrowserContactPickerAvailable ()Z
+	public final fun getCanPickContact ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/permissions/ContactPickerLauncher {
+	public abstract fun getCapabilities ()Lio/github/nativra/permissions/ContactPickerCapabilities;
+	public abstract fun launch ()V
+}
+
+public abstract interface class io/github/nativra/permissions/ContactPickerResult {
+}
+
+public final class io/github/nativra/permissions/ContactPickerResult$Cancelled : io/github/nativra/permissions/ContactPickerResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/permissions/ContactPickerResult$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/ContactPickerResult$Error : io/github/nativra/permissions/ContactPickerResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Throwable;)Lio/github/nativra/permissions/ContactPickerResult$Error;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/ContactPickerResult$Error;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lio/github/nativra/permissions/ContactPickerResult$Error;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/ContactPickerResult$Success : io/github/nativra/permissions/ContactPickerResult {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/permissions/PickedContact;)V
+	public final fun component1 ()Lio/github/nativra/permissions/PickedContact;
+	public final fun copy (Lio/github/nativra/permissions/PickedContact;)Lio/github/nativra/permissions/ContactPickerResult$Success;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/ContactPickerResult$Success;Lio/github/nativra/permissions/PickedContact;ILjava/lang/Object;)Lio/github/nativra/permissions/ContactPickerResult$Success;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContact ()Lio/github/nativra/permissions/PickedContact;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/ContactPickerResult$Unsupported : io/github/nativra/permissions/ContactPickerResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/nativra/permissions/ContactPickerResult$Unsupported;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/ContactPickerResult$Unsupported;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/permissions/ContactPickerResult$Unsupported;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/ContactPicker_androidKt {
+	public static final fun rememberContactPickerLauncher (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Lio/github/nativra/permissions/ContactPickerLauncher;
+}
+
+public final class io/github/nativra/permissions/PickedContact {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lio/github/nativra/permissions/PickedContact;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/PickedContact;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/nativra/permissions/PickedContact;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getEmails ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getPhoneNumbers ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

@@ -7,6 +7,7 @@ from contextlib import ExitStack, redirect_stdout
 import copy
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -180,15 +181,29 @@ class NativeLockReproducibilityTest(unittest.TestCase):
         text = (controller.ROOT / ".github/workflows/build-native-libs.yml").read_text()
         block = text.split("\n  native-lock-reproducibility:\n", 1)[1].split("\n  picker-jni-macos-domain:", 1)[0]
         for platform, runner in (("linux-x64", "ubuntu-24.04"), ("linux-arm64", "ubuntu-24.04-arm"),
-                                 ("macos-arm64", "macos-26"), ("macos-x64", "macos-26-intel"),
+                                 ("macos-arm64", "ubuntu-24.04"), ("macos-x64", "ubuntu-24.04"),
                                  ("windows-x64", "windows-2025")):
             self.assertIn("platform: " + platform, block); self.assertIn("runner: " + runner, block)
+        self.assertNotIn("runner: macos-", block)
         for required in ("max-parallel: 2", "persist-credentials: false", "toolchain: '1.98.0'",
-                         "native_lock_reproducibility.py", "*.json", "needs: native-lock-tooling"):
+                         "native_lock_reproducibility.py", "--allow-darwinkit-cross", "*.json", "needs: native-lock-tooling"):
             self.assertIn(required, block)
         for forbidden in ("actions/cache", "setup-gradle", "setup-java", "cargo test", "gradlew", "packages: write", ".private.log"):
             self.assertNotIn(forbidden, block)
         self.assertIn("contents: read", text)
+
+    def test_darwinkit_cross_environment_accepts_apple_linker_and_rejects_non_macos(self):
+        with patch.dict(
+            os.environ,
+            {"CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER": "/mnt/darwinkit/ld"},
+            clear=False,
+        ):
+            env = controller.native._build_environment(allow_darwinkit_cross=True, target_platform="macos-arm64")
+            self.assertEqual("/mnt/darwinkit/ld", env["CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER"])
+            with self.assertRaises(ValueError):
+                controller.native._build_environment(allow_darwinkit_cross=True, target_platform="linux-x64")
+            with self.assertRaises(ValueError):
+                controller.native._build_environment(allow_darwinkit_cross=False, target_platform="macos-arm64")
 
 
 if __name__ == "__main__":

@@ -8,9 +8,13 @@ import io.github.nativra.permissions.*
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.cValue
 import platform.CoreBluetooth.*
+import platform.Foundation.NSBundle
 import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSTimer
 import platform.darwin.NSObject
+
+internal fun bluetoothUsageDescriptionConfigured(bundle: NSBundle = NSBundle.mainBundle): Boolean =
+    hasUsageDescription("NSBluetoothAlwaysUsageDescription", bundle = bundle)
 
 @OptIn(ExperimentalForeignApi::class)
 private fun bluetoothAuthorization(): BluetoothAuthorization {
@@ -29,39 +33,62 @@ private fun bluetoothAuthorization(): BluetoothAuthorization {
     }
 }
 
-internal class BluetoothPermissionHelper : PermissionSnapshotHelper, PermissionLifecycleHelper {
+internal class BluetoothPermissionHelper(
+    private val authorization: () -> BluetoothAuthorization = ::bluetoothAuthorization,
+    private val createProbe: () -> BluetoothProbe = { AppleBluetoothProbe(authorization = authorization) },
+    private val schedule: (Double, Boolean, () -> Unit) -> (() -> Unit) = { seconds, repeats, action ->
+        val timer = NSTimer.scheduledTimerWithTimeInterval(seconds, repeats) { action() }
+        val cancel: () -> Unit = { timer.invalidate() }
+        cancel
+    },
+    private val isConfigured: () -> Boolean = ::bluetoothUsageDescriptionConfigured,
+    private val dispatch: (() -> Unit) -> Unit = ::runOnPermissionMainThread,
+) : PermissionSnapshotHelper, PermissionLifecycleHelper {
     private var current: BluetoothRequest? = null
     private var outcome: PermissionRequestOutcome? = null
     private var disposed = false
 
-    override fun getPermissionSnapshot(onResult: (PermissionSnapshot) -> Unit) =
-        onResult(bluetoothSnapshot(bluetoothAuthorization(), outcome))
-
-    override fun launchPermissionRequest(onPermissionResult: (Boolean) -> Unit) {
-        if (disposed) return
-        if (current != null) { onPermissionResult(false); return }
-        outcome = null
-        handleLaunchPermissionRequest(onPermissionResult) {
-            val request = BluetoothRequest(AppleBluetoothProbe(), ::bluetoothAuthorization, schedule = { seconds, repeats, action ->
-                val timer = NSTimer.scheduledTimerWithTimeInterval(seconds, repeats) { action() }
-                val cancel: () -> Unit = { timer.invalidate() }
-                cancel
-            }) { completed, result ->
-                if (current === completed && !disposed) {
-                    current = null
-                    outcome = result
-                    onPermissionResult(result == PermissionRequestOutcome.Granted)
-                }
-            }
-            current = request
-            request.start()
+    override fun getPermissionSnapshot(onResult: (PermissionSnapshot) -> Unit) {
+        dispatch {
+            if (disposed) return@dispatch
+            onResult(bluetoothSnapshot(authorization(), outcome).withOutcome(outcome))
         }
     }
+
+    override fun launchPermissionRequest(onPermissionResult: (Boolean) -> Unit) {
+        dispatch {
+            if (disposed) return@dispatch
+            if (current != null) { onPermissionResult(false); return@dispatch }
+            outcome = null
+            handleLaunchPermissionRequest(onPermissionResult) {
+                if (disposed || current != null) return@handleLaunchPermissionRequest
+                if (!isConfigured()) {
+                    outcome = PermissionRequestOutcome.ConfigurationError
+                    onPermissionResult(false)
+                    return@handleLaunchPermissionRequest
+                }
+                val request = BluetoothRequest(createProbe(), authorization, schedule = schedule) { completed, result ->
+                    dispatch {
+                        if (current === completed && !disposed) {
+                            current = null
+                            outcome = result
+                            onPermissionResult(result == PermissionRequestOutcome.Granted)
+                        }
+                    }
+                }
+                current = request
+                request.start()
+            }
+        }
+    }
+
     override fun dispose() {
-        disposed = true
-        val request = current
-        current = null
-        request?.cancel()
+        dispatch {
+            disposed = true
+            val request = current
+            current = null
+            request?.cancel()
+        }
     }
 }
 

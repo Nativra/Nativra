@@ -23,6 +23,20 @@ allprojects {
         maxParallelForks = 1
         maxHeapSize = "1024m"
         jvmArgs("-Xcheck:jni")
+        if (providers.gradleProperty("nativraExcludeLinuxPortalTests").orNull == "true" && path == ":nativra-file-picker:desktopTest") {
+            filter {
+                excludeTestsMatching("*NativeLinuxPortalFunctionalityTest*")
+                excludeTestsMatching("*NativePickerComposeLifetimeTest*")
+            }
+        }
+        if (providers.gradleProperty("nativraBuild006LinuxHeadless").orNull == "true" && path == ":nativra-webview:desktopTest") {
+            filter {
+                // Headless ubuntu-24.04 stock OpenJFX lacks an ALSA audio sink for GStreamer media
+                // playback and omits the adopted OpenJFX pre-header socket cancel patch.
+                excludeTestsMatching("*DesktopWebViewLifetimeTest.disposingARealWindowClosesItsSlowConnectionAndStopsTheLiveMediaDocument*")
+                excludeTestsMatching("*DesktopWebViewStopRedirectAcceptanceTest.publicStopCancelsOneHeldNativeRequestBeforeAnyResponseAndRecoversOnTheSameOwner*")
+            }
+        }
     }
     tasks.matching { it.name == "connectedAndroidDeviceTest" }.configureEach {
         // AGP9.4.0's inspected DeviceProviderInstrumentTestTask is NOT an

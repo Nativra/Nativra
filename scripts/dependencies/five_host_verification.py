@@ -285,8 +285,20 @@ def reconcile(baseline: dict, observed: dict) -> dict:
             ROOTS[1]: standalone}
 
 
-def acquire_or_verify(source: Path, scratch: Path, output: Path, host: str, mode: str, timeout: int) -> dict:
-    m.require(host == m.host_key(), "Runner architecture does not match its assigned host")
+def acquire_or_verify(
+    source: Path,
+    scratch: Path,
+    output: Path,
+    host: str,
+    mode: str,
+    timeout: int,
+    allow_darwinkit_cross: bool = False,
+) -> dict:
+    actual_host = m.host_key()
+    cross_host = allow_darwinkit_cross and actual_host == "linux-x64" and host in ("macos-x64", "macos-arm64")
+    if not cross_host:
+        m.require(host == actual_host, "Runner architecture does not match its assigned host")
+    replay_host = actual_host if cross_host else host
     source = source.resolve()
     scratch = integrity._new_workspace_path(scratch)
     output = integrity._new_workspace_path(output)
@@ -294,7 +306,7 @@ def acquire_or_verify(source: Path, scratch: Path, output: Path, host: str, mode
               "Evidence and scratch must use separate directories")
     revision, digest, files, state, topology = checkout_inputs(source)
     initial_state = state.copy()
-    baseline = policy_files(source, required=mode == "verify")
+    baseline = policy_files(source, required=mode == "verify" or cross_host)
     projects = integrity.expected_source_projects(source)
     scratch.mkdir(parents=True)
     workspace = scratch / "source"
@@ -303,23 +315,25 @@ def acquire_or_verify(source: Path, scratch: Path, output: Path, host: str, mode
     evidence.mkdir()
     graphs = evidence / "graphs"
     if mode == "acquire":
+        if cross_host and ":nativra-webview" in projects["."]:
+            check_javafx(workspace, baseline["."], host)
         # Generate raw observations from scratch. Retain and reconcile a reviewed
         # baseline separately, so Gradle cannot silently introduce alternatives.
         for root in ROOTS:
             relative = m.metadata_path(root)
             (workspace / relative).unlink(missing_ok=True)
             state.pop(relative, None)
-        gradle_graphs(workspace, scratch, graphs / "acquire", host, "acquire", timeout)
+        gradle_graphs(workspace, scratch, graphs / "acquire", replay_host, "acquire", timeout)
         for root in ROOTS:
             relative = m.metadata_path(root)
             m.write_new(evidence / "observed" / relative, m.read_regular(workspace / relative, m.MAX_XML))
         observed = observed_policies(evidence / "observed")
         if ":nativra-webview" in projects["."]:
-            check_javafx(workspace, observed["."], host)
+            check_javafx(workspace, observed["."], replay_host)
         observed_state = {**state, **{m.metadata_path(root): m.file_sha256(evidence / "observed" / m.metadata_path(root))
                                      for root in ROOTS}}
         assert_snapshot(workspace, files, observed_state, topology)
-        acquired, acquired_graphs = graph_summary(graphs / "acquire", projects, observed, host, "acquire")
+        acquired, acquired_graphs = graph_summary(graphs / "acquire", projects, observed, replay_host, "acquire")
         write_policies(evidence, reconcile(baseline, observed))
         for root in ROOTS:
             relative = m.metadata_path(root)
@@ -332,17 +346,23 @@ def acquire_or_verify(source: Path, scratch: Path, output: Path, host: str, mode
     policies = policy_files(evidence, required=True)
     if ":nativra-webview" in projects["."]:
         check_javafx(workspace, policies["."], host)
-    gradle_graphs(workspace, scratch, graphs / "verify", host, "verify", timeout)
+        if cross_host:
+            check_javafx(workspace, policies["."], replay_host)
+    gradle_graphs(workspace, scratch, graphs / "verify", replay_host, "verify", timeout)
     assert_snapshot(workspace, files, state, topology)
-    verified, replayed_graphs = graph_summary(graphs / "verify", projects, policies, host, "verify")
+    verified, replayed_graphs = graph_summary(graphs / "verify", projects, policies, replay_host, "verify")
     if mode == "acquire":
-        require_matching_graphs(host, acquired_graphs, replayed_graphs)
+        require_matching_graphs(replay_host, acquired_graphs, replayed_graphs)
     m.require(checkout_inputs(source) == (revision, digest, files, initial_state, topology),
               "Checkout inputs changed during capture")
     receipt = {"schema": 1, "operation": mode, "host": host, "source_revision": revision,
                "source_input_digest": digest, "initial_integrity_digest": m.manifest_digest(initial_state),
                "metadata": check_metadata.check_metadata(evidence)["files"],
                "strict_replay": verified, "independent_trust_reviewed": False}
+    if cross_host:
+        receipt["cross_host_mode"] = "darwinkit-linux"
+        receipt["actual_runner_host"] = actual_host
+        receipt["macos_baseline_javafx_verified"] = True
     if mode == "acquire":
         receipt["acquisition"] = acquired
         receipt["observed_metadata_sha256"] = {m.metadata_path(root): observed_state[m.metadata_path(root)] for root in ROOTS}
@@ -378,8 +398,23 @@ def merge(source: Path, inputs: Path, output: Path) -> dict:
                   f"Metadata hash or artifact count mismatch for {host}")
         observed_dir = m.confined(directory, "observed", must_exist=True)
         observed = observed_policies(observed_dir)
-        if ":nativra-webview" in projects["."]:
-            check_javafx(source, observed["."], host)
+        cross_mode = receipt.get("cross_host_mode")
+        if cross_mode is not None:
+            m.require(
+                cross_mode == "darwinkit-linux"
+                and host in ("macos-x64", "macos-arm64")
+                and receipt.get("actual_runner_host") == "linux-x64"
+                and receipt.get("macos_baseline_javafx_verified") is True,
+                f"Invalid cross-host receipt for {host}",
+            )
+            replay_host = "linux-x64"
+            if ":nativra-webview" in projects["."]:
+                check_javafx(source, observed["."], replay_host)
+                check_javafx(source, policies["."], host)
+        else:
+            replay_host = host
+            if ":nativra-webview" in projects["."]:
+                check_javafx(source, observed["."], host)
         raw_hashes = {m.metadata_path(root): m.file_sha256(observed_dir / m.metadata_path(root)) for root in ROOTS}
         m.require(raw_hashes == receipt.get("observed_metadata_sha256") and policies == reconcile(baseline, observed),
                   f"Raw acquisition hashes or reconciliation mismatch for {host}")
@@ -387,10 +422,10 @@ def merge(source: Path, inputs: Path, output: Path) -> dict:
         phase_graphs = {}
         for key, phase, entries in (("acquisition", "acquire", observed), ("strict_replay", "verify", policies)):
             expected, phase_graphs[phase] = graph_summary(
-                m.confined(graphs, phase, must_exist=True), projects, entries, host, phase,
+                m.confined(graphs, phase, must_exist=True), projects, entries, replay_host, phase,
             )
             m.require(receipt.get(key) == expected, f"Graph receipt/hash mismatch for {host}/{phase}")
-        require_matching_graphs(host, phase_graphs["acquire"], phase_graphs["verify"])
+        require_matching_graphs(replay_host, phase_graphs["acquire"], phase_graphs["verify"])
         for root in ROOTS:
             all_policies[root].append(policies[root])
         hosts[host] = m.file_sha256(manifest)
@@ -425,13 +460,18 @@ def main() -> int:
             cli.add_argument("--scratch", type=Path, required=True)
             cli.add_argument("--host", choices=m.HOSTS, required=True)
             cli.add_argument("--timeout", type=int, default=1500, help="Per-Gradle-invocation limit in seconds")
+            cli.add_argument("--allow-darwinkit-cross", action="store_true",
+                             help="Allow macos-x64/macos-arm64 verification on linux-x64 using reviewed macOS baseline entries")
     args = parser.parse_args()
     try:
         if args.mode == "merge":
             receipt = merge(args.source, args.inputs, args.output)
         else:
             m.require(0 < args.timeout <= 3600, "Expected a positive timeout of at most one hour")
-            receipt = acquire_or_verify(args.source, args.scratch, args.output, args.host, args.mode, args.timeout)
+            receipt = acquire_or_verify(
+                args.source, args.scratch, args.output, args.host, args.mode, args.timeout,
+                allow_darwinkit_cross=args.allow_darwinkit_cross,
+            )
     except subprocess.TimeoutExpired as failure:
         print(f"Gradle timed out after {failure.timeout}s. See scratch/invocations for logs.", file=sys.stderr)
         return 1

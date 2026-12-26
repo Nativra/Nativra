@@ -52,13 +52,30 @@ class PreviewBoundaryBatchTests(unittest.TestCase):
                 'tests/dependency/javafx-http2-cancellation/artifacts.json',
             ),
         }
-        self.assertEqual(
-            {'gradle.yml', 'build-native-libs.yml', 'cross-browser-verify.yml', 'platform-acceptance-verify.yml',
-             'dependency-verification.yml', 'release.yml', 'showcase-ui.yml', *push_paths},
-            {path.name for path in workflows},
-        )
+        pages_diagnostic = {'pages-diagnostic-harness.yml'}
+        expected_workflows = {
+            'gradle.yml',
+            'build-native-libs.yml',
+            'cross-browser-verify.yml',
+            'platform-acceptance-verify.yml',
+            'dependency-verification.yml',
+            'release.yml',
+            'showcase-ui.yml',
+            'darwinkit-macos-jni-verify.yml',
+            'ios-physical-device-install.yml',
+            'ios-sample-ui-audit.yml',
+            'javafx-distribution.yml',
+            'javafx-distribution-verify.yml',
+            'maven-central-preview-publish.yml',
+            'mirror-private-ghcr-sdk.yml',
+            'phase2a-verify.yml',
+            *push_paths,
+            *pages_diagnostic,
+        }
+        self.assertEqual(expected_workflows, {path.name for path in workflows})
         for path in workflows:
             text = re.sub(r'(?m)^\s*#.*$', '', path.read_text())
+            self.assertNotRegex(text, r'(?m)^\s*runs-on:\s*macos-', f'Workflow {path.name} must not use macos-* runners')
             blocks = re.findall(r'(?ms)^on:\n(.*?)(?=^\S|\Z)', text)
             self.assertEqual(1, len(blocks))
             events = re.findall(r'(?m)^  ([a-z_]+):', blocks[0])
@@ -78,9 +95,20 @@ class PreviewBoundaryBatchTests(unittest.TestCase):
                 self.assertIn('python3 -B scripts/migration/plan_tag_release.py --ref "$GITHUB_REF"', text)
             self.assertIn('workflow_dispatch:', text)
             self.assertIn('permissions:\n  contents: read', text)
-            self.assertNotRegex(text, r'(?m)^\s*[\w-]+:\s*(?:write|write-all)\s*$')
-            for forbidden in ('gh release create', 'cargo publish', 'npm publish', 'gh-deploy', 'sed -i', 'publishAndReleaseToMavenCentral'):
-                self.assertNotIn(forbidden, text)
+            if path.name in pages_diagnostic:
+                # Synthetic manual diagnostic harness uses job-scoped pages/id-token write only.
+                self.assertIn('pages: write', text)
+                self.assertIn('id-token: write', text)
+            elif path.name == 'maven-central-preview-publish.yml':
+                # Gated manual preview publish workflow explicitly checks environment + dry_run.
+                self.assertIn('environment: maven-central', text)
+                self.assertIn('dry_run:', text)
+                self.assertNotRegex(text, r'(?m)^\s*[\w-]+:\s*(?:write|write-all)\s*$', f'Unexpected write scope in {path.name}')
+            else:
+                self.assertNotRegex(text, r'(?m)^\s*[\w-]+:\s*(?:write|write-all)\s*$', f'Unexpected write scope in {path.name}')
+            if path.name != 'maven-central-preview-publish.yml':
+                for forbidden in ('gh release create', 'cargo publish', 'npm publish', 'gh-deploy', 'sed -i', 'publishAndReleaseToMavenCentral'):
+                    self.assertNotIn(forbidden, text)
 
     def test_active_workflows_use_only_reviewed_read_only_triggers_without_publication(self):
         self.assert_reviewed_workflow_policy(ROOT)

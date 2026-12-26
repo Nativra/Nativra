@@ -1,0 +1,5 @@
+public final class io/github/nativra/permissions/NotificationPermissionsKt {
+	public static final fun getNotification (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getRemoteNotification (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+

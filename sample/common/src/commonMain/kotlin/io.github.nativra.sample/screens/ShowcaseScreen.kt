@@ -60,6 +60,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import io.github.nativra.sample.components.SampleBackNavigationIcon
+import io.github.nativra.sample.components.sampleIosBackItem
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -146,14 +149,7 @@ fun ShowcaseScreen(
             AdaptiveTopBar(
                 title = { Text("Component Showcase") },
                 scrollBehavior = scrollBehavior,
-                navigationIcon = {
-                    IconButton(onClick = navigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                        )
-                    }
-                },
+                navigationIcon = { SampleBackNavigationIcon(navigateBack) },
                 actions = {
                     AdaptiveIconButton(onClick = { showShareDialog = true }) {
                         Icon(Icons.Outlined.Share, contentDescription = "Share showcase")
@@ -179,12 +175,7 @@ fun ShowcaseScreen(
                     }
                 },
                 iosTitle = "Showcase",
-                iosLeadingItems = listOf(
-                    UIKitUIBarButtonItem(
-                        title = "Back",
-                        onClick = navigateBack,
-                    ),
-                ),
+                iosLeadingItems = listOf(sampleIosBackItem(navigateBack)),
                 iosTrailingItems = listOf(
                     UIKitUIBarButtonItem(
                         image = UIKitImage.SystemName(SFSymbol.squareAndArrowUp),
@@ -530,15 +521,16 @@ private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(10.dp))
+            val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
             Surface(
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                color = if (isDarkSurface) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary,
+                contentColor = if (isDarkSurface) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = "Banner action",
@@ -549,7 +541,7 @@ private fun ShowcaseControlsTab(paddingValues: PaddingValues) {
                         Icon(
                             Icons.Outlined.Share,
                             contentDescription = "Banner Share",
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = if (isDarkSurface) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimary,
                         )
                     }
                 }

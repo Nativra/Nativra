@@ -57,7 +57,15 @@ class CurrentIdentityTest(unittest.TestCase):
                              {module["new_artifact"] for module in identity["modules"]})
         self.assertTrue(all(m["new_artifact"].startswith("nativra-") and m["gradle_project"].startswith(":nativra-")
                             for m in identity["modules"]))
-        self.assertFalse(identity["binary_compatibility_verified"])
+        self.assertTrue(identity["binary_compatibility_verified"])
+        for module in identity["modules"]:
+            api_dir = ROOT / module["source_directory"] / "api"
+            artifact = module["new_artifact"]
+            with self.subTest(module=artifact):
+                self.assertTrue((api_dir / "android" / f"{artifact}.api").is_file())
+                self.assertTrue((api_dir / "desktop" / f"{artifact}.api").is_file())
+                self.assertTrue((api_dir / f"{artifact}.klib.api").is_file())
+        self.assertFalse((ROOT / "nativra-maps" / "api").exists())
         build = (ROOT / "build.gradle.kts").read_text()
         self.assertIn('gradleProperty("nativra.version")', build)
         self.assertIn('gradleProperty("nativra.allowPublishing")', build)

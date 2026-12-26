@@ -6,6 +6,7 @@ import io.github.nativra.permissions.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -337,7 +338,7 @@ class BackgroundLocationPermissionHelperTest {
             expire()
             val cancel: () -> Unit = { cancelledTimers++ }
             cancel
-        })
+        }, isConfigured = { true })
         val results = mutableListOf<Boolean>()
 
         helper.launchPermissionRequest { results.add(it) }
@@ -407,6 +408,7 @@ class BackgroundLocationPermissionHelperTest {
         val helper = BackgroundLocationPermissionHelper(
             createManager = { creations++; manager },
             dispatch = dispatcher::dispatch,
+            isConfigured = { true },
         )
         dispatcher.paused = true
         helper.launchPermissionRequest {}
@@ -557,7 +559,7 @@ class BackgroundLocationPermissionHelperTest {
             timers += it
             val cancel: () -> Unit = {}
             cancel
-        })
+        }, isConfigured = { true })
         val results = mutableListOf<Boolean>()
         try {
             helper.launchPermissionRequest { results += it }
@@ -569,6 +571,49 @@ class BackgroundLocationPermissionHelperTest {
             helper.launchPermissionRequest { results += it }
             timers.first()()
             assertEquals(listOf(false), results)
+            manager.emit(kCLAuthorizationStatusAuthorizedAlways)
+            assertEquals(listOf(false, true), results)
+        } finally {
+            helper.dispose()
+        }
+    }
+
+    @Test
+    fun missingAlwaysUsageDescriptionsFailClosedWithoutCallingCoreLocation() {
+        val manager = ControlledBackgroundLocationManager().apply {
+            status = kCLAuthorizationStatusAuthorizedWhenInUse
+        }
+        var configured = false
+        var timeoutScheduled = 0
+        val helper = BackgroundLocationPermissionHelper(
+            createManager = { manager },
+            dispatch = { it() },
+            scheduleTimeout = {
+                timeoutScheduled++
+                val cancel: () -> Unit = {}
+                cancel
+            },
+            isConfigured = { configured },
+        )
+        val results = mutableListOf<Boolean>()
+        try {
+            helper.getPermissionSnapshot { snapshot ->
+                assertEquals(PermissionRequestability.Requestable, snapshot.details.requestability)
+                assertNull(snapshot.details.lastRequest)
+            }
+            helper.launchPermissionRequest { results += it }
+            assertEquals(listOf(false), results)
+            assertEquals(0, manager.requests)
+            assertEquals(0, timeoutScheduled)
+            helper.getPermissionSnapshot { snapshot ->
+                assertEquals(PermissionRequestOutcome.ConfigurationError, snapshot.details.lastRequest)
+                assertEquals(PermissionRequestability.ConfigurationError, snapshot.details.requestability)
+                assertFalse(snapshot.status.shouldShowRationale)
+            }
+
+            configured = true
+            helper.launchPermissionRequest { results += it }
+            assertEquals(1, manager.requests)
             manager.emit(kCLAuthorizationStatusAuthorizedAlways)
             assertEquals(listOf(false, true), results)
         } finally {
@@ -589,7 +634,7 @@ private class BackgroundLocationFixture {
         timeouts += it
         val cancel: () -> Unit = { cancelledTimers++ }
         cancel
-    })
+    }, isConfigured = { true })
 }
 
 internal class ControlledBackgroundLocationManager : BackgroundLocationPermissionManager {

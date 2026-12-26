@@ -24,7 +24,7 @@
       "bridge": "io.github.nativra.share.platform.NativeShareBridge"
     }
   },
-  "binary_compatibility_verified": false,
+  "binary_compatibility_verified": true,
   "modules": [
     {
       "source_directory": "nativra-camera-picker",

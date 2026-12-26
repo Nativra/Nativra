@@ -28,8 +28,10 @@ suspend fun KmpFile.readByteArray(context: PlatformContext, maxBytes: Int): Byte
     currentCoroutineContext().ensureActive()
     val size = getSize(context)
     if (size != null && size > maxBytes) throw IOException("File exceeds the $maxBytes byte limit")
-    return source(context).readBounded(maxBytes)
+    return readBoundedBytes(context, maxBytes)
 }
+
+internal expect suspend fun KmpFile.readBoundedBytes(context: PlatformContext, maxBytes: Int): ByteArray
 
 /** Context-free version of [readByteArray] with an explicit in-memory size limit. */
 suspend fun KmpFile.readByteArray(maxBytes: Int): ByteArray = readByteArray(resolveContext(), maxBytes)

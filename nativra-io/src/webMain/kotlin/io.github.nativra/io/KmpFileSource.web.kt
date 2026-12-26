@@ -6,3 +6,6 @@ import kotlinx.io.RawSource
 
 actual suspend fun KmpFile.source(context: PlatformContext): RawSource =
     Buffer().apply { write(readFileAsBytes(file)) }
+
+internal actual suspend fun KmpFile.readBoundedBytes(context: PlatformContext, maxBytes: Int): ByteArray =
+    readBrowserFileBounded(file, maxBytes)

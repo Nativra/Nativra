@@ -3,12 +3,15 @@
 package io.github.nativra.permissions.helper
 
 import io.github.nativra.permissions.PermissionAccess
+import io.github.nativra.permissions.PermissionRequestOutcome
 import io.github.nativra.permissions.PermissionRequestability
 import io.github.nativra.permissions.PermissionSnapshot
 import io.github.nativra.permissions.PermissionStatus
+import io.github.nativra.permissions.shouldShowRationale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -378,7 +381,7 @@ class LocationPermissionHelperTest {
             expire()
             val cancel: () -> Unit = { cancelledTimers++ }
             cancel
-        })
+        }, isConfigured = { true })
         val results = mutableListOf<Boolean>()
 
         helper.launchPermissionRequest { results.add(it) }
@@ -448,6 +451,7 @@ class LocationPermissionHelperTest {
         val helper = LocationPermissionHelper(
             createManager = { creations++; manager },
             dispatch = dispatcher::dispatch,
+            isConfigured = { true },
         )
         dispatcher.paused = true
         helper.launchPermissionRequest {}
@@ -480,6 +484,69 @@ class LocationPermissionHelperTest {
         assertEquals(listOf(true), results)
         assertEquals(0, fixture.manager.requests)
     }
+
+    @Test
+    fun missingWhenInUseUsageDescriptionFailsClosedWithoutCallingCoreLocation() {
+        val manager = ControlledLocationManager()
+        var configured = false
+        var timeoutScheduled = 0
+        val helper = LocationPermissionHelper(
+            createManager = { manager },
+            dispatch = { it() },
+            scheduleTimeout = {
+                timeoutScheduled++
+                val cancel: () -> Unit = {}
+                cancel
+            },
+            isConfigured = { configured },
+        )
+        val results = mutableListOf<Boolean>()
+        try {
+            // Passive status read never requires Info.plist keys.
+            helper.getPermissionSnapshot { snapshot ->
+                assertEquals(PermissionRequestability.Requestable, snapshot.details.requestability)
+                assertNull(snapshot.details.lastRequest)
+            }
+            helper.launchPermissionRequest { results += it }
+            assertEquals(listOf(false), results)
+            assertEquals(0, manager.requests)
+            assertEquals(0, timeoutScheduled)
+            helper.getPermissionSnapshot { snapshot ->
+                assertEquals(PermissionRequestOutcome.ConfigurationError, snapshot.details.lastRequest)
+                assertEquals(PermissionRequestability.ConfigurationError, snapshot.details.requestability)
+                assertFalse(snapshot.status.shouldShowRationale)
+            }
+
+            // Re-evaluating dynamically once configured proceeds cleanly.
+            configured = true
+            helper.launchPermissionRequest { results += it }
+            assertEquals(1, manager.requests)
+            manager.emit(kCLAuthorizationStatusAuthorizedWhenInUse)
+            assertEquals(listOf(false, true), results)
+        } finally {
+            helper.dispose()
+        }
+    }
+
+    @Test
+    fun determinedStatusesShortCircuitEvenWhenUsageDescriptionIsMissing() {
+        val manager = ControlledLocationManager().apply {
+            status = kCLAuthorizationStatusAuthorizedWhenInUse
+        }
+        val helper = LocationPermissionHelper(
+            createManager = { manager },
+            dispatch = { it() },
+            isConfigured = { false },
+        )
+        val results = mutableListOf<Boolean>()
+        try {
+            helper.launchPermissionRequest { results += it }
+            assertEquals(listOf(true), results)
+            assertEquals(0, manager.requests)
+        } finally {
+            helper.dispose()
+        }
+    }
 }
 
 private val unknownLocationAuthorization =
@@ -488,7 +555,7 @@ private val unknownLocationAuthorization =
 private class LocationFixture {
     val manager = ControlledLocationManager()
     val dispatcher = ControlledLocationDispatcher()
-    val helper = LocationPermissionHelper({ manager }, dispatcher::dispatch)
+    val helper = LocationPermissionHelper({ manager }, dispatcher::dispatch, isConfigured = { true })
 }
 
 internal class ControlledLocationManager : LocationPermissionManager {

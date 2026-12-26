@@ -65,8 +65,8 @@ def workflow_matrix(profile):
     slots = (
         {'host': 'linux-x64', 'runner': 'ubuntu-24.04', 'arch': 'x64', 'python': 'python3'},
         {'host': 'linux-arm64', 'runner': 'ubuntu-24.04-arm', 'arch': 'arm64', 'python': 'python3'},
-        {'host': 'macos-arm64', 'runner': 'macos-26', 'arch': 'arm64', 'python': 'python3'},
-        {'host': 'macos-x64', 'runner': 'macos-26-intel', 'arch': 'x64', 'python': 'python3'},
+        {'host': 'macos-arm64', 'runner': 'ubuntu-24.04', 'arch': 'arm64', 'python': 'python3'},
+        {'host': 'macos-x64', 'runner': 'ubuntu-24.04', 'arch': 'x64', 'python': 'python3'},
         {'host': 'windows-x64', 'runner': 'windows-2025', 'arch': 'x64', 'python': 'python'},
     )
     if profile == 'consumer-webview':

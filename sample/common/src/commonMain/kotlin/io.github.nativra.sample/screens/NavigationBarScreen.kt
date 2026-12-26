@@ -40,6 +40,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import io.github.nativra.sample.components.SampleBackNavigationIcon
+import io.github.nativra.sample.components.sampleIosBackItem
 import io.github.nativra.ui.button.AdaptiveIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItem
@@ -207,8 +209,8 @@ private fun HomeTabContent(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 2.dp
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shadowElevation = 1.dp
             ) {
                 Column {
                     // First item
@@ -428,8 +430,8 @@ private fun FavoriteTabContent(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 2.dp
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shadowElevation = 1.dp
             ) {
                 Column {
                     // First favorite item
@@ -856,30 +858,13 @@ fun NavigationBarScreen(
         topBar = {
             AdaptiveTopBar(
                 scrollBehavior = scrollBehavior,
-                navigationIcon = {
-                    AdaptiveIconButton(
-                        onClick = { navigateBack() }
-                    ) {
-                        Icon(
-                            Icons.Filled.ArrowBackIosNew,
-                            contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                },
-                title = {},
+                navigationIcon = { SampleBackNavigationIcon(navigateBack) },
+                title = { Text(items[selectedIndex]) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
                 iosTitle = items[selectedIndex],
-                iosLeadingItems = listOf(
-                    UIKitUIBarButtonItem(
-                        title = "Back",
-                        image = UIKitImage.SystemName(SFSymbol.chevronLeft),
-                        onClick = { navigateBack() },
-                    ),
-                ),
+                iosLeadingItems = listOf(sampleIosBackItem(navigateBack)),
                 iosTrailingItems = listOf(
                     UIKitUIBarButtonItem(
                         image = UIKitImage.SystemName(SFSymbol.magnifyingglass),

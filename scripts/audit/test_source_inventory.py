@@ -65,7 +65,7 @@ val visible = "fun notCode()" + """class NotCode""" + 'x'
         files = {item["path"]: item for item in data["files"]}
         identity = json.loads((inventory.ROOT / "docs/migration/identity.json").read_text())
         original_picker, = (item["source_directory"] for item in identity["modules"]
-                            if item["new_artifact"] == "nativra-file-picker")
+                            if item["old_artifact"].endswith("-file-picker"))
         self.assertIsNone(files[f"{original_picker}/native/src/lib.rs"]["source_set"])
         xcode = [item for item in files.values() if item["path"].startswith("sample/ios/")]
         self.assertTrue(xcode)

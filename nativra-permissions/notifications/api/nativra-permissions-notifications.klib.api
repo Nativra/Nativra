@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-permissions-notifications>
+final val io.github.nativra.permissions/Notification // io.github.nativra.permissions/Notification|@io.github.nativra.permissions.Permission.Companion{}Notification[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-Notification>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/Notification.<get-Notification>|<get-Notification>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/RemoteNotification // io.github.nativra.permissions/RemoteNotification|@io.github.nativra.permissions.Permission.Companion{}RemoteNotification[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-RemoteNotification>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/RemoteNotification.<get-RemoteNotification>|<get-RemoteNotification>@io.github.nativra.permissions.Permission.Companion(){}[0]

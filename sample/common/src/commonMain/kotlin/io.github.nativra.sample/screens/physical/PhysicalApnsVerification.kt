@@ -85,7 +85,8 @@ private fun ApnsScenarioControls(session: VerificationSession, setStatus: (Strin
     if (mounted) key(ownerNumber) {
         BindPermissionOwner(session, listOf(Permission.RemoteNotification, Permission.Notification), ownerNumber, { states = it })
     }
-    val summary = if (!mounted) {
+    val summary = formatPhysicalPermissionSummary(states, mounted)
+    val rawSummary = if (!mounted) {
         "Owner disposed — no permission state mounted"
     } else {
         states.joinToString("\n") { "${it.permission.name}: ${it.status}; ${it.details}" }
@@ -105,7 +106,7 @@ private fun ApnsScenarioControls(session: VerificationSession, setStatus: (Strin
     }) { Text(if (mounted) "Dispose owner now" else "Remount owner") }
     ScenarioCards(session, enabled = currentPlatform.isIOS && mounted && states.size == 2 && session.variant != "Not applicable") { id ->
         when (id) {
-            "passive" -> session.event("passive-status", "$summary; NO request issued. registerForRemoteNotificationsCount=${ApnsDiagnostics.registrationCallCount}")
+            "passive" -> session.event("passive-status", "$rawSummary; NO request issued. registerForRemoteNotificationsCount=${ApnsDiagnostics.registrationCallCount}")
             "settings" -> states[0].openAppSettings()
             else -> {
                 val index = if (id == "local") 1 else 0

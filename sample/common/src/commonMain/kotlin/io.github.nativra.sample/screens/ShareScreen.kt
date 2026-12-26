@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -31,6 +30,7 @@ import io.github.nativra.sample.components.SampleScreenScaffold
 import io.github.nativra.share.ShareContent
 import io.github.nativra.share.ShareResult
 import io.github.nativra.share.rememberShareLauncher
+import io.github.nativra.ui.button.AdaptiveButton
 
 @OptIn(ExperimentalNativraApi::class)
 @Composable
@@ -95,7 +95,7 @@ fun ShareScreen(
                 Text(pickedFile?.let { "Picked: ${it.getName()}" } ?: "Pick a file")
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Button(
+            AdaptiveButton(
                 onClick = {
                     pickedFile?.let { file ->
                         shareLauncher.launch(
@@ -123,7 +123,7 @@ fun ShareScreen(
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Button(
+            AdaptiveButton(
                 onClick = {
                     if (pickedFiles.isNotEmpty()) {
                         shareLauncher.launch(
@@ -155,7 +155,7 @@ fun ShareScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Button(
+            AdaptiveButton(
                 onClick = {
                     lastResult = null
                     shareLauncher.launch(ShareContent.Text(text = text))
@@ -180,7 +180,7 @@ fun ShareScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Button(
+            AdaptiveButton(
                 onClick = {
                     shareLauncher.launch(ShareContent.Url(url = url))
                 },

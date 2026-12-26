@@ -1,0 +1,4 @@
+public final class io/github/nativra/permissions/CameraPermissionsKt {
+	public static final fun getCamera (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+

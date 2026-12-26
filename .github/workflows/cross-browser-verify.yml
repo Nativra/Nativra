@@ -41,6 +41,13 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/wrapper-validation@3f5f9adaf7d9fecd50b5935e54106014257a94e6
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
+      - name: Run :nativra-io JS and WasmJS browser unit tests (#196)
+        shell: bash
+        run: |
+          ./gradlew :nativra-io:jsBrowserTest :nativra-io:wasmJsBrowserTest --rerun-tasks \
+            --max-workers=1 --no-configuration-cache --no-daemon \
+            '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' \
+            -Pkotlin.compiler.execution.strategy=in-process
       - name: Build Showcase Web JS and WasmJS distributions
         if: inputs.include_samples
         shell: bash

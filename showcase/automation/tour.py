@@ -163,12 +163,13 @@ def click_text(ui, text: str):
 
 
 def _entry_node(ui, title):
-    """Resolve a Home card by its title segment, not by substring.
+    """Resolve a Home card by its exact comma-separated title segment.
 
     Home cards expose one concatenated label ("Adaptive Slider, Navigate, Sliders
-    with Liquid Glass…"), so a substring search for "Liquid Glass" matches the
-    Slider card first and opens the wrong screen. Match only the first
-    comma-separated segment of a card label.
+    with Liquid Glass…"), and Compose Multiplatform on iOS can emit merged card
+    children in reversed order ("Sliders with Liquid Glass…, Navigate, Adaptive
+    Slider"). Match only an exact comma-separated segment so a substring search
+    for "Liquid Glass" never matches the Adaptive Slider card.
     """
     try:
         nodes = ui.action("tree.snapshot")["result"].get("nodes", [])
@@ -178,8 +179,12 @@ def _entry_node(ui, title):
     for node in nodes:
         if not node.get("bounds") or node.get("visible") is False or node.get("occluded"):
             continue
-        titles = {(node.get(field) or "").split(",", 1)[0].strip()
-                  for field in ("label", "text", "name")}
+        titles = {
+            segment.strip()
+            for field in ("label", "text", "name")
+            for segment in (node.get(field) or "").split(",")
+            if segment.strip()
+        }
         if title not in titles:
             continue
         if node.get("role") == "button" or node.get("properties", {}).get("clickable"):
@@ -437,18 +442,33 @@ def _open_screen_once(ui, title: str, use_search: bool = True):
         node = _entry_node(ui, title)
         if node is not None:
             # Wait for scroll momentum to stop and keep the card clear of both the
-            # sticky Home search header (top < 230) and the bottom home-indicator area.
-            safe_top = 0 if use_search else 230
+            # sticky Home search/reset header (top < 296 on iOS with UISearchBar)
+            # and the bottom home-indicator area.
+            safe_top = 0 if use_search else 296
             for _ in range(4):
                 bounds = node.get("bounds") or {}
                 top = bounds.get("y", 0)
                 bottom = top + bounds.get("height", 0)
                 if top < safe_top:
-                    scroll_list(ui, -20)
-                    time.sleep(0.45)
+                    if use_search:
+                        scroll_list(ui, -20)
+                    else:
+                        ui.action("pointer.swipe", {
+                            "x": width // 2, "y": int(height * 0.45),
+                            "end_x": width // 2, "end_y": int(height * 0.65),
+                            "duration_ms": 360,
+                        })
+                    time.sleep(0.55)
                 elif bottom > height - 140:
-                    scroll_list(ui, 20)
-                    time.sleep(0.45)
+                    if use_search:
+                        scroll_list(ui, 20)
+                    else:
+                        ui.action("pointer.swipe", {
+                            "x": width // 2, "y": int(height * 0.65),
+                            "end_x": width // 2, "end_y": int(height * 0.45),
+                            "duration_ms": 360,
+                        })
+                    time.sleep(0.55)
                 else:
                     break
                 node = _entry_node(ui, title)

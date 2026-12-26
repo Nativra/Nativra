@@ -26,9 +26,9 @@ import runtime_context
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = {
     "sample-platforms-linux": {"mode": "linux", "runner": "ubuntu-24.04", "arch": "x64", "build_only": False},
-    "sample-platforms-apple": {"mode": "apple", "runner": "macos-26", "arch": "arm64", "build_only": False},
+    "sample-platforms-apple": {"mode": "apple", "runner": "ubuntu-24.04", "arch": "arm64", "build_only": False},
     "sample-builds-linux": {"mode": "linux", "runner": "ubuntu-24.04", "arch": "x64", "build_only": True},
-    "sample-builds-apple": {"mode": "apple", "runner": "macos-26", "arch": "arm64", "build_only": True},
+    "sample-builds-apple": {"mode": "apple", "runner": "ubuntu-24.04", "arch": "arm64", "build_only": True},
 }
 BUILD_TASKS = {
     "linux": (":sample:android:assembleDebug", ":sample:desktop:jvmJar",

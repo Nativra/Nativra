@@ -1,0 +1,72 @@
+public final class io/github/nativra/io/AndroidContextHolderKt {
+	public static final fun initializeKmpFileContext (Landroid/content/Context;)V
+}
+
+public final class io/github/nativra/io/BoundedReadKt {
+	public static final fun readByteArray (Lio/github/nativra/io/KmpFile;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun readByteArray (Lio/github/nativra/io/KmpFile;Landroid/content/Context;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nativra/io/KmpFile {
+	public static final field Companion Lio/github/nativra/io/KmpFile$Companion;
+	public fun <init> (Landroid/net/Uri;)V
+	public final fun getUri ()Landroid/net/Uri;
+}
+
+public final class io/github/nativra/io/KmpFile$Companion {
+}
+
+public final class io/github/nativra/io/KmpFileBookmarkKt {
+	public static final fun createBookmark (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+	public static final fun fromBookmark (Lio/github/nativra/io/KmpFile$Companion;Ljava/lang/String;)Lio/github/nativra/io/KmpFile;
+	public static final fun releaseBookmark (Lio/github/nativra/io/KmpFile;)V
+}
+
+public final class io/github/nativra/io/KmpFileBookmark_androidKt {
+	public static final fun createBookmark (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)Ljava/lang/String;
+	public static final fun fromBookmark (Lio/github/nativra/io/KmpFile$Companion;Ljava/lang/String;Landroid/content/Context;)Lio/github/nativra/io/KmpFile;
+	public static final fun releaseBookmark (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)V
+}
+
+public final class io/github/nativra/io/KmpFileKt {
+	public static final fun exists (Lio/github/nativra/io/KmpFile;)Z
+	public static final fun getMimeType (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+	public static final fun getName (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+	public static final fun getPath (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+	public static final fun getSize (Lio/github/nativra/io/KmpFile;)Ljava/lang/Long;
+	public static final fun isDirectory (Lio/github/nativra/io/KmpFile;)Z
+	public static final fun isFile (Lio/github/nativra/io/KmpFile;)Z
+	public static final fun isFile (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)Z
+	public static final fun readByteArray (Lio/github/nativra/io/KmpFile;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nativra/io/KmpFileSourceKt {
+	public static final fun source (Lio/github/nativra/io/KmpFile;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nativra/io/KmpFileSource_androidKt {
+	public static final fun source (Lio/github/nativra/io/KmpFile;Landroid/content/Context;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nativra/io/KmpFile_androidKt {
+	public static final fun exists (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)Z
+	public static final fun fromUriString (Lio/github/nativra/io/KmpFile$Companion;Ljava/lang/String;)Lio/github/nativra/io/KmpFile;
+	public static final fun getMimeType (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)Ljava/lang/String;
+	public static final fun getName (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)Ljava/lang/String;
+	public static final fun getPath (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)Ljava/lang/String;
+	public static final fun getSize (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)Ljava/lang/Long;
+	public static final fun isDirectory (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)Z
+	public static final fun readByteArray (Lio/github/nativra/io/KmpFile;Landroid/content/Context;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun toKmpFile (Landroid/net/Uri;)Lio/github/nativra/io/KmpFile;
+	public static final fun toKmpFile (Ljava/io/File;)Lio/github/nativra/io/KmpFile;
+	public static final fun toUriString (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+}
+
+public final class io/github/nativra/io/TemporaryCopyKt {
+	public static final fun releaseTemporaryCopy (Lio/github/nativra/io/KmpFile;)Z
+}
+
+public final class io/github/nativra/io/TemporaryCopy_androidKt {
+	public static final fun releaseTemporaryCopy (Lio/github/nativra/io/KmpFile;Landroid/content/Context;)Z
+}
+

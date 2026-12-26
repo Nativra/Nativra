@@ -2,6 +2,7 @@
 package io.github.nativra.permissions.helper
 
 import io.github.nativra.permissions.*
+import platform.Foundation.NSBundle
 import platform.Foundation.NSThread
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
@@ -52,12 +53,38 @@ fun PermissionHelper.handleLaunchPermissionRequest(
                 snapshot.details.requestability == PermissionRequestability.Requestable -> launchPermissionRequest()
                 snapshot.details.requestability in setOf(PermissionRequestability.Unsupported,
                     PermissionRequestability.Restricted, PermissionRequestability.SettingsOnly,
-                    PermissionRequestability.PrerequisiteRequired) -> onPermissionResult(false)
+                    PermissionRequestability.PrerequisiteRequired,
+                    PermissionRequestability.ConfigurationError) -> onPermissionResult(false)
                 snapshot.status.shouldShowRationale -> onPermissionResult(false)
                 else -> launchPermissionRequest()
             }
         }
     }
+}
+
+/**
+ * Verifies every required Apple Info.plist privacy usage-description key resolves to a nonblank
+ * string via [NSBundle.objectForInfoDictionaryKey] (respecting localized `InfoPlist.strings`).
+ */
+fun hasUsageDescription(vararg keys: String, bundle: NSBundle = NSBundle.mainBundle): Boolean =
+    keys.isNotEmpty() && keys.all { key ->
+        (bundle.objectForInfoDictionaryKey(key) as? String)?.isNotBlank() == true
+    }
+
+@OptIn(ExperimentalPermissionsApi::class)
+fun PermissionSnapshot.withOutcome(outcome: PermissionRequestOutcome?): PermissionSnapshot {
+    val requestability = if (
+        outcome == PermissionRequestOutcome.ConfigurationError &&
+        details.requestability in setOf(
+            PermissionRequestability.Requestable,
+            PermissionRequestability.Unknown,
+        )
+    ) {
+        PermissionRequestability.ConfigurationError
+    } else {
+        details.requestability
+    }
+    return copy(details = details.copy(requestability = requestability, lastRequest = outcome))
 }
 
 /** Dispatch native completions before touching helper-owned state or UIKit. */

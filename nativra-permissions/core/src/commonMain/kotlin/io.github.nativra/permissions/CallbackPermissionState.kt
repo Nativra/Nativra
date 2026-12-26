@@ -112,6 +112,7 @@ internal class CallbackPermissionState(
                 snapshot.details.requestability == PermissionRequestability.Restricted -> PermissionRequestOutcome.Restricted
                 snapshot.details.requestability == PermissionRequestability.SettingsOnly -> PermissionRequestOutcome.RequiresSettings
                 snapshot.details.requestability == PermissionRequestability.PrerequisiteRequired -> PermissionRequestOutcome.RequiresForeground
+                snapshot.details.requestability == PermissionRequestability.ConfigurationError -> PermissionRequestOutcome.ConfigurationError
                 else -> PermissionRequestOutcome.Denied
             },
         )))

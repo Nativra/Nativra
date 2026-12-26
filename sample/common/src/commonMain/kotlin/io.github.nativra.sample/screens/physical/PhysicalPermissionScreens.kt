@@ -5,6 +5,8 @@ package io.github.nativra.sample.screens.physical
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import io.github.nativra.permissions.*
+import io.github.nativra.sample.screens.formatPermissionLabel
+import io.github.nativra.sample.screens.formatPermissionStatus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.TimeSource
@@ -87,7 +89,12 @@ private fun PermissionScenarioControls(session: VerificationSession, bluetooth: 
             }
         }
     }
-    val summary = if (!mounted) "Owner disposed — no permission state mounted" else states.joinToString("\n") { "${it.permission.name}: ${it.status}; ${it.details}" }
+    val summary = formatPhysicalPermissionSummary(states, mounted)
+    val rawSummary = if (!mounted) {
+        "Owner disposed — no permission state mounted"
+    } else {
+        states.joinToString("\n") { "${it.permission.name}: ${it.status}; ${it.details}" }
+    }
     LaunchedEffect(summary) { setStatus(summary.ifBlank { "Owner initializing" }) }
     Text(timer)
     OutlinedButton(onClick = {
@@ -101,7 +108,7 @@ private fun PermissionScenarioControls(session: VerificationSession, bluetooth: 
             states[index].launchPermissionRequest()
         }
         when (id) {
-            "passive", "foreground" -> session.event("passive-status", summary + " (no launchPermissionRequest called)")
+            "passive", "foreground" -> session.event("passive-status", rawSummary + " (no launchPermissionRequest called)")
             "request" -> request()
             "overlap" -> states.indices.forEach { request(it) }
             "aliases" -> { request(1); request(2) }
@@ -176,4 +183,26 @@ internal fun BindPermissionOwner(
             if (session.generation == generation) session.event("owner", "Disposed owner=$ownerNumber")
         }
     }
+}
+
+internal fun formatPhysicalPermissionSummary(
+    states: List<PermissionState>,
+    mounted: Boolean,
+): String {
+    if (!mounted) return "Owner disposed — no permission state mounted"
+    return states.joinToString("\n") { state ->
+        val label = formatPermissionLabel(state.permission)
+        val statusText = formatPermissionStatus(state.status)
+        val availability = formatPascalCaseToken(state.details.availability.name)
+        val requestability = formatPascalCaseToken(state.details.requestability.name)
+        "$label: $statusText ($availability, $requestability)"
+    }
+}
+
+private fun formatPascalCaseToken(raw: String): String {
+    val spaced = raw.replace(Regex("([a-z])([A-Z])"), "$1 $2")
+    return spaced.replaceFirstChar { it.uppercase() }
+        .split(' ')
+        .mapIndexed { index, word -> if (index == 0) word else word.lowercase() }
+        .joinToString(" ")
 }

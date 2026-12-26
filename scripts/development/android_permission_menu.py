@@ -95,23 +95,58 @@ def declarations(payload: bytes) -> dict[str, dict]:
     return result
 
 
+def _parse_single_mapping(body: str) -> dict:
+    native = re.findall(r"permissionString\s*=\s*Manifest\.permission\.([A-Z_]+)", body)
+    no_gate = bool(re.search(r'AndroidPermissionMapping\("",\s*alwaysGranted\s*=\s*true\)', body))
+    if len(native) != (0 if no_gate else 1):
+        raise ValueError("Unknown/ambiguous Android native mapping")
+    minimum = re.findall(r"minSdkVersion\s*=\s*([0-9]+)", body)
+    maximum = re.findall(r"maxSdkVersion\s*=\s*([0-9]+)", body)
+    if len(minimum) > 1 or len(maximum) > 1:
+        raise ValueError("Ambiguous mapper SDK interval")
+    additional = re.findall(r"additionalPermissions\s*=\s*listOf\((.*?)\)", body, re.S)
+    extra_permissions = []
+    if additional:
+        extra_permissions = [
+            "android.permission." + item
+            for item in re.findall(r"Manifest\.permission\.([A-Z_]+)", additional[0])
+        ]
+    return {
+        "native_permission": "android.permission." + native[0] if native else None,
+        "additional_permissions": extra_permissions,
+        "min_sdk": int(minimum[0]) if minimum else 0,
+        "max_sdk": int(maximum[0]) if maximum else None,
+        "always_granted": no_gate,
+    }
+
+
 def mapping(name: str, payload: bytes) -> dict:
     text = payload.decode("utf-8")
     method = re.findall(r"internal actual fun register" + re.escape(name) +
         r"Permission\(permission: Permission\)\s*\{(.*?)\n\}", text, re.S)
     if len(method) != 1:
         raise ValueError("Missing/duplicate owning Android mapper")
-    native = re.findall(r"permissionString\s*=\s*Manifest\.permission\.([A-Z_]+)", method[0])
-    no_gate = bool(re.search(r'AndroidPermissionMapping\("",\s*alwaysGranted\s*=\s*true\)', method[0]))
-    if len(native) != (0 if no_gate else 1):
-        raise ValueError("Unknown/ambiguous Android native mapping")
-    minimum = re.findall(r"minSdkVersion\s*=\s*([0-9]+)", method[0])
-    maximum = re.findall(r"maxSdkVersion\s*=\s*([0-9]+)", method[0])
-    if len(minimum) > 1 or len(maximum) > 1:
-        raise ValueError("Ambiguous mapper SDK interval")
-    return {"native_permission": "android.permission." + native[0] if native else None,
-            "min_sdk": int(minimum[0]) if minimum else 0,
-            "max_sdk": int(maximum[0]) if maximum else None, "always_granted": no_gate}
+    body = method[0]
+    branched = re.search(
+        r"if\s*\(\s*Build\.VERSION\.SDK_INT\s*>=\s*([0-9]+)\s*\)\s*(AndroidPermissionMapping\(.*?\))\s*else\s*(AndroidPermissionMapping\(.*?\))",
+        body,
+        re.S,
+    )
+    if branched:
+        split_sdk = int(branched.group(1))
+        modern = _parse_single_mapping(branched.group(2))
+        legacy = _parse_single_mapping(branched.group(3))
+        modern["min_sdk"] = max(modern["min_sdk"], split_sdk)
+        legacy["max_sdk"] = min(legacy["max_sdk"], split_sdk - 1) if legacy["max_sdk"] is not None else split_sdk - 1
+        return {
+            "native_permission": modern["native_permission"],
+            "additional_permissions": modern["additional_permissions"],
+            "min_sdk": legacy["min_sdk"],
+            "max_sdk": modern["max_sdk"],
+            "always_granted": False,
+            "branches": [legacy, modern],
+        }
+    return _parse_single_mapping(body)
 
 
 def inspect(root: Path, merged_manifest: str | None = None) -> dict:
@@ -142,23 +177,41 @@ def inspect(root: Path, merged_manifest: str | None = None) -> dict:
         inputs[merged_manifest] = read(root, merged_manifest)
         declared = declarations(inputs[merged_manifest])
     result_rows = []
+    mapped_permissions = set()
     for name, module, filename in EXPECTED:
         location = source_path(module, filename)
         entry = mapping(name, inputs[location])
-        native = entry["native_permission"]
-        if native is not None and native not in declared:
-            raise ValueError("A current mapped menu permission has no declaration")
+        branches = entry.get("branches") or [entry]
+        for branch in branches:
+            branch_native = branch["native_permission"]
+            if branch_native is not None:
+                if branch_native not in declared:
+                    raise ValueError("A current mapped menu permission has no declaration")
+                mapped_permissions.add(branch_native)
+            for extra in branch.get("additional_permissions", ()):
+                if extra not in declared:
+                    raise ValueError("An additional mapped menu permission has no declaration")
+                mapped_permissions.add(extra)
         predictions = {}
         for api in range(minimum, maximum + 1):
-            no_gate = entry["always_granted"] or api < entry["min_sdk"] or (entry["max_sdk"] is not None and api > entry["max_sdk"])
+            active = next(
+                (
+                    b for b in branches
+                    if api >= b["min_sdk"] and (b["max_sdk"] is None or api <= b["max_sdk"])
+                ),
+                None,
+            )
+            no_gate = active is None or active["always_granted"]
+            active_native = None if active is None else active["native_permission"]
             if no_gate:
                 prediction = {"status": "Granted", "availability": "NotRequired", "access": "Unknown", "requestability": "NotRequired"}
-            elif native in NORMAL:
+            elif active_native in NORMAL:
                 prediction = {"status": "Granted", "availability": "Available", "access": "Full", "requestability": "NotRequired"}
             else:
                 prediction = {"status": "Denied(false)", "availability": "Available", "access": "None",
                     "requestability": "PrerequisiteRequired" if name == "BackgroundLocation" else "Unknown"}
             predictions[str(api)] = prediction
+        native = entry["native_permission"]
         result_rows.append({"menu": name, "mapper_source": location, **entry,
             "manifest_declaration": declared.get(native), "fresh_install_status_predictions_by_api": predictions})
     return {"schema_version": 1, "menu_count": len(rows), "sample_min_sdk": minimum, "sample_target_sdk": maximum,
@@ -166,7 +219,7 @@ def inspect(root: Path, merged_manifest: str | None = None) -> dict:
         "manifest_generation_execution_proven": False, "native_executions": 0,
         "status_predictions_are_native_results": False,
         "source_inputs": {path: hashlib.sha256(payload).hexdigest() for path, payload in sorted(inputs.items())},
-        "permissions_not_requested_by_a_menu_row": sorted(set(declared) - {entry["native_permission"] for entry in result_rows}),
+        "permissions_not_requested_by_a_menu_row": sorted(set(declared) - mapped_permissions),
         "rows": result_rows,
         "limits": ["Availability/status does not prove a hardware operation or app-op.",
             "RemoteNotification is an explicit NotRequired mapping; Android APNs delivery is unavailable.",

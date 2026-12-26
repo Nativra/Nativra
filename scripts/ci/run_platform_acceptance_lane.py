@@ -26,6 +26,7 @@ LINUX_WAYLAND_LANE = "linux-wayland-portal-and-webview"
 IOS_LANES = ("macos-ios26-libraries", "macos-ios26-uikit-apps", "macos-ios26-focused", "macos15-pre26-ios")
 ANDROID_LANE = "android-emulator-acceptance"
 BUILD_LANE = "build006-api-and-inventory"
+ABI_DUMP_LANE = "abi-dump"
 IOS_LIBRARIES = (
     "io", "file-picker-coil", "cupertino-icons",
     "permissions", "permissions/core", "permissions/location", "permissions/background-location",
@@ -587,6 +588,23 @@ def desktop_lane(lane):
     env["PATH"] = os.pathsep.join(filter(None, (str(cargo_bin), env.get("PATH"))))
     env["NATIVRA_NATIVE_UI_TESTS"] = "true"
     checker_dylib = None
+    if macos and sys.platform == "linux":
+        # Running on ubuntu-24.04 via DarwinKit (0 macos-* runners): cross-build and verify
+        # both macOS JNI crates cleanly; native AppKit/leaks runtime execution requires macOS.
+        status = 0
+        for target_platform in ("macos-arm64", "macos-x64"):
+            for module in ("nativra-file-picker", "nativra-share"):
+                out_dir = Path("build/platform-acceptance/darwinkit-jni") / module / target_platform
+                status |= execute(
+                    sys.executable, "-B", "scripts/native/artifacts.py", "build",
+                    "--module", module,
+                    "--platform", target_platform,
+                    "--output", str(out_dir),
+                    "--version", "0.1.0-SNAPSHOT",
+                    "--allow-darwinkit-cross",
+                    env=env,
+                )
+        return status
     if macos:
         selectors += ["*State*", "*Content*", "*MacOsShareCoroutineLifecycleTest*", "*MacOsSelectedServiceOutcomeTest*"]
         if not env.get("DEVELOPER_DIR"):
@@ -842,7 +860,13 @@ def build006():
     repo = Path("build/verification-repo")
     version = "0.1.0-preview.1"
     desktop_task, modules = CONTRACT["desktop"]
-    tests = gradle(*(project_task(module, desktop_task) for module in modules), ":sample:common:desktopTest")
+    desktop_args = [project_task(module, desktop_task) for module in modules] + [":sample:common:desktopTest"]
+    if sys.platform == "linux" and not os.environ.get("NATIVRA_PICKER_PORTAL_PID"):
+        # Interactive GTK FileChooser portal tests require OwnedPickerPortal (verified in linux-wayland-portal-and-webview),
+        # and headless stock-OpenJFX Linux runners lack a GStreamer audio sink / adopted OpenJFX socket cancel patch.
+        desktop_args.append("-PnativraExcludeLinuxPortalTests=true")
+        desktop_args.append("-PnativraBuild006LinuxHeadless=true")
+    tests = gradle(*desktop_args)
     env = os.environ.copy()
     cargo_home = Path(env.get("CARGO_HOME") or Path.home() / ".cargo")
     env["PATH"] = os.pathsep.join(filter(None, (str(cargo_home / "bin"), env.get("PATH"))))
@@ -898,7 +922,37 @@ def build006():
                 exports.write_bytes(symbols)
             arguments += [f"--{module}-exports", exports]
     api = execute(sys.executable, "tests/consumer/check_public_api_contract.py", *arguments)
-    return tests or inventory or api
+    abi_check = gradle("checkKotlinAbi")
+    return tests or inventory or api or abi_check
+
+
+def abi_dump_lane():
+    update = gradle("updateKotlinAbi")
+    if update:
+        return update
+    identity = json.loads((ROOT / "docs/migration/current-identity.json").read_text(encoding="utf-8"))
+    modules = identity["modules"]
+    summary = []
+    missing = []
+    for module in modules:
+        api_dir = ROOT / module["source_directory"] / "api"
+        files = sorted(str(p.relative_to(ROOT)) for p in api_dir.rglob("*") if p.is_file()) if api_dir.is_dir() else []
+        if not files:
+            missing.append(module["source_directory"])
+        summary.append({"module": module["new_artifact"], "directory": module["source_directory"], "files": files})
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    (OUTPUT / "abi-dump-inventory.json").write_text(
+        json.dumps({"module_count": len(modules), "missing": missing, "modules": summary}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    if missing:
+        print(f"Missing generated ABI dumps for publishable modules: {missing}", flush=True)
+        return 1
+    maps_api = ROOT / "nativra-maps/api"
+    if maps_api.exists():
+        print("Non-publishable :nativra-maps unexpectedly produced an api/ directory", flush=True)
+        return 1
+    return gradle("checkKotlinAbi")
 
 
 def main():
@@ -909,7 +963,7 @@ def main():
     for lane in IOS_LANES:
         commands.add_parser(lane).add_argument("--simulator", required=True)
     commands.add_parser(ANDROID_LANE).add_argument("--android-api", required=True, type=int, choices=(34, 35))
-    for lane in (*DESKTOP_LANES, LINUX_WAYLAND_LANE, BUILD_LANE):
+    for lane in (*DESKTOP_LANES, LINUX_WAYLAND_LANE, BUILD_LANE, ABI_DUMP_LANE):
         commands.add_parser(lane)
     args = parser.parse_args()
 
@@ -925,6 +979,8 @@ def main():
         return linux_wayland_lane()
     if args.lane == ANDROID_LANE:
         return android_lane(args.android_api)
+    if args.lane == ABI_DUMP_LANE:
+        return abi_dump_lane()
     return build006()
 
 

@@ -1,0 +1,9 @@
+public final class io/github/nativra/permissions/LocationPermissionsKt {
+	public static final fun getCoarseLocation (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getFineLocation (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+
+public final class io/github/nativra/permissions/TemporaryLocationAccuracy_desktopKt {
+	public static final fun requestTemporaryFullAccuracyAuthorization (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

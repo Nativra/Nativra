@@ -1,0 +1,28 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-core>
+open annotation class io.github.nativra.core/ExperimentalNativraApi : kotlin/Annotation { // io.github.nativra.core/ExperimentalNativraApi|null[0]
+    constructor <init>() // io.github.nativra.core/ExperimentalNativraApi.<init>|<init>(){}[0]
+}
+
+open annotation class io.github.nativra.core/InternalNativraApi : kotlin/Annotation { // io.github.nativra.core/InternalNativraApi|null[0]
+    constructor <init>() // io.github.nativra.core/InternalNativraApi.<init>|<init>(){}[0]
+}
+
+abstract class io.github.nativra.core/PlatformContext { // io.github.nativra.core/PlatformContext|null[0]
+    final object Companion { // io.github.nativra.core/PlatformContext.Companion|null[0]
+        final val INSTANCE // io.github.nativra.core/PlatformContext.Companion.INSTANCE|{}INSTANCE[0]
+            final fun <get-INSTANCE>(): io.github.nativra.core/PlatformContext // io.github.nativra.core/PlatformContext.Companion.INSTANCE.<get-INSTANCE>|<get-INSTANCE>(){}[0]
+    }
+}
+
+final val io.github.nativra.core/LocalPlatformContext // io.github.nativra.core/LocalPlatformContext|{}LocalPlatformContext[0]
+    final fun <get-LocalPlatformContext>(): androidx.compose.runtime/ProvidableCompositionLocal<io.github.nativra.core/PlatformContext> // io.github.nativra.core/LocalPlatformContext.<get-LocalPlatformContext>|<get-LocalPlatformContext>(){}[0]
+final val io.github.nativra.core/io_github_nativra_core_PlatformContext$stableprop // io.github.nativra.core/io_github_nativra_core_PlatformContext$stableprop|#static{}io_github_nativra_core_PlatformContext$stableprop[0]
+
+final fun io.github.nativra.core/io_github_nativra_core_PlatformContext$stableprop_getter(): kotlin/Int // io.github.nativra.core/io_github_nativra_core_PlatformContext$stableprop_getter|io_github_nativra_core_PlatformContext$stableprop_getter(){}[0]

@@ -27,10 +27,17 @@ class AndroidPermissionMenuTest(unittest.TestCase):
 
     def test_sdk_cutoffs_and_apns_no_gate_are_not_native_support_claims(self):
         rows = {row["menu"]: row for row in inspect(ROOT)["rows"]}
-        for name, before, after in (("WriteStorage", 28, 29), ("Gallery", 32, 33), ("ReadStorage", 32, 33)):
+        for name, before, after in (("WriteStorage", 28, 29), ("BluetoothLe", 30, 31), ("ReadStorage", 32, 33)):
             self.assertEqual("Available", rows[name]["fresh_install_status_predictions_by_api"][str(before)]["availability"])
             self.assertEqual("NotRequired", rows[name]["fresh_install_status_predictions_by_api"][str(after)]["availability"])
             self.assertEqual("Unknown", rows[name]["fresh_install_status_predictions_by_api"][str(after)]["access"])
+        # Gallery branches on API 33: READ_EXTERNAL_STORAGE (<=32) vs READ_MEDIA_IMAGES+VIDEO (33+).
+        self.assertEqual("Available", rows["Gallery"]["fresh_install_status_predictions_by_api"]["32"]["availability"])
+        self.assertEqual("Available", rows["Gallery"]["fresh_install_status_predictions_by_api"]["33"]["availability"])
+        self.assertEqual(2, len(rows["Gallery"]["branches"]))
+        self.assertEqual("android.permission.READ_EXTERNAL_STORAGE", rows["Gallery"]["branches"][0]["native_permission"])
+        self.assertEqual("android.permission.READ_MEDIA_IMAGES", rows["Gallery"]["branches"][1]["native_permission"])
+        self.assertEqual(["android.permission.READ_MEDIA_VIDEO"], rows["Gallery"]["branches"][1]["additional_permissions"])
         for name, minimum in (("ReadImage", 33), ("ReadVideo", 33), ("ReadAudio", 33), ("Notification", 33),
             ("BluetoothScan", 31), ("BluetoothConnect", 31), ("BluetoothAdvertise", 31), ("WifiNearbyDevices", 33)):
             self.assertEqual("NotRequired", rows[name]["fresh_install_status_predictions_by_api"][str(minimum - 1)]["availability"])

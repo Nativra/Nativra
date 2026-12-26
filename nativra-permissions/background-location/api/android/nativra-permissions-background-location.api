@@ -1,0 +1,4 @@
+public final class io/github/nativra/permissions/BackgroundLocationPermissionsKt {
+	public static final fun getBackgroundLocation (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+

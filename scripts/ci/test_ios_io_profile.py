@@ -25,7 +25,7 @@ class IosIoProfileTests(unittest.TestCase):
         self.assertEqual(1, len(rows))
         self.assertEqual("ios-iphone", rows[0]["slot"])
         self.assertEqual("ios", rows[0]["suite"])
-        self.assertEqual("macos-26", rows[0]["runner"])
+        self.assertEqual("ubuntu-24.04", rows[0]["runner"])
         self.assertEqual("arm64", rows[0]["arch"])
         self.assertEqual("iphone", rows[0]["simulator-kind"])
         self.assertEqual("nativra-io,nativra-file-picker-coil", rows[0]["test-modules"])

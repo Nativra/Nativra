@@ -150,8 +150,9 @@ class ModalWorkerStartupControls(unittest.TestCase):
         self.assertEqual({"include": []}, workflow.matrix("ios-xctest-startup"))
         source = (ROOT / ".github/workflows/gradle.yml").read_text()
         job = source.split("  apple-xctest-startup:\n", 1)[1].split("  apple-appinfo-shape:\n", 1)[0]
-        for token in ("runs-on: macos-26", "persist-credentials: false", "--select-simulator", "--restore-check", "--simulator"):
+        for token in ("runs-on: ubuntu-24.04", "persist-credentials: false", "--select-simulator", "--restore-check", "--simulator"):
             self.assertIn(token, job)
+        self.assertNotIn("runs-on: macos-", job)
         for token in ("gradlew", "setup-java", "setup-android", "rustup", "write", ".xcresult", "native-input/"):
             self.assertNotIn(token, job)
         self.assertIn("permissions:\n  contents: read\n", source)

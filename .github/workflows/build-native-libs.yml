@@ -572,12 +572,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
         with:
           toolchain: '1.98.0'
-      - name: Check out pinned ios-linux/darwinkit (v1.2.2) for macOS cross-build on Linux
+      - name: Add Apple cross-compilation Rust targets for DarwinKit builds
+        if: matrix.use_darwinkit
+        run: rustup target add --toolchain 1.98.0 aarch64-apple-darwin x86_64-apple-darwin
+      - name: Check out pinned ios-linux/darwinkit (v1.2.3) for macOS cross-build on Linux
         if: matrix.use_darwinkit
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: 634034c08763f3de3c4d60ad5fc700d63289be6c
+          ref: 8eff66f98f3f122127773d86699d004a95bf9f54
           path: .darwinkit
           persist-credentials: false
       - name: Set up Linux DarwinKit toolchain for macOS cross-build
@@ -603,12 +606,18 @@ jobs:
             --action setup-apple-sdk \
             --input platform=macos \
             --input sdk_mode=apple-clt \
+            --input macos_deployment_target=15.0 \
             --input accept_apple_clt_license=true
       - name: Linux native Wayland build metadata only
         if: runner.os == 'Linux' && !matrix.use_darwinkit
         run: sudo apt-get update && sudo apt-get install -y libwayland-dev pkg-config
       - name: Two empty-cache locked builds of both crates; no accepted UI/native test replay
-        run: ${{ matrix.python }} scripts/ci/native_lock_reproducibility.py --platform ${{ matrix.platform }} --output build/ci-verification/native-lock-${{ matrix.platform }}
+        run: |
+          extra_args=()
+          if [[ "${{ matrix.use_darwinkit }}" == "true" ]]; then
+            extra_args+=(--allow-darwinkit-cross)
+          fi
+          ${{ matrix.python }} scripts/ci/native_lock_reproducibility.py --platform ${{ matrix.platform }} --output build/ci-verification/native-lock-${{ matrix.platform }} "${extra_args[@]}"
       - name: Preserve JSON receipts and complete locked graphs only, including failed attempts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -661,11 +670,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Check out pinned ios-linux/darwinkit (v1.2.2) for macOS JNI verification on Linux
+      - name: Check out pinned ios-linux/darwinkit (v1.2.3) for macOS JNI verification on Linux
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: ios-linux/darwinkit
-          ref: 634034c08763f3de3c4d60ad5fc700d63289be6c
+          ref: 8eff66f98f3f122127773d86699d004a95bf9f54
           path: .darwinkit
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec

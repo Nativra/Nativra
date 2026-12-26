@@ -144,6 +144,7 @@ class BackgroundLocationBatchTest {
                         val cancel: () -> Unit = { cancelledTimers++ }
                         cancel
                     },
+                    isConfigured = { true },
                 )
             }
         }

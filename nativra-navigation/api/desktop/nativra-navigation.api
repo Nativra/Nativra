@@ -1,0 +1,202 @@
+public class io/github/nativra/navigation/AdaptiveBaseBundle {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun clear ()V
+	public final fun containsKey (Ljava/lang/String;)Z
+	public final fun get (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun getBoolean (Ljava/lang/String;)Z
+	public final fun getBoolean (Ljava/lang/String;Z)Z
+	public final fun getBooleanArray (Ljava/lang/String;)[Z
+	public fun getByte (Ljava/lang/String;)B
+	public fun getByte (Ljava/lang/String;B)B
+	public final fun getByteArray (Ljava/lang/String;)[B
+	public fun getChar (Ljava/lang/String;)C
+	public fun getChar (Ljava/lang/String;C)C
+	public final fun getCharArray (Ljava/lang/String;)[C
+	public fun getCharSequence (Ljava/lang/String;)Ljava/lang/CharSequence;
+	public fun getCharSequence (Ljava/lang/String;Ljava/lang/CharSequence;)Ljava/lang/CharSequence;
+	public final fun getCharSequenceArray (Ljava/lang/String;)[Ljava/lang/CharSequence;
+	public final fun getCharSequenceArrayList (Ljava/lang/String;)Ljava/util/ArrayList;
+	public final fun getDouble (Ljava/lang/String;)D
+	public final fun getDouble (Ljava/lang/String;D)D
+	public final fun getDoubleArray (Ljava/lang/String;)[D
+	public fun getFloat (Ljava/lang/String;)F
+	public fun getFloat (Ljava/lang/String;F)F
+	public final fun getFloatArray (Ljava/lang/String;)[F
+	public final fun getInt (Ljava/lang/String;)I
+	public final fun getInt (Ljava/lang/String;I)I
+	public final fun getIntArray (Ljava/lang/String;)[I
+	public final fun getIntegerArrayList (Ljava/lang/String;)Ljava/util/ArrayList;
+	public final fun getLong (Ljava/lang/String;)J
+	public final fun getLong (Ljava/lang/String;J)J
+	public final fun getLongArray (Ljava/lang/String;)[J
+	public final fun getMFlags ()I
+	public final fun getMMap ()Ljava/util/Map;
+	public final fun getMOwnsLazyValues ()Z
+	public fun getShort (Ljava/lang/String;)S
+	public fun getShort (Ljava/lang/String;S)S
+	public final fun getShortArray (Ljava/lang/String;)[S
+	public final fun getString (Ljava/lang/String;)Ljava/lang/String;
+	public final fun getString (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public final fun getStringArray (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun getStringArrayList (Ljava/lang/String;)Ljava/util/ArrayList;
+	public final fun getValue (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun keySet ()Ljava/util/Set;
+	public final fun putAll (Ljava/util/Map;)V
+	public final fun putBoolean (Ljava/lang/String;Z)V
+	public final fun putBooleanArray (Ljava/lang/String;[Z)V
+	public fun putByte (Ljava/lang/String;B)V
+	public fun putByteArray (Ljava/lang/String;[B)V
+	public fun putChar (Ljava/lang/String;C)V
+	public fun putCharArray (Ljava/lang/String;[C)V
+	public fun putCharSequence (Ljava/lang/String;Ljava/lang/CharSequence;)V
+	public fun putCharSequenceArray (Ljava/lang/String;[Ljava/lang/CharSequence;)V
+	public final fun putCharSequenceArrayList (Ljava/lang/String;Ljava/util/ArrayList;)V
+	public final fun putDouble (Ljava/lang/String;D)V
+	public final fun putDoubleArray (Ljava/lang/String;[D)V
+	public fun putFloat (Ljava/lang/String;F)V
+	public fun putFloatArray (Ljava/lang/String;[F)V
+	public final fun putInt (Ljava/lang/String;I)V
+	public final fun putIntArray (Ljava/lang/String;[I)V
+	public final fun putIntegerArrayList (Ljava/lang/String;Ljava/util/ArrayList;)V
+	public final fun putLong (Ljava/lang/String;J)V
+	public final fun putLongArray (Ljava/lang/String;[J)V
+	public fun putObject (Ljava/lang/String;Ljava/lang/Object;)V
+	public fun putShort (Ljava/lang/String;S)V
+	public fun putShortArray (Ljava/lang/String;[S)V
+	public final fun putString (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun putStringArray (Ljava/lang/String;[Ljava/lang/String;)V
+	public final fun putStringArrayList (Ljava/lang/String;Ljava/util/ArrayList;)V
+	public fun remove (Ljava/lang/String;)V
+	public final fun setMFlags (I)V
+	public final fun setMMap (Ljava/util/Map;)V
+	public final fun setMOwnsLazyValues (Z)V
+}
+
+public final class io/github/nativra/navigation/AdaptiveBundle : io/github/nativra/navigation/AdaptiveBaseBundle {
+	public static final field $stable I
+	public fun <init> ()V
+}
+
+public final class io/github/nativra/navigation/AdaptiveNavHostController {
+	public static final field $stable I
+	public static final field Companion Lio/github/nativra/navigation/AdaptiveNavHostController$Companion;
+	public fun <init> ()V
+	public final fun getBackStack ()Landroidx/compose/runtime/snapshots/SnapshotStateList;
+	public final fun getBackStackEntries ()Ljava/util/List;
+	public final fun getCanNavigateBack ()Z
+	public final fun getCurrentBackStackEntry ()Lio/github/nativra/navigation/NavBackStackEntry;
+	public final fun getCurrentDestination ()Ljava/lang/String;
+	public final fun navigate (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun navigate$default (Lio/github/nativra/navigation/AdaptiveNavHostController;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun navigateWithValues (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun navigateWithValues$default (Lio/github/nativra/navigation/AdaptiveNavHostController;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun popBackStack ()Z
+}
+
+public final class io/github/nativra/navigation/AdaptiveNavHostController$Companion {
+	public final fun Saver ()Landroidx/compose/runtime/saveable/Saver;
+}
+
+public final class io/github/nativra/navigation/AdaptiveNavHostControllerKt {
+	public static final fun rememberAdaptiveNavController (Landroidx/compose/runtime/Composer;I)Lio/github/nativra/navigation/AdaptiveNavHostController;
+	public static final fun rememberNavController (Landroidx/compose/runtime/Composer;I)Lio/github/nativra/navigation/AdaptiveNavHostController;
+}
+
+public final class io/github/nativra/navigation/AdaptiveNavHostKt {
+	public static final fun AdaptiveNavHost (Lio/github/nativra/navigation/AdaptiveNavHostController;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
+public abstract class io/github/nativra/navigation/AdaptiveNavType {
+	public static final field $stable I
+	public static final field BoolArrayType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field BoolType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field Companion Lio/github/nativra/navigation/AdaptiveNavType$Companion;
+	public static final field FloatArrayType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field FloatType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field IntArrayType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field IntType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field LongArrayType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field LongType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field ReferenceType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field StringArrayType Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final field StringType Lio/github/nativra/navigation/AdaptiveNavType;
+	public fun <init> (Z)V
+	public static fun fromArgType (Ljava/lang/String;Ljava/lang/String;)Lio/github/nativra/navigation/AdaptiveNavType;
+	public abstract fun get (Lio/github/nativra/navigation/AdaptiveBundle;Ljava/lang/String;)Ljava/lang/Object;
+	public fun getName ()Ljava/lang/String;
+	public static final fun inferFromValue (Ljava/lang/String;)Lio/github/nativra/navigation/AdaptiveNavType;
+	public static final fun inferFromValueType (Ljava/lang/Object;)Lio/github/nativra/navigation/AdaptiveNavType;
+	public fun isNullableAllowed ()Z
+	public final fun parseAndPut (Lio/github/nativra/navigation/AdaptiveBundle;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
+	public final fun parseAndPut (Lio/github/nativra/navigation/AdaptiveBundle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun parseSerializedValue (Ljava/lang/String;)Ljava/lang/Object;
+	public abstract fun parseValue (Ljava/lang/String;)Ljava/lang/Object;
+	public fun parseValue (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun parseValues (Ljava/util/List;)Ljava/lang/Object;
+	public abstract fun put (Lio/github/nativra/navigation/AdaptiveBundle;Ljava/lang/String;Ljava/lang/Object;)V
+	public fun serializeAsValue (Ljava/lang/Object;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/navigation/AdaptiveNavType$Companion {
+	public fun fromArgType (Ljava/lang/String;Ljava/lang/String;)Lio/github/nativra/navigation/AdaptiveNavType;
+	public final fun inferFromValue (Ljava/lang/String;)Lio/github/nativra/navigation/AdaptiveNavType;
+	public final fun inferFromValueType (Ljava/lang/Object;)Lio/github/nativra/navigation/AdaptiveNavType;
+}
+
+public final class io/github/nativra/navigation/AndroidBackHandler_desktopKt {
+	public static final fun AndroidBackHandler (ZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/nativra/navigation/NavArgument {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefaultValue ()Ljava/lang/Object;
+	public final fun getDefaultValuePresent ()Z
+	public final fun getType ()Lio/github/nativra/navigation/AdaptiveNavType;
+	public fun hashCode ()I
+	public final fun isNullable ()Z
+	public final fun putDefaultValue (Ljava/lang/String;Lio/github/nativra/navigation/AdaptiveBundle;)V
+	public fun toString ()Ljava/lang/String;
+	public final fun verify (Ljava/lang/String;Lio/github/nativra/navigation/AdaptiveBundle;)Z
+}
+
+public final class io/github/nativra/navigation/NavArgument$Builder {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun build ()Lio/github/nativra/navigation/NavArgument;
+	public final fun setDefaultValue (Ljava/lang/Object;)Lio/github/nativra/navigation/NavArgument$Builder;
+	public final fun setIsNullable (Z)Lio/github/nativra/navigation/NavArgument$Builder;
+	public final fun setType (Lio/github/nativra/navigation/AdaptiveNavType;)Lio/github/nativra/navigation/NavArgument$Builder;
+}
+
+public final class io/github/nativra/navigation/NavBackStackEntry {
+	public static final field $stable I
+	public final fun getArguments ()Ljava/util/Map;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getRoute ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/navigation/NavDestination {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;Lkotlin/jvm/functions/Function3;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;Lkotlin/jvm/functions/Function3;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getArguments ()Ljava/util/Map;
+	public final fun getContent ()Lkotlin/jvm/functions/Function3;
+	public final fun getRoute ()Ljava/lang/String;
+}
+
+public class io/github/nativra/navigation/NavGraphBuilder {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun addDestination (Lio/github/nativra/navigation/NavDestination;)V
+	public final fun composable (Ljava/lang/String;Ljava/util/Map;Lkotlin/jvm/functions/Function3;)V
+	public static synthetic fun composable$default (Lio/github/nativra/navigation/NavGraphBuilder;Ljava/lang/String;Ljava/util/Map;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
+}
+
+public final class io/github/nativra/navigation/NavHostController_desktopKt {
+	public static final fun navigate (Lio/github/nativra/navigation/AdaptiveNavHostController;Ljava/lang/String;)V
+	public static final fun popBackStack (Lio/github/nativra/navigation/AdaptiveNavHostController;)Z
+}
+

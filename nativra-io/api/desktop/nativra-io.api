@@ -1,0 +1,67 @@
+public final class io/github/nativra/io/BoundedReadKt {
+	public static final fun readByteArray (Lio/github/nativra/io/KmpFile;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun readByteArray (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nativra/io/KmpFile {
+	public static final field Companion Lio/github/nativra/io/KmpFile$Companion;
+	public fun <init> (Ljava/io/File;)V
+	public final fun getFile ()Ljava/io/File;
+}
+
+public final class io/github/nativra/io/KmpFile$Companion {
+}
+
+public final class io/github/nativra/io/KmpFileBookmarkKt {
+	public static final fun createBookmark (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+	public static final fun fromBookmark (Lio/github/nativra/io/KmpFile$Companion;Ljava/lang/String;)Lio/github/nativra/io/KmpFile;
+	public static final fun releaseBookmark (Lio/github/nativra/io/KmpFile;)V
+}
+
+public final class io/github/nativra/io/KmpFileBookmark_desktopKt {
+	public static final fun createBookmark (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)Ljava/lang/String;
+	public static final fun fromBookmark (Lio/github/nativra/io/KmpFile$Companion;Ljava/lang/String;Lio/github/nativra/core/PlatformContext;)Lio/github/nativra/io/KmpFile;
+	public static final fun releaseBookmark (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)V
+}
+
+public final class io/github/nativra/io/KmpFileKt {
+	public static final fun exists (Lio/github/nativra/io/KmpFile;)Z
+	public static final fun getMimeType (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+	public static final fun getName (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+	public static final fun getPath (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+	public static final fun getSize (Lio/github/nativra/io/KmpFile;)Ljava/lang/Long;
+	public static final fun isDirectory (Lio/github/nativra/io/KmpFile;)Z
+	public static final fun isFile (Lio/github/nativra/io/KmpFile;)Z
+	public static final fun isFile (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)Z
+	public static final fun readByteArray (Lio/github/nativra/io/KmpFile;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nativra/io/KmpFileSourceKt {
+	public static final fun source (Lio/github/nativra/io/KmpFile;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nativra/io/KmpFileSource_desktopKt {
+	public static final fun source (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nativra/io/KmpFile_desktopKt {
+	public static final fun exists (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)Z
+	public static final fun fromUriString (Lio/github/nativra/io/KmpFile$Companion;Ljava/lang/String;)Lio/github/nativra/io/KmpFile;
+	public static final fun getMimeType (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)Ljava/lang/String;
+	public static final fun getName (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)Ljava/lang/String;
+	public static final fun getPath (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)Ljava/lang/String;
+	public static final fun getSize (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)Ljava/lang/Long;
+	public static final fun isDirectory (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)Z
+	public static final fun readByteArray (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun toKmpFile (Ljava/io/File;)Lio/github/nativra/io/KmpFile;
+	public static final fun toUriString (Lio/github/nativra/io/KmpFile;)Ljava/lang/String;
+}
+
+public final class io/github/nativra/io/TemporaryCopyKt {
+	public static final fun releaseTemporaryCopy (Lio/github/nativra/io/KmpFile;)Z
+}
+
+public final class io/github/nativra/io/TemporaryCopy_desktopKt {
+	public static final fun releaseTemporaryCopy (Lio/github/nativra/io/KmpFile;Lio/github/nativra/core/PlatformContext;)Z
+}
+

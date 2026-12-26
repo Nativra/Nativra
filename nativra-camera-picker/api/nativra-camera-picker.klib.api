@@ -1,0 +1,131 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-camera-picker>
+final enum class io.github.nativra.camerapicker/CameraFailureReason : kotlin/Enum<io.github.nativra.camerapicker/CameraFailureReason> { // io.github.nativra.camerapicker/CameraFailureReason|null[0]
+    enum entry Configuration // io.github.nativra.camerapicker/CameraFailureReason.Configuration|null[0]
+    enum entry Io // io.github.nativra.camerapicker/CameraFailureReason.Io|null[0]
+    enum entry Launch // io.github.nativra.camerapicker/CameraFailureReason.Launch|null[0]
+    enum entry Permission // io.github.nativra.camerapicker/CameraFailureReason.Permission|null[0]
+
+    final val entries // io.github.nativra.camerapicker/CameraFailureReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.camerapicker/CameraFailureReason> // io.github.nativra.camerapicker/CameraFailureReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.camerapicker/CameraFailureReason // io.github.nativra.camerapicker/CameraFailureReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.camerapicker/CameraFailureReason> // io.github.nativra.camerapicker/CameraFailureReason.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.camerapicker/CameraImageFormat : kotlin/Enum<io.github.nativra.camerapicker/CameraImageFormat> { // io.github.nativra.camerapicker/CameraImageFormat|null[0]
+    enum entry Jpeg // io.github.nativra.camerapicker/CameraImageFormat.Jpeg|null[0]
+    enum entry Png // io.github.nativra.camerapicker/CameraImageFormat.Png|null[0]
+
+    final val entries // io.github.nativra.camerapicker/CameraImageFormat.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.camerapicker/CameraImageFormat> // io.github.nativra.camerapicker/CameraImageFormat.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.camerapicker/CameraImageFormat // io.github.nativra.camerapicker/CameraImageFormat.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.camerapicker/CameraImageFormat> // io.github.nativra.camerapicker/CameraImageFormat.values|values#static(){}[0]
+}
+
+abstract interface io.github.nativra.camerapicker/CameraPickerLauncher { // io.github.nativra.camerapicker/CameraPickerLauncher|null[0]
+    abstract fun launch() // io.github.nativra.camerapicker/CameraPickerLauncher.launch|launch(){}[0]
+}
+
+sealed interface io.github.nativra.camerapicker/CameraPickerResult { // io.github.nativra.camerapicker/CameraPickerResult|null[0]
+    final class Captured : io.github.nativra.camerapicker/CameraPickerResult { // io.github.nativra.camerapicker/CameraPickerResult.Captured|null[0]
+        constructor <init>(io.github.nativra.io/KmpFile) // io.github.nativra.camerapicker/CameraPickerResult.Captured.<init>|<init>(io.github.nativra.io.KmpFile){}[0]
+
+        final val file // io.github.nativra.camerapicker/CameraPickerResult.Captured.file|{}file[0]
+            final fun <get-file>(): io.github.nativra.io/KmpFile // io.github.nativra.camerapicker/CameraPickerResult.Captured.file.<get-file>|<get-file>(){}[0]
+
+        final fun component1(): io.github.nativra.io/KmpFile // io.github.nativra.camerapicker/CameraPickerResult.Captured.component1|component1(){}[0]
+        final fun copy(io.github.nativra.io/KmpFile = ...): io.github.nativra.camerapicker/CameraPickerResult.Captured // io.github.nativra.camerapicker/CameraPickerResult.Captured.copy|copy(io.github.nativra.io.KmpFile){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.camerapicker/CameraPickerResult.Captured.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.camerapicker/CameraPickerResult.Captured.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.camerapicker/CameraPickerResult.Captured.toString|toString(){}[0]
+    }
+
+    final class Failed : io.github.nativra.camerapicker/CameraPickerResult { // io.github.nativra.camerapicker/CameraPickerResult.Failed|null[0]
+        constructor <init>(io.github.nativra.camerapicker/CameraFailureReason, kotlin/String) // io.github.nativra.camerapicker/CameraPickerResult.Failed.<init>|<init>(io.github.nativra.camerapicker.CameraFailureReason;kotlin.String){}[0]
+
+        final val message // io.github.nativra.camerapicker/CameraPickerResult.Failed.message|{}message[0]
+            final fun <get-message>(): kotlin/String // io.github.nativra.camerapicker/CameraPickerResult.Failed.message.<get-message>|<get-message>(){}[0]
+        final val reason // io.github.nativra.camerapicker/CameraPickerResult.Failed.reason|{}reason[0]
+            final fun <get-reason>(): io.github.nativra.camerapicker/CameraFailureReason // io.github.nativra.camerapicker/CameraPickerResult.Failed.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): io.github.nativra.camerapicker/CameraFailureReason // io.github.nativra.camerapicker/CameraPickerResult.Failed.component1|component1(){}[0]
+        final fun component2(): kotlin/String // io.github.nativra.camerapicker/CameraPickerResult.Failed.component2|component2(){}[0]
+        final fun copy(io.github.nativra.camerapicker/CameraFailureReason = ..., kotlin/String = ...): io.github.nativra.camerapicker/CameraPickerResult.Failed // io.github.nativra.camerapicker/CameraPickerResult.Failed.copy|copy(io.github.nativra.camerapicker.CameraFailureReason;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.camerapicker/CameraPickerResult.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.camerapicker/CameraPickerResult.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.camerapicker/CameraPickerResult.Failed.toString|toString(){}[0]
+    }
+
+    final class Unavailable : io.github.nativra.camerapicker/CameraPickerResult { // io.github.nativra.camerapicker/CameraPickerResult.Unavailable|null[0]
+        constructor <init>(kotlin/String) // io.github.nativra.camerapicker/CameraPickerResult.Unavailable.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // io.github.nativra.camerapicker/CameraPickerResult.Unavailable.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // io.github.nativra.camerapicker/CameraPickerResult.Unavailable.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.camerapicker/CameraPickerResult.Unavailable.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.nativra.camerapicker/CameraPickerResult.Unavailable // io.github.nativra.camerapicker/CameraPickerResult.Unavailable.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.camerapicker/CameraPickerResult.Unavailable.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.camerapicker/CameraPickerResult.Unavailable.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.camerapicker/CameraPickerResult.Unavailable.toString|toString(){}[0]
+    }
+
+    final object Busy : io.github.nativra.camerapicker/CameraPickerResult { // io.github.nativra.camerapicker/CameraPickerResult.Busy|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.camerapicker/CameraPickerResult.Busy.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.camerapicker/CameraPickerResult.Busy.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.camerapicker/CameraPickerResult.Busy.toString|toString(){}[0]
+    }
+
+    final object Cancelled : io.github.nativra.camerapicker/CameraPickerResult { // io.github.nativra.camerapicker/CameraPickerResult.Cancelled|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.camerapicker/CameraPickerResult.Cancelled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.camerapicker/CameraPickerResult.Cancelled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.camerapicker/CameraPickerResult.Cancelled.toString|toString(){}[0]
+    }
+}
+
+final class io.github.nativra.camerapicker/CameraPickerOptions { // io.github.nativra.camerapicker/CameraPickerOptions|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/Boolean = ..., io.github.nativra.camerapicker/CameraImageFormat = ..., kotlin/Double = ...) // io.github.nativra.camerapicker/CameraPickerOptions.<init>|<init>(kotlin.String?;kotlin.Boolean;io.github.nativra.camerapicker.CameraImageFormat;kotlin.Double){}[0]
+
+    final val androidFileProviderAuthority // io.github.nativra.camerapicker/CameraPickerOptions.androidFileProviderAuthority|{}androidFileProviderAuthority[0]
+        final fun <get-androidFileProviderAuthority>(): kotlin/String? // io.github.nativra.camerapicker/CameraPickerOptions.androidFileProviderAuthority.<get-androidFileProviderAuthority>|<get-androidFileProviderAuthority>(){}[0]
+    final val iosImageFormat // io.github.nativra.camerapicker/CameraPickerOptions.iosImageFormat|{}iosImageFormat[0]
+        final fun <get-iosImageFormat>(): io.github.nativra.camerapicker/CameraImageFormat // io.github.nativra.camerapicker/CameraPickerOptions.iosImageFormat.<get-iosImageFormat>|<get-iosImageFormat>(){}[0]
+    final val iosJpegQuality // io.github.nativra.camerapicker/CameraPickerOptions.iosJpegQuality|{}iosJpegQuality[0]
+        final fun <get-iosJpegQuality>(): kotlin/Double // io.github.nativra.camerapicker/CameraPickerOptions.iosJpegQuality.<get-iosJpegQuality>|<get-iosJpegQuality>(){}[0]
+    final val iosPhotoLibraryFallback // io.github.nativra.camerapicker/CameraPickerOptions.iosPhotoLibraryFallback|{}iosPhotoLibraryFallback[0]
+        final fun <get-iosPhotoLibraryFallback>(): kotlin/Boolean // io.github.nativra.camerapicker/CameraPickerOptions.iosPhotoLibraryFallback.<get-iosPhotoLibraryFallback>|<get-iosPhotoLibraryFallback>(){}[0]
+
+    final fun component1(): kotlin/String? // io.github.nativra.camerapicker/CameraPickerOptions.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // io.github.nativra.camerapicker/CameraPickerOptions.component2|component2(){}[0]
+    final fun component3(): io.github.nativra.camerapicker/CameraImageFormat // io.github.nativra.camerapicker/CameraPickerOptions.component3|component3(){}[0]
+    final fun component4(): kotlin/Double // io.github.nativra.camerapicker/CameraPickerOptions.component4|component4(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/Boolean = ..., io.github.nativra.camerapicker/CameraImageFormat = ..., kotlin/Double = ...): io.github.nativra.camerapicker/CameraPickerOptions // io.github.nativra.camerapicker/CameraPickerOptions.copy|copy(kotlin.String?;kotlin.Boolean;io.github.nativra.camerapicker.CameraImageFormat;kotlin.Double){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.camerapicker/CameraPickerOptions.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.camerapicker/CameraPickerOptions.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.camerapicker/CameraPickerOptions.toString|toString(){}[0]
+}
+
+final val io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerOptions$stableprop // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerOptions$stableprop|#static{}io_github_nativra_camerapicker_CameraPickerOptions$stableprop[0]
+final val io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Busy$stableprop // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Busy$stableprop|#static{}io_github_nativra_camerapicker_CameraPickerResult_Busy$stableprop[0]
+final val io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Cancelled$stableprop // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Cancelled$stableprop|#static{}io_github_nativra_camerapicker_CameraPickerResult_Cancelled$stableprop[0]
+final val io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Captured$stableprop // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Captured$stableprop|#static{}io_github_nativra_camerapicker_CameraPickerResult_Captured$stableprop[0]
+final val io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Failed$stableprop // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Failed$stableprop|#static{}io_github_nativra_camerapicker_CameraPickerResult_Failed$stableprop[0]
+final val io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Unavailable$stableprop // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Unavailable$stableprop|#static{}io_github_nativra_camerapicker_CameraPickerResult_Unavailable$stableprop[0]
+final val io.github.nativra.camerapicker/isCameraPickerSupported // io.github.nativra.camerapicker/isCameraPickerSupported|{}isCameraPickerSupported[0]
+    final fun <get-isCameraPickerSupported>(): kotlin/Boolean // io.github.nativra.camerapicker/isCameraPickerSupported.<get-isCameraPickerSupported>|<get-isCameraPickerSupported>(){}[0]
+
+final fun io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerOptions$stableprop_getter(): kotlin/Int // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerOptions$stableprop_getter|io_github_nativra_camerapicker_CameraPickerOptions$stableprop_getter(){}[0]
+final fun io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Busy$stableprop_getter(): kotlin/Int // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Busy$stableprop_getter|io_github_nativra_camerapicker_CameraPickerResult_Busy$stableprop_getter(){}[0]
+final fun io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Cancelled$stableprop_getter(): kotlin/Int // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Cancelled$stableprop_getter|io_github_nativra_camerapicker_CameraPickerResult_Cancelled$stableprop_getter(){}[0]
+final fun io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Captured$stableprop_getter(): kotlin/Int // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Captured$stableprop_getter|io_github_nativra_camerapicker_CameraPickerResult_Captured$stableprop_getter(){}[0]
+final fun io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Failed$stableprop_getter(): kotlin/Int // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Failed$stableprop_getter|io_github_nativra_camerapicker_CameraPickerResult_Failed$stableprop_getter(){}[0]
+final fun io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Unavailable$stableprop_getter(): kotlin/Int // io.github.nativra.camerapicker/io_github_nativra_camerapicker_CameraPickerResult_Unavailable$stableprop_getter|io_github_nativra_camerapicker_CameraPickerResult_Unavailable$stableprop_getter(){}[0]
+final fun io.github.nativra.camerapicker/rememberCameraPickerLauncher(kotlin/Function1<io.github.nativra.io/KmpFile, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int): io.github.nativra.camerapicker/CameraPickerLauncher // io.github.nativra.camerapicker/rememberCameraPickerLauncher|rememberCameraPickerLauncher(kotlin.Function1<io.github.nativra.io.KmpFile,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.github.nativra.camerapicker/rememberCameraPickerResultLauncher(io.github.nativra.camerapicker/CameraPickerOptions?, kotlin/Function1<io.github.nativra.camerapicker/CameraPickerResult, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.camerapicker/CameraPickerLauncher // io.github.nativra.camerapicker/rememberCameraPickerResultLauncher|rememberCameraPickerResultLauncher(io.github.nativra.camerapicker.CameraPickerOptions?;kotlin.Function1<io.github.nativra.camerapicker.CameraPickerResult,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]

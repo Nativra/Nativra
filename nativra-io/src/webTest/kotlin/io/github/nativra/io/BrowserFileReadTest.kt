@@ -18,6 +18,17 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 internal expect fun browserFixtureFile(name: String, content: String): File
+internal expect fun browserBinaryFixtureFile(name: String, bytes: ByteArray): File
+internal expect fun browserSpoofedSizeFile(
+    name: String,
+    bytes: ByteArray,
+    reportedSize: Double,
+    spoofSliceSize: Boolean,
+): File
+internal expect fun installBrowserSliceSpy(file: File)
+internal expect fun browserSliceCallCount(file: File): Int
+internal expect fun browserLastSliceEnd(file: File): Double
+internal expect fun browserReaderResultByteLength(reader: FileReader): Double
 internal expect fun installBrowserReaderErrorFixture(reader: FileReader, nonStringName: Boolean)
 internal expect fun removeBrowserReaderErrorFixture(reader: FileReader): Boolean
 

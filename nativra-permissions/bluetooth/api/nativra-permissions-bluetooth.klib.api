@@ -1,0 +1,16 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-permissions-bluetooth>
+final val io.github.nativra.permissions/BluetoothAdvertise // io.github.nativra.permissions/BluetoothAdvertise|@io.github.nativra.permissions.Permission.Companion{}BluetoothAdvertise[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-BluetoothAdvertise>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/BluetoothAdvertise.<get-BluetoothAdvertise>|<get-BluetoothAdvertise>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/BluetoothConnect // io.github.nativra.permissions/BluetoothConnect|@io.github.nativra.permissions.Permission.Companion{}BluetoothConnect[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-BluetoothConnect>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/BluetoothConnect.<get-BluetoothConnect>|<get-BluetoothConnect>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/BluetoothLe // io.github.nativra.permissions/BluetoothLe|@io.github.nativra.permissions.Permission.Companion{}BluetoothLe[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-BluetoothLe>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/BluetoothLe.<get-BluetoothLe>|<get-BluetoothLe>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/BluetoothScan // io.github.nativra.permissions/BluetoothScan|@io.github.nativra.permissions.Permission.Companion{}BluetoothScan[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-BluetoothScan>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/BluetoothScan.<get-BluetoothScan>|<get-BluetoothScan>@io.github.nativra.permissions.Permission.Companion(){}[0]

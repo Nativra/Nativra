@@ -1,0 +1,379 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-geo>
+final enum class io.github.nativra.geo/LocationPermissionAccuracy : kotlin/Enum<io.github.nativra.geo/LocationPermissionAccuracy> { // io.github.nativra.geo/LocationPermissionAccuracy|null[0]
+    enum entry Approximate // io.github.nativra.geo/LocationPermissionAccuracy.Approximate|null[0]
+    enum entry Precise // io.github.nativra.geo/LocationPermissionAccuracy.Precise|null[0]
+
+    final val entries // io.github.nativra.geo/LocationPermissionAccuracy.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.geo/LocationPermissionAccuracy> // io.github.nativra.geo/LocationPermissionAccuracy.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.geo/LocationPermissionAccuracy // io.github.nativra.geo/LocationPermissionAccuracy.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.geo/LocationPermissionAccuracy> // io.github.nativra.geo/LocationPermissionAccuracy.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.geo/LocationTrackingCapability : kotlin/Enum<io.github.nativra.geo/LocationTrackingCapability> { // io.github.nativra.geo/LocationTrackingCapability|null[0]
+    enum entry Foreground // io.github.nativra.geo/LocationTrackingCapability.Foreground|null[0]
+    enum entry Unsupported // io.github.nativra.geo/LocationTrackingCapability.Unsupported|null[0]
+
+    final val entries // io.github.nativra.geo/LocationTrackingCapability.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.geo/LocationTrackingCapability> // io.github.nativra.geo/LocationTrackingCapability.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.geo/LocationTrackingCapability // io.github.nativra.geo/LocationTrackingCapability.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.geo/LocationTrackingCapability> // io.github.nativra.geo/LocationTrackingCapability.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.geo/LocationTrackingFailure : kotlin/Enum<io.github.nativra.geo/LocationTrackingFailure> { // io.github.nativra.geo/LocationTrackingFailure|null[0]
+    enum entry Closed // io.github.nativra.geo/LocationTrackingFailure.Closed|null[0]
+    enum entry InvalidLocation // io.github.nativra.geo/LocationTrackingFailure.InvalidLocation|null[0]
+    enum entry NotBound // io.github.nativra.geo/LocationTrackingFailure.NotBound|null[0]
+    enum entry OwnerInactive // io.github.nativra.geo/LocationTrackingFailure.OwnerInactive|null[0]
+    enum entry PermissionDenied // io.github.nativra.geo/LocationTrackingFailure.PermissionDenied|null[0]
+    enum entry ProviderError // io.github.nativra.geo/LocationTrackingFailure.ProviderError|null[0]
+    enum entry ProviderUnavailable // io.github.nativra.geo/LocationTrackingFailure.ProviderUnavailable|null[0]
+    enum entry RemovalFailed // io.github.nativra.geo/LocationTrackingFailure.RemovalFailed|null[0]
+
+    final val entries // io.github.nativra.geo/LocationTrackingFailure.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.geo/LocationTrackingFailure> // io.github.nativra.geo/LocationTrackingFailure.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.geo/LocationTrackingFailure // io.github.nativra.geo/LocationTrackingFailure.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.geo/LocationTrackingFailure> // io.github.nativra.geo/LocationTrackingFailure.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.geo/LocationTrackingPhase : kotlin/Enum<io.github.nativra.geo/LocationTrackingPhase> { // io.github.nativra.geo/LocationTrackingPhase|null[0]
+    enum entry Closed // io.github.nativra.geo/LocationTrackingPhase.Closed|null[0]
+    enum entry Failed // io.github.nativra.geo/LocationTrackingPhase.Failed|null[0]
+    enum entry Idle // io.github.nativra.geo/LocationTrackingPhase.Idle|null[0]
+    enum entry Starting // io.github.nativra.geo/LocationTrackingPhase.Starting|null[0]
+    enum entry Stopped // io.github.nativra.geo/LocationTrackingPhase.Stopped|null[0]
+    enum entry Stopping // io.github.nativra.geo/LocationTrackingPhase.Stopping|null[0]
+    enum entry Tracking // io.github.nativra.geo/LocationTrackingPhase.Tracking|null[0]
+    enum entry Unbound // io.github.nativra.geo/LocationTrackingPhase.Unbound|null[0]
+    enum entry Unsupported // io.github.nativra.geo/LocationTrackingPhase.Unsupported|null[0]
+
+    final val entries // io.github.nativra.geo/LocationTrackingPhase.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.geo/LocationTrackingPhase> // io.github.nativra.geo/LocationTrackingPhase.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.geo/LocationTrackingPhase // io.github.nativra.geo/LocationTrackingPhase.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.geo/LocationTrackingPhase> // io.github.nativra.geo/LocationTrackingPhase.values|values#static(){}[0]
+}
+
+sealed interface io.github.nativra.geo/LocationStartResult { // io.github.nativra.geo/LocationStartResult|null[0]
+    final class Failed : io.github.nativra.geo/LocationStartResult { // io.github.nativra.geo/LocationStartResult.Failed|null[0]
+        constructor <init>(io.github.nativra.geo/LocationTrackingError) // io.github.nativra.geo/LocationStartResult.Failed.<init>|<init>(io.github.nativra.geo.LocationTrackingError){}[0]
+
+        final val error // io.github.nativra.geo/LocationStartResult.Failed.error|{}error[0]
+            final fun <get-error>(): io.github.nativra.geo/LocationTrackingError // io.github.nativra.geo/LocationStartResult.Failed.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): io.github.nativra.geo/LocationTrackingError // io.github.nativra.geo/LocationStartResult.Failed.component1|component1(){}[0]
+        final fun copy(io.github.nativra.geo/LocationTrackingError = ...): io.github.nativra.geo/LocationStartResult.Failed // io.github.nativra.geo/LocationStartResult.Failed.copy|copy(io.github.nativra.geo.LocationTrackingError){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LocationStartResult.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.geo/LocationStartResult.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.geo/LocationStartResult.Failed.toString|toString(){}[0]
+    }
+
+    final object AlreadyStarted : io.github.nativra.geo/LocationStartResult { // io.github.nativra.geo/LocationStartResult.AlreadyStarted|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LocationStartResult.AlreadyStarted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.geo/LocationStartResult.AlreadyStarted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.geo/LocationStartResult.AlreadyStarted.toString|toString(){}[0]
+    }
+
+    final object Cancelled : io.github.nativra.geo/LocationStartResult { // io.github.nativra.geo/LocationStartResult.Cancelled|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LocationStartResult.Cancelled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.geo/LocationStartResult.Cancelled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.geo/LocationStartResult.Cancelled.toString|toString(){}[0]
+    }
+
+    final object InProgress : io.github.nativra.geo/LocationStartResult { // io.github.nativra.geo/LocationStartResult.InProgress|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LocationStartResult.InProgress.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.geo/LocationStartResult.InProgress.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.geo/LocationStartResult.InProgress.toString|toString(){}[0]
+    }
+
+    final object Started : io.github.nativra.geo/LocationStartResult { // io.github.nativra.geo/LocationStartResult.Started|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LocationStartResult.Started.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.geo/LocationStartResult.Started.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.geo/LocationStartResult.Started.toString|toString(){}[0]
+    }
+
+    final object Unsupported : io.github.nativra.geo/LocationStartResult { // io.github.nativra.geo/LocationStartResult.Unsupported|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LocationStartResult.Unsupported.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.geo/LocationStartResult.Unsupported.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.geo/LocationStartResult.Unsupported.toString|toString(){}[0]
+    }
+}
+
+final class io.github.nativra.geo/Altitude { // io.github.nativra.geo/Altitude|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double?) // io.github.nativra.geo/Altitude.<init>|<init>(kotlin.Double;kotlin.Double?){}[0]
+
+    final val altitudeAccuracyMeters // io.github.nativra.geo/Altitude.altitudeAccuracyMeters|{}altitudeAccuracyMeters[0]
+        final fun <get-altitudeAccuracyMeters>(): kotlin/Double? // io.github.nativra.geo/Altitude.altitudeAccuracyMeters.<get-altitudeAccuracyMeters>|<get-altitudeAccuracyMeters>(){}[0]
+    final val altitudeMeters // io.github.nativra.geo/Altitude.altitudeMeters|{}altitudeMeters[0]
+        final fun <get-altitudeMeters>(): kotlin/Double // io.github.nativra.geo/Altitude.altitudeMeters.<get-altitudeMeters>|<get-altitudeMeters>(){}[0]
+
+    final fun component1(): kotlin/Double // io.github.nativra.geo/Altitude.component1|component1(){}[0]
+    final fun component2(): kotlin/Double? // io.github.nativra.geo/Altitude.component2|component2(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double? = ...): io.github.nativra.geo/Altitude // io.github.nativra.geo/Altitude.copy|copy(kotlin.Double;kotlin.Double?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/Altitude.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.geo/Altitude.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.geo/Altitude.toString|toString(){}[0]
+}
+
+final class io.github.nativra.geo/Azimuth { // io.github.nativra.geo/Azimuth|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double?) // io.github.nativra.geo/Azimuth.<init>|<init>(kotlin.Double;kotlin.Double?){}[0]
+
+    final val azimuthAccuracyDegrees // io.github.nativra.geo/Azimuth.azimuthAccuracyDegrees|{}azimuthAccuracyDegrees[0]
+        final fun <get-azimuthAccuracyDegrees>(): kotlin/Double? // io.github.nativra.geo/Azimuth.azimuthAccuracyDegrees.<get-azimuthAccuracyDegrees>|<get-azimuthAccuracyDegrees>(){}[0]
+    final val azimuthDegrees // io.github.nativra.geo/Azimuth.azimuthDegrees|{}azimuthDegrees[0]
+        final fun <get-azimuthDegrees>(): kotlin/Double // io.github.nativra.geo/Azimuth.azimuthDegrees.<get-azimuthDegrees>|<get-azimuthDegrees>(){}[0]
+
+    final fun component1(): kotlin/Double // io.github.nativra.geo/Azimuth.component1|component1(){}[0]
+    final fun component2(): kotlin/Double? // io.github.nativra.geo/Azimuth.component2|component2(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double? = ...): io.github.nativra.geo/Azimuth // io.github.nativra.geo/Azimuth.copy|copy(kotlin.Double;kotlin.Double?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/Azimuth.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.geo/Azimuth.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.geo/Azimuth.toString|toString(){}[0]
+}
+
+final class io.github.nativra.geo/ExtendedLocation { // io.github.nativra.geo/ExtendedLocation|null[0]
+    constructor <init>(io.github.nativra.geo/Location, io.github.nativra.geo/Azimuth, io.github.nativra.geo/Speed, io.github.nativra.geo/Altitude, kotlin/Long) // io.github.nativra.geo/ExtendedLocation.<init>|<init>(io.github.nativra.geo.Location;io.github.nativra.geo.Azimuth;io.github.nativra.geo.Speed;io.github.nativra.geo.Altitude;kotlin.Long){}[0]
+
+    final val altitude // io.github.nativra.geo/ExtendedLocation.altitude|{}altitude[0]
+        final fun <get-altitude>(): io.github.nativra.geo/Altitude // io.github.nativra.geo/ExtendedLocation.altitude.<get-altitude>|<get-altitude>(){}[0]
+    final val azimuth // io.github.nativra.geo/ExtendedLocation.azimuth|{}azimuth[0]
+        final fun <get-azimuth>(): io.github.nativra.geo/Azimuth // io.github.nativra.geo/ExtendedLocation.azimuth.<get-azimuth>|<get-azimuth>(){}[0]
+    final val location // io.github.nativra.geo/ExtendedLocation.location|{}location[0]
+        final fun <get-location>(): io.github.nativra.geo/Location // io.github.nativra.geo/ExtendedLocation.location.<get-location>|<get-location>(){}[0]
+    final val speed // io.github.nativra.geo/ExtendedLocation.speed|{}speed[0]
+        final fun <get-speed>(): io.github.nativra.geo/Speed // io.github.nativra.geo/ExtendedLocation.speed.<get-speed>|<get-speed>(){}[0]
+    final val timestampMs // io.github.nativra.geo/ExtendedLocation.timestampMs|{}timestampMs[0]
+        final fun <get-timestampMs>(): kotlin/Long // io.github.nativra.geo/ExtendedLocation.timestampMs.<get-timestampMs>|<get-timestampMs>(){}[0]
+
+    final fun component1(): io.github.nativra.geo/Location // io.github.nativra.geo/ExtendedLocation.component1|component1(){}[0]
+    final fun component2(): io.github.nativra.geo/Azimuth // io.github.nativra.geo/ExtendedLocation.component2|component2(){}[0]
+    final fun component3(): io.github.nativra.geo/Speed // io.github.nativra.geo/ExtendedLocation.component3|component3(){}[0]
+    final fun component4(): io.github.nativra.geo/Altitude // io.github.nativra.geo/ExtendedLocation.component4|component4(){}[0]
+    final fun component5(): kotlin/Long // io.github.nativra.geo/ExtendedLocation.component5|component5(){}[0]
+    final fun copy(io.github.nativra.geo/Location = ..., io.github.nativra.geo/Azimuth = ..., io.github.nativra.geo/Speed = ..., io.github.nativra.geo/Altitude = ..., kotlin/Long = ...): io.github.nativra.geo/ExtendedLocation // io.github.nativra.geo/ExtendedLocation.copy|copy(io.github.nativra.geo.Location;io.github.nativra.geo.Azimuth;io.github.nativra.geo.Speed;io.github.nativra.geo.Altitude;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/ExtendedLocation.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.geo/ExtendedLocation.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.geo/ExtendedLocation.toString|toString(){}[0]
+}
+
+final class io.github.nativra.geo/LatLng { // io.github.nativra.geo/LatLng|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double) // io.github.nativra.geo/LatLng.<init>|<init>(kotlin.Double;kotlin.Double){}[0]
+
+    final val isValid // io.github.nativra.geo/LatLng.isValid|{}isValid[0]
+        final fun <get-isValid>(): kotlin/Boolean // io.github.nativra.geo/LatLng.isValid.<get-isValid>|<get-isValid>(){}[0]
+    final val latitude // io.github.nativra.geo/LatLng.latitude|{}latitude[0]
+        final fun <get-latitude>(): kotlin/Double // io.github.nativra.geo/LatLng.latitude.<get-latitude>|<get-latitude>(){}[0]
+    final val longitude // io.github.nativra.geo/LatLng.longitude|{}longitude[0]
+        final fun <get-longitude>(): kotlin/Double // io.github.nativra.geo/LatLng.longitude.<get-longitude>|<get-longitude>(){}[0]
+
+    final fun component1(): kotlin/Double // io.github.nativra.geo/LatLng.component1|component1(){}[0]
+    final fun component2(): kotlin/Double // io.github.nativra.geo/LatLng.component2|component2(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double = ...): io.github.nativra.geo/LatLng // io.github.nativra.geo/LatLng.copy|copy(kotlin.Double;kotlin.Double){}[0]
+    final fun distanceTo(io.github.nativra.geo/LatLng): kotlin/Double // io.github.nativra.geo/LatLng.distanceTo|distanceTo(io.github.nativra.geo.LatLng){}[0]
+    final fun distanceToOrNull(io.github.nativra.geo/LatLng): kotlin/Double? // io.github.nativra.geo/LatLng.distanceToOrNull|distanceToOrNull(io.github.nativra.geo.LatLng){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LatLng.equals|equals(kotlin.Any?){}[0]
+    final fun getAngleTo(io.github.nativra.geo/LatLng, kotlin/Boolean = ...): kotlin/Double // io.github.nativra.geo/LatLng.getAngleTo|getAngleTo(io.github.nativra.geo.LatLng;kotlin.Boolean){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.geo/LatLng.hashCode|hashCode(){}[0]
+    final fun initialBearingToOrNull(io.github.nativra.geo/LatLng, kotlin/Boolean = ...): kotlin/Double? // io.github.nativra.geo/LatLng.initialBearingToOrNull|initialBearingToOrNull(io.github.nativra.geo.LatLng;kotlin.Boolean){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.geo/LatLng.toString|toString(){}[0]
+
+    final object Companion { // io.github.nativra.geo/LatLng.Companion|null[0]
+        final const val EarthRadius // io.github.nativra.geo/LatLng.Companion.EarthRadius|{}EarthRadius[0]
+            final fun <get-EarthRadius>(): kotlin/Double // io.github.nativra.geo/LatLng.Companion.EarthRadius.<get-EarthRadius>|<get-EarthRadius>(){}[0]
+
+        final fun normalized(kotlin/Double, kotlin/Double): io.github.nativra.geo/LatLng // io.github.nativra.geo/LatLng.Companion.normalized|normalized(kotlin.Double;kotlin.Double){}[0]
+        final fun validated(kotlin/Double, kotlin/Double): io.github.nativra.geo/LatLng // io.github.nativra.geo/LatLng.Companion.validated|validated(kotlin.Double;kotlin.Double){}[0]
+    }
+}
+
+final class io.github.nativra.geo/Location { // io.github.nativra.geo/Location|null[0]
+    constructor <init>(io.github.nativra.geo/LatLng, kotlin/Double) // io.github.nativra.geo/Location.<init>|<init>(io.github.nativra.geo.LatLng;kotlin.Double){}[0]
+
+    final val coordinates // io.github.nativra.geo/Location.coordinates|{}coordinates[0]
+        final fun <get-coordinates>(): io.github.nativra.geo/LatLng // io.github.nativra.geo/Location.coordinates.<get-coordinates>|<get-coordinates>(){}[0]
+    final val coordinatesAccuracyMeters // io.github.nativra.geo/Location.coordinatesAccuracyMeters|{}coordinatesAccuracyMeters[0]
+        final fun <get-coordinatesAccuracyMeters>(): kotlin/Double // io.github.nativra.geo/Location.coordinatesAccuracyMeters.<get-coordinatesAccuracyMeters>|<get-coordinatesAccuracyMeters>(){}[0]
+
+    final fun component1(): io.github.nativra.geo/LatLng // io.github.nativra.geo/Location.component1|component1(){}[0]
+    final fun component2(): kotlin/Double // io.github.nativra.geo/Location.component2|component2(){}[0]
+    final fun copy(io.github.nativra.geo/LatLng = ..., kotlin/Double = ...): io.github.nativra.geo/Location // io.github.nativra.geo/Location.copy|copy(io.github.nativra.geo.LatLng;kotlin.Double){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/Location.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.geo/Location.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.geo/Location.toString|toString(){}[0]
+}
+
+final class io.github.nativra.geo/LocationFix { // io.github.nativra.geo/LocationFix|null[0]
+    constructor <init>(io.github.nativra.geo/LatLng, kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Long? = ..., kotlin/Long? = ..., kotlin/Boolean? = ...) // io.github.nativra.geo/LocationFix.<init>|<init>(io.github.nativra.geo.LatLng;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Long?;kotlin.Long?;kotlin.Boolean?){}[0]
+
+    final val altitude // io.github.nativra.geo/LocationFix.altitude|{}altitude[0]
+        final fun <get-altitude>(): io.github.nativra.geo/Altitude? // io.github.nativra.geo/LocationFix.altitude.<get-altitude>|<get-altitude>(){}[0]
+    final val altitudeAccuracyMeters // io.github.nativra.geo/LocationFix.altitudeAccuracyMeters|{}altitudeAccuracyMeters[0]
+        final fun <get-altitudeAccuracyMeters>(): kotlin/Double? // io.github.nativra.geo/LocationFix.altitudeAccuracyMeters.<get-altitudeAccuracyMeters>|<get-altitudeAccuracyMeters>(){}[0]
+    final val altitudeMeters // io.github.nativra.geo/LocationFix.altitudeMeters|{}altitudeMeters[0]
+        final fun <get-altitudeMeters>(): kotlin/Double? // io.github.nativra.geo/LocationFix.altitudeMeters.<get-altitudeMeters>|<get-altitudeMeters>(){}[0]
+    final val coordinates // io.github.nativra.geo/LocationFix.coordinates|{}coordinates[0]
+        final fun <get-coordinates>(): io.github.nativra.geo/LatLng // io.github.nativra.geo/LocationFix.coordinates.<get-coordinates>|<get-coordinates>(){}[0]
+    final val coordinatesAccuracyMeters // io.github.nativra.geo/LocationFix.coordinatesAccuracyMeters|{}coordinatesAccuracyMeters[0]
+        final fun <get-coordinatesAccuracyMeters>(): kotlin/Double? // io.github.nativra.geo/LocationFix.coordinatesAccuracyMeters.<get-coordinatesAccuracyMeters>|<get-coordinatesAccuracyMeters>(){}[0]
+    final val course // io.github.nativra.geo/LocationFix.course|{}course[0]
+        final fun <get-course>(): io.github.nativra.geo/Azimuth? // io.github.nativra.geo/LocationFix.course.<get-course>|<get-course>(){}[0]
+    final val courseAccuracyDegrees // io.github.nativra.geo/LocationFix.courseAccuracyDegrees|{}courseAccuracyDegrees[0]
+        final fun <get-courseAccuracyDegrees>(): kotlin/Double? // io.github.nativra.geo/LocationFix.courseAccuracyDegrees.<get-courseAccuracyDegrees>|<get-courseAccuracyDegrees>(){}[0]
+    final val courseDegrees // io.github.nativra.geo/LocationFix.courseDegrees|{}courseDegrees[0]
+        final fun <get-courseDegrees>(): kotlin/Double? // io.github.nativra.geo/LocationFix.courseDegrees.<get-courseDegrees>|<get-courseDegrees>(){}[0]
+    final val elapsedRealtimeNanos // io.github.nativra.geo/LocationFix.elapsedRealtimeNanos|{}elapsedRealtimeNanos[0]
+        final fun <get-elapsedRealtimeNanos>(): kotlin/Long? // io.github.nativra.geo/LocationFix.elapsedRealtimeNanos.<get-elapsedRealtimeNanos>|<get-elapsedRealtimeNanos>(){}[0]
+    final val isMock // io.github.nativra.geo/LocationFix.isMock|{}isMock[0]
+        final fun <get-isMock>(): kotlin/Boolean? // io.github.nativra.geo/LocationFix.isMock.<get-isMock>|<get-isMock>(){}[0]
+    final val speed // io.github.nativra.geo/LocationFix.speed|{}speed[0]
+        final fun <get-speed>(): io.github.nativra.geo/Speed? // io.github.nativra.geo/LocationFix.speed.<get-speed>|<get-speed>(){}[0]
+    final val speedAccuracyMps // io.github.nativra.geo/LocationFix.speedAccuracyMps|{}speedAccuracyMps[0]
+        final fun <get-speedAccuracyMps>(): kotlin/Double? // io.github.nativra.geo/LocationFix.speedAccuracyMps.<get-speedAccuracyMps>|<get-speedAccuracyMps>(){}[0]
+    final val speedMps // io.github.nativra.geo/LocationFix.speedMps|{}speedMps[0]
+        final fun <get-speedMps>(): kotlin/Double? // io.github.nativra.geo/LocationFix.speedMps.<get-speedMps>|<get-speedMps>(){}[0]
+    final val timestampMs // io.github.nativra.geo/LocationFix.timestampMs|{}timestampMs[0]
+        final fun <get-timestampMs>(): kotlin/Long? // io.github.nativra.geo/LocationFix.timestampMs.<get-timestampMs>|<get-timestampMs>(){}[0]
+
+    final fun component1(): io.github.nativra.geo/LatLng // io.github.nativra.geo/LocationFix.component1|component1(){}[0]
+    final fun component10(): kotlin/Long? // io.github.nativra.geo/LocationFix.component10|component10(){}[0]
+    final fun component11(): kotlin/Boolean? // io.github.nativra.geo/LocationFix.component11|component11(){}[0]
+    final fun component2(): kotlin/Double? // io.github.nativra.geo/LocationFix.component2|component2(){}[0]
+    final fun component3(): kotlin/Double? // io.github.nativra.geo/LocationFix.component3|component3(){}[0]
+    final fun component4(): kotlin/Double? // io.github.nativra.geo/LocationFix.component4|component4(){}[0]
+    final fun component5(): kotlin/Double? // io.github.nativra.geo/LocationFix.component5|component5(){}[0]
+    final fun component6(): kotlin/Double? // io.github.nativra.geo/LocationFix.component6|component6(){}[0]
+    final fun component7(): kotlin/Double? // io.github.nativra.geo/LocationFix.component7|component7(){}[0]
+    final fun component8(): kotlin/Double? // io.github.nativra.geo/LocationFix.component8|component8(){}[0]
+    final fun component9(): kotlin/Long? // io.github.nativra.geo/LocationFix.component9|component9(){}[0]
+    final fun copy(io.github.nativra.geo/LatLng = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Long? = ..., kotlin/Long? = ..., kotlin/Boolean? = ...): io.github.nativra.geo/LocationFix // io.github.nativra.geo/LocationFix.copy|copy(io.github.nativra.geo.LatLng;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Long?;kotlin.Long?;kotlin.Boolean?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LocationFix.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.geo/LocationFix.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.geo/LocationFix.toString|toString(){}[0]
+}
+
+final class io.github.nativra.geo/LocationTracker { // io.github.nativra.geo/LocationTracker|null[0]
+    constructor <init>() // io.github.nativra.geo/LocationTracker.<init>|<init>(){}[0]
+
+    final val capability // io.github.nativra.geo/LocationTracker.capability|{}capability[0]
+        final fun <get-capability>(): io.github.nativra.geo/LocationTrackingCapability // io.github.nativra.geo/LocationTracker.capability.<get-capability>|<get-capability>(){}[0]
+    final val extendedLocationState // io.github.nativra.geo/LocationTracker.extendedLocationState|{}extendedLocationState[0]
+        final fun <get-extendedLocationState>(): androidx.compose.runtime/State<io.github.nativra.geo/ExtendedLocation> // io.github.nativra.geo/LocationTracker.extendedLocationState.<get-extendedLocationState>|<get-extendedLocationState>(){}[0]
+    final val fixState // io.github.nativra.geo/LocationTracker.fixState|{}fixState[0]
+        final fun <get-fixState>(): androidx.compose.runtime/State<io.github.nativra.geo/LocationFix?> // io.github.nativra.geo/LocationTracker.fixState.<get-fixState>|<get-fixState>(){}[0]
+    final val locationState // io.github.nativra.geo/LocationTracker.locationState|{}locationState[0]
+        final fun <get-locationState>(): androidx.compose.runtime/State<io.github.nativra.geo/LatLng> // io.github.nativra.geo/LocationTracker.locationState.<get-locationState>|<get-locationState>(){}[0]
+    final val snapshotState // io.github.nativra.geo/LocationTracker.snapshotState|{}snapshotState[0]
+        final fun <get-snapshotState>(): androidx.compose.runtime/State<io.github.nativra.geo/LocationTrackingSnapshot> // io.github.nativra.geo/LocationTracker.snapshotState.<get-snapshotState>|<get-snapshotState>(){}[0]
+
+    final fun close() // io.github.nativra.geo/LocationTracker.close|close(){}[0]
+    final fun stopTracking() // io.github.nativra.geo/LocationTracker.stopTracking|stopTracking(){}[0]
+    final suspend fun startTracking() // io.github.nativra.geo/LocationTracker.startTracking|startTracking(){}[0]
+    final suspend fun startTrackingWithResult(): io.github.nativra.geo/LocationStartResult // io.github.nativra.geo/LocationTracker.startTrackingWithResult|startTrackingWithResult(){}[0]
+}
+
+final class io.github.nativra.geo/LocationTrackingError { // io.github.nativra.geo/LocationTrackingError|null[0]
+    constructor <init>(io.github.nativra.geo/LocationTrackingFailure, kotlin/Throwable? = ..., kotlin/Int? = ...) // io.github.nativra.geo/LocationTrackingError.<init>|<init>(io.github.nativra.geo.LocationTrackingFailure;kotlin.Throwable?;kotlin.Int?){}[0]
+
+    final val cause // io.github.nativra.geo/LocationTrackingError.cause|{}cause[0]
+        final fun <get-cause>(): kotlin/Throwable? // io.github.nativra.geo/LocationTrackingError.cause.<get-cause>|<get-cause>(){}[0]
+    final val platformCode // io.github.nativra.geo/LocationTrackingError.platformCode|{}platformCode[0]
+        final fun <get-platformCode>(): kotlin/Int? // io.github.nativra.geo/LocationTrackingError.platformCode.<get-platformCode>|<get-platformCode>(){}[0]
+    final val reason // io.github.nativra.geo/LocationTrackingError.reason|{}reason[0]
+        final fun <get-reason>(): io.github.nativra.geo/LocationTrackingFailure // io.github.nativra.geo/LocationTrackingError.reason.<get-reason>|<get-reason>(){}[0]
+
+    final fun component1(): io.github.nativra.geo/LocationTrackingFailure // io.github.nativra.geo/LocationTrackingError.component1|component1(){}[0]
+    final fun component2(): kotlin/Throwable? // io.github.nativra.geo/LocationTrackingError.component2|component2(){}[0]
+    final fun component3(): kotlin/Int? // io.github.nativra.geo/LocationTrackingError.component3|component3(){}[0]
+    final fun copy(io.github.nativra.geo/LocationTrackingFailure = ..., kotlin/Throwable? = ..., kotlin/Int? = ...): io.github.nativra.geo/LocationTrackingError // io.github.nativra.geo/LocationTrackingError.copy|copy(io.github.nativra.geo.LocationTrackingFailure;kotlin.Throwable?;kotlin.Int?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LocationTrackingError.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.geo/LocationTrackingError.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.geo/LocationTrackingError.toString|toString(){}[0]
+}
+
+final class io.github.nativra.geo/LocationTrackingSnapshot { // io.github.nativra.geo/LocationTrackingSnapshot|null[0]
+    constructor <init>(io.github.nativra.geo/LocationTrackingPhase, io.github.nativra.geo/LocationFix? = ..., io.github.nativra.geo/LocationPermissionAccuracy? = ..., kotlin/Boolean? = ..., io.github.nativra.geo/LocationTrackingError? = ..., io.github.nativra.geo/LocationTrackingError? = ...) // io.github.nativra.geo/LocationTrackingSnapshot.<init>|<init>(io.github.nativra.geo.LocationTrackingPhase;io.github.nativra.geo.LocationFix?;io.github.nativra.geo.LocationPermissionAccuracy?;kotlin.Boolean?;io.github.nativra.geo.LocationTrackingError?;io.github.nativra.geo.LocationTrackingError?){}[0]
+
+    final val cleanupError // io.github.nativra.geo/LocationTrackingSnapshot.cleanupError|{}cleanupError[0]
+        final fun <get-cleanupError>(): io.github.nativra.geo/LocationTrackingError? // io.github.nativra.geo/LocationTrackingSnapshot.cleanupError.<get-cleanupError>|<get-cleanupError>(){}[0]
+    final val error // io.github.nativra.geo/LocationTrackingSnapshot.error|{}error[0]
+        final fun <get-error>(): io.github.nativra.geo/LocationTrackingError? // io.github.nativra.geo/LocationTrackingSnapshot.error.<get-error>|<get-error>(){}[0]
+    final val fix // io.github.nativra.geo/LocationTrackingSnapshot.fix|{}fix[0]
+        final fun <get-fix>(): io.github.nativra.geo/LocationFix? // io.github.nativra.geo/LocationTrackingSnapshot.fix.<get-fix>|<get-fix>(){}[0]
+    final val isProviderAvailable // io.github.nativra.geo/LocationTrackingSnapshot.isProviderAvailable|{}isProviderAvailable[0]
+        final fun <get-isProviderAvailable>(): kotlin/Boolean? // io.github.nativra.geo/LocationTrackingSnapshot.isProviderAvailable.<get-isProviderAvailable>|<get-isProviderAvailable>(){}[0]
+    final val permissionAccuracy // io.github.nativra.geo/LocationTrackingSnapshot.permissionAccuracy|{}permissionAccuracy[0]
+        final fun <get-permissionAccuracy>(): io.github.nativra.geo/LocationPermissionAccuracy? // io.github.nativra.geo/LocationTrackingSnapshot.permissionAccuracy.<get-permissionAccuracy>|<get-permissionAccuracy>(){}[0]
+    final val phase // io.github.nativra.geo/LocationTrackingSnapshot.phase|{}phase[0]
+        final fun <get-phase>(): io.github.nativra.geo/LocationTrackingPhase // io.github.nativra.geo/LocationTrackingSnapshot.phase.<get-phase>|<get-phase>(){}[0]
+
+    final fun component1(): io.github.nativra.geo/LocationTrackingPhase // io.github.nativra.geo/LocationTrackingSnapshot.component1|component1(){}[0]
+    final fun component2(): io.github.nativra.geo/LocationFix? // io.github.nativra.geo/LocationTrackingSnapshot.component2|component2(){}[0]
+    final fun component3(): io.github.nativra.geo/LocationPermissionAccuracy? // io.github.nativra.geo/LocationTrackingSnapshot.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean? // io.github.nativra.geo/LocationTrackingSnapshot.component4|component4(){}[0]
+    final fun component5(): io.github.nativra.geo/LocationTrackingError? // io.github.nativra.geo/LocationTrackingSnapshot.component5|component5(){}[0]
+    final fun component6(): io.github.nativra.geo/LocationTrackingError? // io.github.nativra.geo/LocationTrackingSnapshot.component6|component6(){}[0]
+    final fun copy(io.github.nativra.geo/LocationTrackingPhase = ..., io.github.nativra.geo/LocationFix? = ..., io.github.nativra.geo/LocationPermissionAccuracy? = ..., kotlin/Boolean? = ..., io.github.nativra.geo/LocationTrackingError? = ..., io.github.nativra.geo/LocationTrackingError? = ...): io.github.nativra.geo/LocationTrackingSnapshot // io.github.nativra.geo/LocationTrackingSnapshot.copy|copy(io.github.nativra.geo.LocationTrackingPhase;io.github.nativra.geo.LocationFix?;io.github.nativra.geo.LocationPermissionAccuracy?;kotlin.Boolean?;io.github.nativra.geo.LocationTrackingError?;io.github.nativra.geo.LocationTrackingError?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/LocationTrackingSnapshot.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.geo/LocationTrackingSnapshot.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.geo/LocationTrackingSnapshot.toString|toString(){}[0]
+}
+
+final class io.github.nativra.geo/Speed { // io.github.nativra.geo/Speed|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double?) // io.github.nativra.geo/Speed.<init>|<init>(kotlin.Double;kotlin.Double?){}[0]
+
+    final val speedAccuracyMps // io.github.nativra.geo/Speed.speedAccuracyMps|{}speedAccuracyMps[0]
+        final fun <get-speedAccuracyMps>(): kotlin/Double? // io.github.nativra.geo/Speed.speedAccuracyMps.<get-speedAccuracyMps>|<get-speedAccuracyMps>(){}[0]
+    final val speedMps // io.github.nativra.geo/Speed.speedMps|{}speedMps[0]
+        final fun <get-speedMps>(): kotlin/Double // io.github.nativra.geo/Speed.speedMps.<get-speedMps>|<get-speedMps>(){}[0]
+
+    final fun component1(): kotlin/Double // io.github.nativra.geo/Speed.component1|component1(){}[0]
+    final fun component2(): kotlin/Double? // io.github.nativra.geo/Speed.component2|component2(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double? = ...): io.github.nativra.geo/Speed // io.github.nativra.geo/Speed.copy|copy(kotlin.Double;kotlin.Double?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.geo/Speed.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.geo/Speed.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.geo/Speed.toString|toString(){}[0]
+}
+
+final val io.github.nativra.geo/io_github_nativra_geo_Altitude$stableprop // io.github.nativra.geo/io_github_nativra_geo_Altitude$stableprop|#static{}io_github_nativra_geo_Altitude$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_Azimuth$stableprop // io.github.nativra.geo/io_github_nativra_geo_Azimuth$stableprop|#static{}io_github_nativra_geo_Azimuth$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_ExtendedLocation$stableprop // io.github.nativra.geo/io_github_nativra_geo_ExtendedLocation$stableprop|#static{}io_github_nativra_geo_ExtendedLocation$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LatLng$stableprop // io.github.nativra.geo/io_github_nativra_geo_LatLng$stableprop|#static{}io_github_nativra_geo_LatLng$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_Location$stableprop // io.github.nativra.geo/io_github_nativra_geo_Location$stableprop|#static{}io_github_nativra_geo_Location$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationFix$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationFix$stableprop|#static{}io_github_nativra_geo_LocationFix$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_AlreadyStarted$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_AlreadyStarted$stableprop|#static{}io_github_nativra_geo_LocationStartResult_AlreadyStarted$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Cancelled$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Cancelled$stableprop|#static{}io_github_nativra_geo_LocationStartResult_Cancelled$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Failed$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Failed$stableprop|#static{}io_github_nativra_geo_LocationStartResult_Failed$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_InProgress$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_InProgress$stableprop|#static{}io_github_nativra_geo_LocationStartResult_InProgress$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Started$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Started$stableprop|#static{}io_github_nativra_geo_LocationStartResult_Started$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Unsupported$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Unsupported$stableprop|#static{}io_github_nativra_geo_LocationStartResult_Unsupported$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationTracker$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationTracker$stableprop|#static{}io_github_nativra_geo_LocationTracker$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationTrackingError$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationTrackingError$stableprop|#static{}io_github_nativra_geo_LocationTrackingError$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_LocationTrackingSnapshot$stableprop // io.github.nativra.geo/io_github_nativra_geo_LocationTrackingSnapshot$stableprop|#static{}io_github_nativra_geo_LocationTrackingSnapshot$stableprop[0]
+final val io.github.nativra.geo/io_github_nativra_geo_Speed$stableprop // io.github.nativra.geo/io_github_nativra_geo_Speed$stableprop|#static{}io_github_nativra_geo_Speed$stableprop[0]
+
+final fun io.github.nativra.geo/createLocationTracker(): io.github.nativra.geo/LocationTracker // io.github.nativra.geo/createLocationTracker|createLocationTracker(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_Altitude$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_Altitude$stableprop_getter|io_github_nativra_geo_Altitude$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_Azimuth$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_Azimuth$stableprop_getter|io_github_nativra_geo_Azimuth$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_ExtendedLocation$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_ExtendedLocation$stableprop_getter|io_github_nativra_geo_ExtendedLocation$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LatLng$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LatLng$stableprop_getter|io_github_nativra_geo_LatLng$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_Location$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_Location$stableprop_getter|io_github_nativra_geo_Location$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationFix$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationFix$stableprop_getter|io_github_nativra_geo_LocationFix$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_AlreadyStarted$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_AlreadyStarted$stableprop_getter|io_github_nativra_geo_LocationStartResult_AlreadyStarted$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Cancelled$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Cancelled$stableprop_getter|io_github_nativra_geo_LocationStartResult_Cancelled$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Failed$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Failed$stableprop_getter|io_github_nativra_geo_LocationStartResult_Failed$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_InProgress$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_InProgress$stableprop_getter|io_github_nativra_geo_LocationStartResult_InProgress$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Started$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Started$stableprop_getter|io_github_nativra_geo_LocationStartResult_Started$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Unsupported$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationStartResult_Unsupported$stableprop_getter|io_github_nativra_geo_LocationStartResult_Unsupported$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationTracker$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationTracker$stableprop_getter|io_github_nativra_geo_LocationTracker$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationTrackingError$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationTrackingError$stableprop_getter|io_github_nativra_geo_LocationTrackingError$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_LocationTrackingSnapshot$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_LocationTrackingSnapshot$stableprop_getter|io_github_nativra_geo_LocationTrackingSnapshot$stableprop_getter(){}[0]
+final fun io.github.nativra.geo/io_github_nativra_geo_Speed$stableprop_getter(): kotlin/Int // io.github.nativra.geo/io_github_nativra_geo_Speed$stableprop_getter|io_github_nativra_geo_Speed$stableprop_getter(){}[0]

@@ -219,7 +219,7 @@ def verify_physical_camera_80(ui, out_dir: Path, record: dict, details: dict) ->
     details["viewfinder_texts"] = visible_texts(tree_cam)[:25]
 
     # If the native camera permission prompt happened to appear (e.g. after reinstall), approve at iOS 27 Allow coords
-    if any("Permission: Denied" in t for t in details["viewfinder_texts"]):
+    if any(("Permission: Denied" in t or "Permission: Not granted" in t) for t in details["viewfinder_texts"]):
         details["camera_allow_tap"] = tap_ios27_standard_allow(ui)
         time.sleep(3.0)
         tree_cam = capture(ui, out_dir, "02c2-camera-live-viewfinder-post-allow", record)
@@ -344,7 +344,13 @@ def verify_physical_webview_camera_168(ui, out_dir: Path, record: dict, details:
     tree_dismiss = capture(ui, out_dir, "03f-wvcam-dismissed", record)
     details["dismissed_texts"] = visible_texts(tree_dismiss)[:35]
 
-    # Copy structured diagnostic report containing all JS camera snapshots & webview lifecycle events
+    # Expand collapsible diagnostic report & log before copying structured JSON report
+    details["expand_diagnostics_tap"] = scroll_and_tap(
+        ui,
+        acc_ids=("physical.toggle-diagnostics",),
+        max_swipes=14,
+    )
+    time.sleep(0.5)
     details["copy_tap"] = scroll_and_tap(ui, labels=("Copy",), max_swipes=14)
     time.sleep(0.8)
     try:
@@ -508,7 +514,7 @@ def verify_physical_apns_112(ui, out_dir: Path, record: dict, details: dict) -> 
     tree_var = capture(ui, out_dir, "02b-apns-variant-selected", record)
     details["variant_texts"] = visible_texts(tree_var)[:40]
     was_not_determined = any(
-        ("NotDetermined" in t or "requestability=Requestable" in t)
+        ("NotDetermined" in t or "requestability=Requestable" in t or ", Requestable)" in t)
         for t in details["variant_texts"] + details["initial_texts"]
     )
     details["notification_initially_not_determined"] = was_not_determined
@@ -609,7 +615,14 @@ def verify_physical_apns_112(ui, out_dir: Path, record: dict, details: dict) -> 
     tree_remounted = capture(ui, out_dir, "02i-apns-remounted", record)
     details["remounted_texts"] = visible_texts(tree_remounted)[:40]
 
-    # 6. Export full sanitized JSON diagnostic report via Copy -> clipboard.get
+    # 6. Expand collapsible diagnostic report & log, then export JSON via Copy -> clipboard.get
+    details["expand_diagnostics_tap"] = scroll_and_tap(
+        ui,
+        acc_ids=("physical.toggle-diagnostics",),
+        max_swipes=18,
+        direction_down=True,
+    )
+    time.sleep(0.5)
     details["copy_tap"] = scroll_and_tap(ui, labels=("Copy",), max_swipes=18, direction_down=True)
     time.sleep(1.0)
     capture(ui, out_dir, "02j-apns-report-copied", record)

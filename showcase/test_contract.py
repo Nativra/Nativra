@@ -40,6 +40,18 @@ class ShowcaseContractTest(unittest.TestCase):
         ]}}
         self.assertEqual(expected, _entry_node(ui, "Liquid Glass"))
 
+    def test_home_lookup_matches_reversed_ios_card_segments(self):
+        ui = Mock()
+        bounds = {"x": 0, "y": 400, "height": 80, "width": 280}
+        reversed_slider = {
+            "label": "Sliders with Liquid Glass on iOS 26+ and Material3 Slider on other platforms, Navigate, Adaptive Slider",
+            "role": "button",
+            "bounds": bounds,
+        }
+        ui.action.return_value = {"result": {"nodes": [reversed_slider]}}
+        self.assertEqual(reversed_slider, _entry_node(ui, "Adaptive Slider"))
+        self.assertIsNone(_entry_node(ui, "Liquid Glass"))
+
     def test_required_wait_fails_on_unsatisfied_sdk_response(self):
         ui = Mock()
         ui.action.return_value = {"result": {"satisfied": False, "nodes": []}}

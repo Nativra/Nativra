@@ -41,6 +41,8 @@ import platform.QuartzCore.CAMetalLayer
 import platform.UIKit.*
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.ref.WeakReference
 
 @OptIn(ExperimentalComposeUiApi::class)
 @ExperimentalNativraUiApi
@@ -114,13 +116,14 @@ actual fun BoxScope.AdaptiveDropDown(
 }
 
 /** Public UIKit lifecycle callbacks, rather than fabricated private gesture recognizers. */
+@OptIn(ExperimentalNativeApi::class)
 internal class DropDownMenuButton : UIButton(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)),
     UIContextMenuInteractionDelegateProtocol {
     var onDismissRequest: () -> Unit = {}
     var onPresentationEnded: () -> Unit = {}
     private val presentation = DropDownPresentationState()
     private var activeIdentifier: NSUUID? = null
-    private var lastHostWindow: UIWindow? = null
+    private var lastHostWindowRef: WeakReference<UIWindow>? = null
     private var updateScheduled = false
     var menuDelegate: DropDownMenuDelegate? = null
     internal val isMenuPresented: Boolean get() = presentation.isPresented
@@ -170,19 +173,20 @@ internal class DropDownMenuButton : UIButton(frame = CGRectMake(0.0, 0.0, 0.0, 0
         }
         val delegate = menuDelegate ?: return
         val attachedWindow = window ?: return
-        lastHostWindow = attachedWindow
+        lastHostWindowRef = WeakReference(attachedWindow)
         if (!delegate.hasItems) return
         if (!bounds.useContents { size.width > 0 && size.height > 0 }) return
         val opening = presentation.beginPresentation() ?: return
-        // Every opening gets new actions bound to this exact native request.
-        menu = delegate.buildMenu { presentation.consumeAction(opening) }
+        // Every opening gets new actions bound to this exact native request without retaining UIButton.
+        val state = presentation
+        menu = delegate.buildMenu { state.consumeAction(opening) }
         performPrimaryAction()
     }
 
     override fun didMoveToWindow() {
         super.didMoveToWindow()
         window?.let { attached ->
-            lastHostWindow = attached
+            lastHostWindowRef = WeakReference(attached)
             scheduleUpdatePresentation()
         }
     }
@@ -244,7 +248,7 @@ internal class DropDownMenuButton : UIButton(frame = CGRectMake(0.0, 0.0, 0.0, 0
         animator: UIContextMenuInteractionAnimatingProtocol?,
     ) {
         if (!sameInteraction(interaction) || !ownsConfiguration(willEndForConfiguration)) return
-        val hostWindow = window ?: lastHostWindow
+        val hostWindow = window ?: lastHostWindowRef?.get()
         val ending = presentation.willEnd() ?: return
         val finished = finish@{
             if (!ownsConfiguration(willEndForConfiguration)) return@finish
@@ -272,7 +276,7 @@ internal class DropDownMenuButton : UIButton(frame = CGRectMake(0.0, 0.0, 0.0, 0
 
     fun dispose() {
         if (presentation.disposed) return
-        val hostWindow = window ?: lastHostWindow
+        val hostWindow = window ?: lastHostWindowRef?.get()
         val wasActive = presentation.isPresented
         menuDelegate?.dispose()
         menuDelegate = null
@@ -282,7 +286,7 @@ internal class DropDownMenuButton : UIButton(frame = CGRectMake(0.0, 0.0, 0.0, 0
         onPresentationEnded = {}
         contextMenuInteraction?.dismissMenu()
         menu = null
-        lastHostWindow = null
+        lastHostWindowRef = null
         if (wasActive) {
             dispatch_async(dispatch_get_main_queue()) {
                 kickstartComposeMetalPresentation(hostWindow)
@@ -296,7 +300,7 @@ internal class DropDownMenuButton : UIButton(frame = CGRectMake(0.0, 0.0, 0.0, 0
  * after UIMenu's context-menu portal window finishes dismissing, preventing stale frames
  * even when the dropdown was disposed during navigation or expanded=false updates.
  */
-private fun kickstartComposeMetalPresentation(hostWindow: UIWindow?) {
+internal fun kickstartComposeMetalPresentation(hostWindow: UIWindow?) {
     val rootView = hostWindow?.rootViewController?.viewIfLoaded ?: return
     rootView.setNeedsLayout()
     rootView.setNeedsDisplay()

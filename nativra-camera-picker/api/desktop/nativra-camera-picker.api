@@ -1,0 +1,105 @@
+public final class io/github/nativra/camerapicker/CameraFailureReason : java/lang/Enum {
+	public static final field Configuration Lio/github/nativra/camerapicker/CameraFailureReason;
+	public static final field Io Lio/github/nativra/camerapicker/CameraFailureReason;
+	public static final field Launch Lio/github/nativra/camerapicker/CameraFailureReason;
+	public static final field Permission Lio/github/nativra/camerapicker/CameraFailureReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/camerapicker/CameraFailureReason;
+	public static fun values ()[Lio/github/nativra/camerapicker/CameraFailureReason;
+}
+
+public final class io/github/nativra/camerapicker/CameraImageFormat : java/lang/Enum {
+	public static final field Jpeg Lio/github/nativra/camerapicker/CameraImageFormat;
+	public static final field Png Lio/github/nativra/camerapicker/CameraImageFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/camerapicker/CameraImageFormat;
+	public static fun values ()[Lio/github/nativra/camerapicker/CameraImageFormat;
+}
+
+public abstract interface class io/github/nativra/camerapicker/CameraPickerLauncher {
+	public abstract fun launch ()V
+}
+
+public final class io/github/nativra/camerapicker/CameraPickerLauncher_desktopKt {
+	public static final fun isCameraPickerSupported ()Z
+	public static final fun rememberCameraPickerLauncher (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Lio/github/nativra/camerapicker/CameraPickerLauncher;
+	public static final fun rememberCameraPickerResultLauncher (Lio/github/nativra/camerapicker/CameraPickerOptions;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/camerapicker/CameraPickerLauncher;
+}
+
+public final class io/github/nativra/camerapicker/CameraPickerOptions {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;ZLio/github/nativra/camerapicker/CameraImageFormat;D)V
+	public synthetic fun <init> (Ljava/lang/String;ZLio/github/nativra/camerapicker/CameraImageFormat;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Lio/github/nativra/camerapicker/CameraImageFormat;
+	public final fun component4 ()D
+	public final fun copy (Ljava/lang/String;ZLio/github/nativra/camerapicker/CameraImageFormat;D)Lio/github/nativra/camerapicker/CameraPickerOptions;
+	public static synthetic fun copy$default (Lio/github/nativra/camerapicker/CameraPickerOptions;Ljava/lang/String;ZLio/github/nativra/camerapicker/CameraImageFormat;DILjava/lang/Object;)Lio/github/nativra/camerapicker/CameraPickerOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAndroidFileProviderAuthority ()Ljava/lang/String;
+	public final fun getIosImageFormat ()Lio/github/nativra/camerapicker/CameraImageFormat;
+	public final fun getIosJpegQuality ()D
+	public final fun getIosPhotoLibraryFallback ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/camerapicker/CameraPickerResult {
+}
+
+public final class io/github/nativra/camerapicker/CameraPickerResult$Busy : io/github/nativra/camerapicker/CameraPickerResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/camerapicker/CameraPickerResult$Busy;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/camerapicker/CameraPickerResult$Cancelled : io/github/nativra/camerapicker/CameraPickerResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/camerapicker/CameraPickerResult$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/camerapicker/CameraPickerResult$Captured : io/github/nativra/camerapicker/CameraPickerResult {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/io/KmpFile;)V
+	public final fun component1 ()Lio/github/nativra/io/KmpFile;
+	public final fun copy (Lio/github/nativra/io/KmpFile;)Lio/github/nativra/camerapicker/CameraPickerResult$Captured;
+	public static synthetic fun copy$default (Lio/github/nativra/camerapicker/CameraPickerResult$Captured;Lio/github/nativra/io/KmpFile;ILjava/lang/Object;)Lio/github/nativra/camerapicker/CameraPickerResult$Captured;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Lio/github/nativra/io/KmpFile;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/camerapicker/CameraPickerResult$Failed : io/github/nativra/camerapicker/CameraPickerResult {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/camerapicker/CameraFailureReason;Ljava/lang/String;)V
+	public final fun component1 ()Lio/github/nativra/camerapicker/CameraFailureReason;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lio/github/nativra/camerapicker/CameraFailureReason;Ljava/lang/String;)Lio/github/nativra/camerapicker/CameraPickerResult$Failed;
+	public static synthetic fun copy$default (Lio/github/nativra/camerapicker/CameraPickerResult$Failed;Lio/github/nativra/camerapicker/CameraFailureReason;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/camerapicker/CameraPickerResult$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getReason ()Lio/github/nativra/camerapicker/CameraFailureReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/camerapicker/CameraPickerResult$Unavailable : io/github/nativra/camerapicker/CameraPickerResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/nativra/camerapicker/CameraPickerResult$Unavailable;
+	public static synthetic fun copy$default (Lio/github/nativra/camerapicker/CameraPickerResult$Unavailable;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/camerapicker/CameraPickerResult$Unavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

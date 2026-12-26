@@ -1,0 +1,349 @@
+public class io/github/nativra/ui/web/AccompanistWebChromeClient : android/webkit/WebChromeClient {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun getState ()Lio/github/nativra/ui/web/WebViewState;
+	public fun onCreateWindow (Landroid/webkit/WebView;ZZLandroid/os/Message;)Z
+	public fun onProgressChanged (Landroid/webkit/WebView;I)V
+	public fun onReceivedIcon (Landroid/webkit/WebView;Landroid/graphics/Bitmap;)V
+	public fun onReceivedTitle (Landroid/webkit/WebView;Ljava/lang/String;)V
+}
+
+public class io/github/nativra/ui/web/AccompanistWebViewClient : android/webkit/WebViewClient {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun doUpdateVisitedHistory (Landroid/webkit/WebView;Ljava/lang/String;Z)V
+	public fun getNavigator ()Lio/github/nativra/ui/web/WebViewNavigator;
+	public fun getState ()Lio/github/nativra/ui/web/WebViewState;
+	public fun onPageCommitVisible (Landroid/webkit/WebView;Ljava/lang/String;)V
+	public fun onPageFinished (Landroid/webkit/WebView;Ljava/lang/String;)V
+	public fun onPageStarted (Landroid/webkit/WebView;Ljava/lang/String;Landroid/graphics/Bitmap;)V
+	public fun onReceivedError (Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;Landroid/webkit/WebResourceError;)V
+	public fun shouldOverrideUrlLoading (Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Z
+	public fun shouldOverrideUrlLoading (Landroid/webkit/WebView;Ljava/lang/String;)Z
+}
+
+public final class io/github/nativra/ui/web/AndroidPopupRejection {
+	public static final field $stable I
+	public fun <init> (JZZ)V
+	public final fun component1 ()J
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun copy (JZZ)Lio/github/nativra/ui/web/AndroidPopupRejection;
+	public static synthetic fun copy$default (Lio/github/nativra/ui/web/AndroidPopupRejection;JZZILjava/lang/Object;)Lio/github/nativra/ui/web/AndroidPopupRejection;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRequestNumber ()J
+	public fun hashCode ()I
+	public final fun isDialog ()Z
+	public final fun isUserGesture ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/BrowserSandboxPolicy : java/lang/Enum {
+	public static final field Isolated Lio/github/nativra/ui/web/BrowserSandboxPolicy;
+	public static final field Trusted Lio/github/nativra/ui/web/BrowserSandboxPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/ui/web/BrowserSandboxPolicy;
+	public static fun values ()[Lio/github/nativra/ui/web/BrowserSandboxPolicy;
+}
+
+public final class io/github/nativra/ui/web/Cookie {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ZZ)Lio/github/nativra/ui/web/Cookie;
+	public static synthetic fun copy$default (Lio/github/nativra/ui/web/Cookie;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ZZILjava/lang/Object;)Lio/github/nativra/ui/web/Cookie;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDomain ()Ljava/lang/String;
+	public final fun getExpiresDate ()Ljava/lang/Long;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isHttpOnly ()Z
+	public final fun isSecure ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/CookieManager {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun getCookies (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun removeAllCookies (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setCookie (Ljava/lang/String;Lio/github/nativra/ui/web/Cookie;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/nativra/ui/web/IosMediaCapturePermissionPolicy : java/lang/Enum {
+	public static final field Deny Lio/github/nativra/ui/web/IosMediaCapturePermissionPolicy;
+	public static final field Grant Lio/github/nativra/ui/web/IosMediaCapturePermissionPolicy;
+	public static final field Prompt Lio/github/nativra/ui/web/IosMediaCapturePermissionPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/ui/web/IosMediaCapturePermissionPolicy;
+	public static fun values ()[Lio/github/nativra/ui/web/IosMediaCapturePermissionPolicy;
+}
+
+public abstract interface class io/github/nativra/ui/web/JavascriptResult {
+}
+
+public final class io/github/nativra/ui/web/JavascriptResult$Error : io/github/nativra/ui/web/JavascriptResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/nativra/ui/web/JavascriptResult$Error;
+	public static synthetic fun copy$default (Lio/github/nativra/ui/web/JavascriptResult$Error;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/ui/web/JavascriptResult$Error;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/JavascriptResult$Unavailable : io/github/nativra/ui/web/JavascriptResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/nativra/ui/web/JavascriptResult$Unavailable;
+	public static synthetic fun copy$default (Lio/github/nativra/ui/web/JavascriptResult$Unavailable;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/ui/web/JavascriptResult$Unavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/JavascriptResult$Undefined : io/github/nativra/ui/web/JavascriptResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/ui/web/JavascriptResult$Undefined;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/JavascriptResult$Value : io/github/nativra/ui/web/JavascriptResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/nativra/ui/web/JavascriptResult$Value;
+	public static synthetic fun copy$default (Lio/github/nativra/ui/web/JavascriptResult$Value;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/ui/web/JavascriptResult$Value;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getJson ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class io/github/nativra/ui/web/LoadingState {
+	public static final field $stable I
+}
+
+public final class io/github/nativra/ui/web/LoadingState$Finished : io/github/nativra/ui/web/LoadingState {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/ui/web/LoadingState$Finished;
+}
+
+public final class io/github/nativra/ui/web/LoadingState$Initializing : io/github/nativra/ui/web/LoadingState {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/ui/web/LoadingState$Initializing;
+}
+
+public final class io/github/nativra/ui/web/LoadingState$Loading : io/github/nativra/ui/web/LoadingState {
+	public static final field $stable I
+	public fun <init> (F)V
+	public final fun component1 ()F
+	public final fun copy (F)Lio/github/nativra/ui/web/LoadingState$Loading;
+	public static synthetic fun copy$default (Lio/github/nativra/ui/web/LoadingState$Loading;FILjava/lang/Object;)Lio/github/nativra/ui/web/LoadingState$Loading;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProgress ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/UnsupportedCookieOperationException : java/lang/UnsupportedOperationException {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public abstract class io/github/nativra/ui/web/WebContent {
+	public static final field $stable I
+}
+
+public final class io/github/nativra/ui/web/WebContent$Data : io/github/nativra/ui/web/WebContent {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/nativra/ui/web/WebContent$Data;
+	public static synthetic fun copy$default (Lio/github/nativra/ui/web/WebContent$Data;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/ui/web/WebContent$Data;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getData ()Ljava/lang/String;
+	public final fun getEncoding ()Ljava/lang/String;
+	public final fun getHistoryUrl ()Ljava/lang/String;
+	public final fun getMimeType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/WebContent$NavigatorOnly : io/github/nativra/ui/web/WebContent {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/ui/web/WebContent$NavigatorOnly;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/WebContent$Url : io/github/nativra/ui/web/WebContent {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lio/github/nativra/ui/web/WebContent$Url;
+	public static synthetic fun copy$default (Lio/github/nativra/ui/web/WebContent$Url;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lio/github/nativra/ui/web/WebContent$Url;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalHttpHeaders ()Ljava/util/Map;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/WebSettings {
+	public static final field $stable I
+	public final fun batch (Lkotlin/jvm/functions/Function1;)V
+	public final fun getAndroidSettings ()Lio/github/nativra/ui/web/WebSettings$AndroidSettings;
+	public final fun getBrowserSandboxPolicy ()Lio/github/nativra/ui/web/BrowserSandboxPolicy;
+	public final fun getDesktopSettings ()Lio/github/nativra/ui/web/WebSettings$DesktopSettings;
+	public final fun getIosSettings ()Lio/github/nativra/ui/web/WebSettings$IosSettings;
+	public final fun getJavaScriptCanOpenWindowsAutomatically ()Z
+	public final fun getJavaScriptEnabled ()Z
+	public final fun setBrowserSandboxPolicy (Lio/github/nativra/ui/web/BrowserSandboxPolicy;)V
+	public final fun setJavaScriptCanOpenWindowsAutomatically (Z)V
+	public final fun setJavaScriptEnabled (Z)V
+}
+
+public final class io/github/nativra/ui/web/WebSettings$AndroidSettings {
+	public static final field $stable I
+	public final fun getAllowContentAccess ()Z
+	public final fun getAllowFileAccess ()Z
+	public final fun getBlockNetworkImage ()Z
+	public final fun getBlockNetworkLoads ()Z
+	public final fun getBuiltInZoomControls ()Z
+	public final fun getDatabaseEnabled ()Z
+	public final fun getDisplayZoomControls ()Z
+	public final fun getDomStorageEnabled ()Z
+	public final fun getLastPopupRejection ()Lio/github/nativra/ui/web/AndroidPopupRejection;
+	public final fun getLoadWithOverviewMode ()Z
+	public final fun getLoadsImagesAutomatically ()Z
+	public final fun getMediaPlaybackRequiresUserGesture ()Z
+	public final fun getSafeBrowsingEnabled ()Z
+	public final fun getSetGeolocationEnabled ()Z
+	public final fun getSupportMultipleWindows ()Z
+	public final fun getSupportZoom ()Z
+	public final fun getTextZoom ()I
+	public final fun getUseWideViewPort ()Z
+	public final fun isAlgorithmicDarkeningAllowed ()Z
+	public final fun setAlgorithmicDarkeningAllowed (Z)V
+	public final fun setAllowContentAccess (Z)V
+	public final fun setAllowFileAccess (Z)V
+	public final fun setBlockNetworkImage (Z)V
+	public final fun setBlockNetworkLoads (Z)V
+	public final fun setBuiltInZoomControls (Z)V
+	public final fun setDatabaseEnabled (Z)V
+	public final fun setDisplayZoomControls (Z)V
+	public final fun setDomStorageEnabled (Z)V
+	public final fun setLoadWithOverviewMode (Z)V
+	public final fun setLoadsImagesAutomatically (Z)V
+	public final fun setMediaPlaybackRequiresUserGesture (Z)V
+	public final fun setSafeBrowsingEnabled (Z)V
+	public final fun setSetGeolocationEnabled (Z)V
+	public final fun setSupportMultipleWindows (Z)V
+	public final fun setSupportZoom (Z)V
+	public final fun setTextZoom (I)V
+	public final fun setUseWideViewPort (Z)V
+}
+
+public final class io/github/nativra/ui/web/WebSettings$DesktopSettings {
+	public static final field $stable I
+	public final fun getCustomUserAgent ()Ljava/lang/String;
+	public final fun setCustomUserAgent (Ljava/lang/String;)V
+}
+
+public final class io/github/nativra/ui/web/WebSettings$IosSettings {
+	public static final field $stable I
+	public final fun getAllowsBackForwardNavigationGestures ()Z
+	public final fun getAllowsInlineMediaPlayback ()Z
+	public final fun getMediaCapturePermissionPolicy ()Lio/github/nativra/ui/web/IosMediaCapturePermissionPolicy;
+	public final fun setAllowsBackForwardNavigationGestures (Z)V
+	public final fun setAllowsInlineMediaPlayback (Z)V
+	public final fun setMediaCapturePermissionPolicy (Lio/github/nativra/ui/web/IosMediaCapturePermissionPolicy;)V
+}
+
+public final class io/github/nativra/ui/web/WebViewError {
+	public static final field $stable I
+	public fun <init> (ILjava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;)Lio/github/nativra/ui/web/WebViewError;
+	public static synthetic fun copy$default (Lio/github/nativra/ui/web/WebViewError;ILjava/lang/String;ILjava/lang/Object;)Lio/github/nativra/ui/web/WebViewError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()I
+	public final fun getDescription ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/ui/web/WebViewKt {
+	public static final fun rememberSaveableWebViewState (Landroidx/compose/runtime/Composer;I)Lio/github/nativra/ui/web/WebViewState;
+	public static final fun rememberWebViewNavigator (Lkotlinx/coroutines/CoroutineScope;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/ui/web/WebViewNavigator;
+	public static final fun rememberWebViewState (Ljava/lang/String;Ljava/util/Map;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/ui/web/WebViewState;
+	public static final fun rememberWebViewStateWithHTMLData (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/ui/web/WebViewState;
+}
+
+public final class io/github/nativra/ui/web/WebViewNavigator {
+	public static final field $stable I
+	public fun <init> (Lkotlinx/coroutines/CoroutineScope;)V
+	public final fun getCanGoBack ()Z
+	public final fun getCanGoForward ()Z
+	public final fun loadHtml (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun loadHtml$default (Lio/github/nativra/ui/web/WebViewNavigator;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun loadUrl (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun loadUrl$default (Lio/github/nativra/ui/web/WebViewNavigator;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun navigateBack ()V
+	public final fun navigateForward ()V
+	public final fun reload ()V
+	public final fun stopLoading ()V
+}
+
+public final class io/github/nativra/ui/web/WebViewState {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/ui/web/WebContent;)V
+	public final fun evaluateJavascript (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun evaluateJavascript$default (Lio/github/nativra/ui/web/WebViewState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun getContent ()Lio/github/nativra/ui/web/WebContent;
+	public final fun getCookieManager ()Lio/github/nativra/ui/web/CookieManager;
+	public final fun getErrorsForCurrentRequest ()Ljava/util/List;
+	public final fun getLastLoadedUrl ()Ljava/lang/String;
+	public final fun getLoadingState ()Lio/github/nativra/ui/web/LoadingState;
+	public final fun getPageIcon ()Landroid/graphics/Bitmap;
+	public final fun getPageTitle ()Ljava/lang/String;
+	public final fun getRequestedUrl ()Ljava/lang/String;
+	public final fun getSettings ()Lio/github/nativra/ui/web/WebSettings;
+	public final fun getViewState ()Landroid/os/Bundle;
+	public final fun getWebView ()Landroid/webkit/WebView;
+	public final fun isLoading ()Z
+	public final fun setContent (Lio/github/nativra/ui/web/WebContent;)V
+}
+
+public final class io/github/nativra/ui/web/WebView_androidKt {
+	public static final fun WebView (Lio/github/nativra/ui/web/WebViewState;Landroidx/compose/ui/Modifier;ZLio/github/nativra/ui/web/WebViewNavigator;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+	public static final fun evaluateJavascriptResult (Lio/github/nativra/ui/web/WebViewState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static final fun getWebStateSaver ()Landroidx/compose/runtime/saveable/Saver;
+}
+

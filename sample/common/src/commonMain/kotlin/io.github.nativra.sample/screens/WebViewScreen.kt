@@ -13,14 +13,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.nativra.sample.components.SampleBackNavigationIcon
+import io.github.nativra.sample.components.sampleIosBackItem
 import io.github.nativra.sample.currentPlatform
 import io.github.nativra.ui.button.AdaptiveIconButton
 import io.github.nativra.ui.toggle.AdaptiveSwitch
 import io.github.nativra.ui.ExperimentalNativraUiApi
+import io.github.nativra.ui.navigation.AdaptiveScaffold
+import io.github.nativra.ui.navigation.AdaptiveTopBar
 import io.github.nativra.ui.navigation.UIKitUIBarButtonItem
 import io.github.nativra.ui.toolbar.AdaptiveToolbar
 import io.github.nativra.ui.uikit.UIKitImage
@@ -185,25 +188,20 @@ fun WebViewScreen(
         state.settings.javaScriptEnabled = true
     }
 
-    Scaffold(
+    val pageTitle = state.pageTitle ?: "Web View"
+    AdaptiveScaffold(
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    AdaptiveIconButton(onClick = { navigateBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
+            AdaptiveTopBar(
+                navigationIcon = { SampleBackNavigationIcon(navigateBack) },
                 title = {
                     Text(
-                        text = state.pageTitle ?: "Web View",
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                        ),
+                        text = pageTitle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
+                iosTitle = pageTitle,
+                iosLeadingItems = listOf(sampleIosBackItem(navigateBack)),
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -225,7 +223,7 @@ fun WebViewScreen(
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Text(
-                text = "$loading · errors ${state.errorsForCurrentRequest.size} · back ${navigator.canGoBack} · $cookieStatus",
+                text = "$loading · errors ${state.errorsForCurrentRequest.size} · ${if (navigator.canGoBack) "can go back" else "root"} · $cookieStatus",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,

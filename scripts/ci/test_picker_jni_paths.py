@@ -91,12 +91,14 @@ class PickerJniPathReceipts(unittest.TestCase):
                          'native-lock-windows-source'} <= set(options))
         self.assertIn("&& inputs.profile == 'all'", workflow)
         recovery = workflow.split('\n  picker-jni-macos-domain:', 1)[1].split('\n  identity-verification:', 1)[0]
-        for required in ("inputs.profile == 'picker-jni-macos-domain'", 'runs-on: macos-26',
+        for required in ("inputs.profile == 'picker-jni-macos-domain'", 'runs-on: ubuntu-24.04',
+                         'ios-linux/darwinkit',
                          '--expected-arch arm64 --require-clean --apple',
                          '--focus macos-domain --output build/ci-verification/picker-jni-macos-domain',
                          'PYTHONPATH=scripts/ci python3 -B -m unittest test_picker_jni_paths',
                          'persist-credentials: false', 'build/ci-verification/picker-jni-macos-domain/*.json'):
             self.assertIn(required, recovery)
+        self.assertNotIn('runs-on: macos-', recovery)
         for forbidden in ('matrix:', 'gradlew', 'setup-android', 'xvfb', 'xdotool',
                           'cargo.private.log', '*.log', 'target/', '.dylib', '**'):
             self.assertNotIn(forbidden, recovery)

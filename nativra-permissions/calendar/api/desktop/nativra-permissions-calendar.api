@@ -1,0 +1,5 @@
+public final class io/github/nativra/permissions/CalendarPermissionsKt {
+	public static final fun getReadCalendar (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getWriteCalendar (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+

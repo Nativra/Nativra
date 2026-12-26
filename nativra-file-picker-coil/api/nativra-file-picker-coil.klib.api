@@ -1,0 +1,34 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-file-picker-coil>
+final class io.github.nativra.picker.coil/KmpFileFetcher : coil3.fetch/Fetcher { // io.github.nativra.picker.coil/KmpFileFetcher|null[0]
+    constructor <init>(io.github.nativra.io/KmpFile, coil3.request/Options) // io.github.nativra.picker.coil/KmpFileFetcher.<init>|<init>(io.github.nativra.io.KmpFile;coil3.request.Options){}[0]
+    constructor <init>(io.github.nativra.io/KmpFile, coil3.request/Options, kotlin/Int) // io.github.nativra.picker.coil/KmpFileFetcher.<init>|<init>(io.github.nativra.io.KmpFile;coil3.request.Options;kotlin.Int){}[0]
+
+    final suspend fun fetch(): coil3.fetch/FetchResult // io.github.nativra.picker.coil/KmpFileFetcher.fetch|fetch(){}[0]
+
+    final class Factory : coil3.fetch/Fetcher.Factory<io.github.nativra.io/KmpFile> { // io.github.nativra.picker.coil/KmpFileFetcher.Factory|null[0]
+        constructor <init>() // io.github.nativra.picker.coil/KmpFileFetcher.Factory.<init>|<init>(){}[0]
+        constructor <init>(kotlin/Int) // io.github.nativra.picker.coil/KmpFileFetcher.Factory.<init>|<init>(kotlin.Int){}[0]
+
+        final fun create(io.github.nativra.io/KmpFile, coil3.request/Options, coil3/ImageLoader): coil3.fetch/Fetcher // io.github.nativra.picker.coil/KmpFileFetcher.Factory.create|create(io.github.nativra.io.KmpFile;coil3.request.Options;coil3.ImageLoader){}[0]
+    }
+
+    final object Companion { // io.github.nativra.picker.coil/KmpFileFetcher.Companion|null[0]
+        final const val DEFAULT_BROWSER_MAX_BYTES // io.github.nativra.picker.coil/KmpFileFetcher.Companion.DEFAULT_BROWSER_MAX_BYTES|{}DEFAULT_BROWSER_MAX_BYTES[0]
+            final fun <get-DEFAULT_BROWSER_MAX_BYTES>(): kotlin/Int // io.github.nativra.picker.coil/KmpFileFetcher.Companion.DEFAULT_BROWSER_MAX_BYTES.<get-DEFAULT_BROWSER_MAX_BYTES>|<get-DEFAULT_BROWSER_MAX_BYTES>(){}[0]
+    }
+}
+
+final class io.github.nativra.picker.coil/KmpFileKeyer : coil3.key/Keyer<io.github.nativra.io/KmpFile> { // io.github.nativra.picker.coil/KmpFileKeyer|null[0]
+    constructor <init>() // io.github.nativra.picker.coil/KmpFileKeyer.<init>|<init>(){}[0]
+
+    final fun key(io.github.nativra.io/KmpFile, coil3.request/Options): kotlin/String? // io.github.nativra.picker.coil/KmpFileKeyer.key|key(io.github.nativra.io.KmpFile;coil3.request.Options){}[0]
+}
+
+final fun (coil3/PlatformContext).io.github.nativra.picker.coil/toNativraPlatformContext(): io.github.nativra.core/PlatformContext // io.github.nativra.picker.coil/toNativraPlatformContext|toNativraPlatformContext@coil3.PlatformContext(){}[0]

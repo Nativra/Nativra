@@ -301,7 +301,7 @@ private class RegisteredLocationOwner(name: String) {
         PermissionDelegateRegistry.register(permission) {
             val manager = ControlledLocationManager()
             managers.add(manager)
-            LocationPermissionHelper({ manager }, { it() })
+            LocationPermissionHelper({ manager }, { it() }, isConfigured = { true })
         }
     }
 

@@ -4,30 +4,70 @@
 package io.github.nativra.permissions.helper
 
 import io.github.nativra.permissions.*
-
+import platform.Foundation.NSBundle
 import platform.Photos.*
 import platform.UIKit.UIDevice
 
-internal class GalleryPermissionHelper : PermissionSnapshotHelper {
-    private fun modern() = (UIDevice.currentDevice.systemVersion.substringBefore('.').toIntOrNull() ?: 0) >= 14
+internal fun galleryUsageDescriptionConfigured(bundle: NSBundle = NSBundle.mainBundle): Boolean =
+    hasUsageDescription("NSPhotoLibraryUsageDescription", bundle = bundle)
+
+internal class GalleryPermissionHelper(
+    private val authorization: () -> GalleryAuthorization = ::currentGalleryAuthorization,
+    private val requestAccess: ((GalleryAuthorization) -> Unit) -> Unit = ::requestGalleryAuthorization,
+    private val isConfigured: () -> Boolean = ::galleryUsageDescriptionConfigured,
+    private val dispatch: (() -> Unit) -> Unit = ::runOnPermissionMainThread,
+) : PermissionSnapshotHelper {
+    private var outcome: PermissionRequestOutcome? = null
+
     override fun launchPermissionRequest(onPermissionResult: (Boolean) -> Unit) {
-        handleLaunchPermissionRequest(onPermissionResult) {
-            val completion: (PHAuthorizationStatus) -> Unit = { onPermissionResult(gallerySnapshot(authorization(it)).status.isGranted) }
-            if (modern()) PHPhotoLibrary.requestAuthorizationForAccessLevel(PHAccessLevelReadWrite, completion)
-            else PHPhotoLibrary.requestAuthorization(completion)
+        dispatch {
+            outcome = null
+            handleLaunchPermissionRequest(onPermissionResult) {
+                if (!isConfigured()) {
+                    outcome = PermissionRequestOutcome.ConfigurationError
+                    onPermissionResult(false)
+                    return@handleLaunchPermissionRequest
+                }
+                requestAccess { resolved ->
+                    dispatch { onPermissionResult(gallerySnapshot(resolved).status.isGranted) }
+                }
+            }
         }
     }
+
     override fun getPermissionSnapshot(onResult: (PermissionSnapshot) -> Unit) {
-        val current = if (modern()) PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelReadWrite)
-            else PHPhotoLibrary.authorizationStatus()
-        onResult(gallerySnapshot(authorization(current)))
+        dispatch {
+            onResult(gallerySnapshot(authorization()).withOutcome(outcome))
+        }
     }
-    private fun authorization(status: PHAuthorizationStatus) = when (status) {
-        PHAuthorizationStatusAuthorized -> GalleryAuthorization.Full
-        PHAuthorizationStatusLimited -> GalleryAuthorization.Limited
-        PHAuthorizationStatusNotDetermined -> GalleryAuthorization.NotDetermined
-        PHAuthorizationStatusDenied -> GalleryAuthorization.Denied
-        PHAuthorizationStatusRestricted -> GalleryAuthorization.Restricted
-        else -> GalleryAuthorization.Unknown
+}
+
+private fun usesModernPhotoLibraryAccess(): Boolean =
+    (UIDevice.currentDevice.systemVersion.substringBefore('.').toIntOrNull() ?: 0) >= 14
+
+private fun currentGalleryAuthorization(): GalleryAuthorization {
+    val current = if (usesModernPhotoLibraryAccess()) {
+        PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelReadWrite)
+    } else {
+        PHPhotoLibrary.authorizationStatus()
     }
+    return galleryAuthorizationFromPlatform(current)
+}
+
+private fun requestGalleryAuthorization(onResolved: (GalleryAuthorization) -> Unit) {
+    val completion: (PHAuthorizationStatus) -> Unit = { onResolved(galleryAuthorizationFromPlatform(it)) }
+    if (usesModernPhotoLibraryAccess()) {
+        PHPhotoLibrary.requestAuthorizationForAccessLevel(PHAccessLevelReadWrite, completion)
+    } else {
+        PHPhotoLibrary.requestAuthorization(completion)
+    }
+}
+
+private fun galleryAuthorizationFromPlatform(status: PHAuthorizationStatus) = when (status) {
+    PHAuthorizationStatusAuthorized -> GalleryAuthorization.Full
+    PHAuthorizationStatusLimited -> GalleryAuthorization.Limited
+    PHAuthorizationStatusNotDetermined -> GalleryAuthorization.NotDetermined
+    PHAuthorizationStatusDenied -> GalleryAuthorization.Denied
+    PHAuthorizationStatusRestricted -> GalleryAuthorization.Restricted
+    else -> GalleryAuthorization.Unknown
 }

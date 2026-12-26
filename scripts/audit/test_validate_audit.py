@@ -1,7 +1,8 @@
 """Offline citation controls; these do not test the Kotlin implementation."""
+from pathlib import Path
 import unittest
 
-from validate_audit import location_errors
+from validate_audit import ROOT, is_tolerated_pruned_archive_link, location_errors
 
 
 class CitationTests(unittest.TestCase):
@@ -26,6 +27,35 @@ class CitationTests(unittest.TestCase):
 
     def test_null_bytes_detect_binary_without_font_suffix(self):
         self.assertEqual([], location_errors({"path": "asset.bin", "lines": "binary", "symbol": "asset"}, b"\x00data"))
+
+    def test_pruned_archive_links_tolerated_only_in_historical_docs_and_never_in_readme_or_non_pruned_paths(self):
+        root = ROOT.resolve()
+        self.assertTrue(
+            is_tolerated_pruned_archive_link(
+                "docs/testing/README.md", root / "docs/testing/README.md", "evidence/some-receipt.json", root
+            )
+        )
+        self.assertTrue(
+            is_tolerated_pruned_archive_link(
+                "docs/migration/README.md", root / "docs/migration/README.md", "git/upstream.bundle", root
+            )
+        )
+        # README.md and non-pruned paths must still fail closed.
+        self.assertFalse(
+            is_tolerated_pruned_archive_link(
+                "README.md", root / "README.md", "docs/development/evidence/pages-unpublishing-closure.json", root
+            )
+        )
+        self.assertFalse(
+            is_tolerated_pruned_archive_link(
+                "docs/testing/README.md", root / "docs/testing/README.md", "does-not-exist.md", root
+            )
+        )
+        self.assertFalse(
+            is_tolerated_pruned_archive_link(
+                "docs/testing/README.md", root / "docs/testing/README.md", "../../../etc/passwd", root
+            )
+        )
 
 
 if __name__ == "__main__":
