@@ -1,0 +1,121 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-permissions-contacts>
+abstract interface io.github.nativra.permissions/ContactPickerLauncher { // io.github.nativra.permissions/ContactPickerLauncher|null[0]
+    abstract val capabilities // io.github.nativra.permissions/ContactPickerLauncher.capabilities|{}capabilities[0]
+        abstract fun <get-capabilities>(): io.github.nativra.permissions/ContactPickerCapabilities // io.github.nativra.permissions/ContactPickerLauncher.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+
+    abstract fun launch() // io.github.nativra.permissions/ContactPickerLauncher.launch|launch(){}[0]
+}
+
+sealed interface io.github.nativra.permissions/ContactPickerResult { // io.github.nativra.permissions/ContactPickerResult|null[0]
+    final class Error : io.github.nativra.permissions/ContactPickerResult { // io.github.nativra.permissions/ContactPickerResult.Error|null[0]
+        constructor <init>(kotlin/String, kotlin/Throwable? = ...) // io.github.nativra.permissions/ContactPickerResult.Error.<init>|<init>(kotlin.String;kotlin.Throwable?){}[0]
+
+        final val cause // io.github.nativra.permissions/ContactPickerResult.Error.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // io.github.nativra.permissions/ContactPickerResult.Error.cause.<get-cause>|<get-cause>(){}[0]
+        final val message // io.github.nativra.permissions/ContactPickerResult.Error.message|{}message[0]
+            final fun <get-message>(): kotlin/String // io.github.nativra.permissions/ContactPickerResult.Error.message.<get-message>|<get-message>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.permissions/ContactPickerResult.Error.component1|component1(){}[0]
+        final fun component2(): kotlin/Throwable? // io.github.nativra.permissions/ContactPickerResult.Error.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/Throwable? = ...): io.github.nativra.permissions/ContactPickerResult.Error // io.github.nativra.permissions/ContactPickerResult.Error.copy|copy(kotlin.String;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/ContactPickerResult.Error.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/ContactPickerResult.Error.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/ContactPickerResult.Error.toString|toString(){}[0]
+    }
+
+    final class Success : io.github.nativra.permissions/ContactPickerResult { // io.github.nativra.permissions/ContactPickerResult.Success|null[0]
+        constructor <init>(io.github.nativra.permissions/PickedContact) // io.github.nativra.permissions/ContactPickerResult.Success.<init>|<init>(io.github.nativra.permissions.PickedContact){}[0]
+
+        final val contact // io.github.nativra.permissions/ContactPickerResult.Success.contact|{}contact[0]
+            final fun <get-contact>(): io.github.nativra.permissions/PickedContact // io.github.nativra.permissions/ContactPickerResult.Success.contact.<get-contact>|<get-contact>(){}[0]
+
+        final fun component1(): io.github.nativra.permissions/PickedContact // io.github.nativra.permissions/ContactPickerResult.Success.component1|component1(){}[0]
+        final fun copy(io.github.nativra.permissions/PickedContact = ...): io.github.nativra.permissions/ContactPickerResult.Success // io.github.nativra.permissions/ContactPickerResult.Success.copy|copy(io.github.nativra.permissions.PickedContact){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/ContactPickerResult.Success.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/ContactPickerResult.Success.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/ContactPickerResult.Success.toString|toString(){}[0]
+    }
+
+    final class Unsupported : io.github.nativra.permissions/ContactPickerResult { // io.github.nativra.permissions/ContactPickerResult.Unsupported|null[0]
+        constructor <init>(kotlin/String) // io.github.nativra.permissions/ContactPickerResult.Unsupported.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // io.github.nativra.permissions/ContactPickerResult.Unsupported.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // io.github.nativra.permissions/ContactPickerResult.Unsupported.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.permissions/ContactPickerResult.Unsupported.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.nativra.permissions/ContactPickerResult.Unsupported // io.github.nativra.permissions/ContactPickerResult.Unsupported.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/ContactPickerResult.Unsupported.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/ContactPickerResult.Unsupported.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/ContactPickerResult.Unsupported.toString|toString(){}[0]
+    }
+
+    final object Cancelled : io.github.nativra.permissions/ContactPickerResult { // io.github.nativra.permissions/ContactPickerResult.Cancelled|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/ContactPickerResult.Cancelled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/ContactPickerResult.Cancelled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/ContactPickerResult.Cancelled.toString|toString(){}[0]
+    }
+}
+
+final class io.github.nativra.permissions/ContactPickerCapabilities { // io.github.nativra.permissions/ContactPickerCapabilities|null[0]
+    constructor <init>(kotlin/Boolean, kotlin/Boolean = ...) // io.github.nativra.permissions/ContactPickerCapabilities.<init>|<init>(kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val browserContactPickerAvailable // io.github.nativra.permissions/ContactPickerCapabilities.browserContactPickerAvailable|{}browserContactPickerAvailable[0]
+        final fun <get-browserContactPickerAvailable>(): kotlin/Boolean // io.github.nativra.permissions/ContactPickerCapabilities.browserContactPickerAvailable.<get-browserContactPickerAvailable>|<get-browserContactPickerAvailable>(){}[0]
+    final val canPickContact // io.github.nativra.permissions/ContactPickerCapabilities.canPickContact|{}canPickContact[0]
+        final fun <get-canPickContact>(): kotlin/Boolean // io.github.nativra.permissions/ContactPickerCapabilities.canPickContact.<get-canPickContact>|<get-canPickContact>(){}[0]
+
+    final fun component1(): kotlin/Boolean // io.github.nativra.permissions/ContactPickerCapabilities.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // io.github.nativra.permissions/ContactPickerCapabilities.component2|component2(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ...): io.github.nativra.permissions/ContactPickerCapabilities // io.github.nativra.permissions/ContactPickerCapabilities.copy|copy(kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/ContactPickerCapabilities.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.permissions/ContactPickerCapabilities.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.permissions/ContactPickerCapabilities.toString|toString(){}[0]
+}
+
+final class io.github.nativra.permissions/PickedContact { // io.github.nativra.permissions/PickedContact|null[0]
+    constructor <init>(kotlin/String?, kotlin/String?, kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin/String>) // io.github.nativra.permissions/PickedContact.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>){}[0]
+
+    final val displayName // io.github.nativra.permissions/PickedContact.displayName|{}displayName[0]
+        final fun <get-displayName>(): kotlin/String? // io.github.nativra.permissions/PickedContact.displayName.<get-displayName>|<get-displayName>(){}[0]
+    final val emails // io.github.nativra.permissions/PickedContact.emails|{}emails[0]
+        final fun <get-emails>(): kotlin.collections/List<kotlin/String> // io.github.nativra.permissions/PickedContact.emails.<get-emails>|<get-emails>(){}[0]
+    final val id // io.github.nativra.permissions/PickedContact.id|{}id[0]
+        final fun <get-id>(): kotlin/String? // io.github.nativra.permissions/PickedContact.id.<get-id>|<get-id>(){}[0]
+    final val phoneNumbers // io.github.nativra.permissions/PickedContact.phoneNumbers|{}phoneNumbers[0]
+        final fun <get-phoneNumbers>(): kotlin.collections/List<kotlin/String> // io.github.nativra.permissions/PickedContact.phoneNumbers.<get-phoneNumbers>|<get-phoneNumbers>(){}[0]
+
+    final fun component1(): kotlin/String? // io.github.nativra.permissions/PickedContact.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // io.github.nativra.permissions/PickedContact.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/String> // io.github.nativra.permissions/PickedContact.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<kotlin/String> // io.github.nativra.permissions/PickedContact.component4|component4(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin/String> = ...): io.github.nativra.permissions/PickedContact // io.github.nativra.permissions/PickedContact.copy|copy(kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/PickedContact.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.permissions/PickedContact.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.permissions/PickedContact.toString|toString(){}[0]
+}
+
+final val io.github.nativra.permissions/ReadContacts // io.github.nativra.permissions/ReadContacts|@io.github.nativra.permissions.Permission.Companion{}ReadContacts[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-ReadContacts>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/ReadContacts.<get-ReadContacts>|<get-ReadContacts>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/WriteContacts // io.github.nativra.permissions/WriteContacts|@io.github.nativra.permissions.Permission.Companion{}WriteContacts[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-WriteContacts>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/WriteContacts.<get-WriteContacts>|<get-WriteContacts>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerCapabilities$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerCapabilities$stableprop|#static{}io_github_nativra_permissions_ContactPickerCapabilities$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Cancelled$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Cancelled$stableprop|#static{}io_github_nativra_permissions_ContactPickerResult_Cancelled$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Error$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Error$stableprop|#static{}io_github_nativra_permissions_ContactPickerResult_Error$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Success$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Success$stableprop|#static{}io_github_nativra_permissions_ContactPickerResult_Success$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Unsupported$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Unsupported$stableprop|#static{}io_github_nativra_permissions_ContactPickerResult_Unsupported$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_PickedContact$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_PickedContact$stableprop|#static{}io_github_nativra_permissions_PickedContact$stableprop[0]
+
+final fun io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerCapabilities$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerCapabilities$stableprop_getter|io_github_nativra_permissions_ContactPickerCapabilities$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Cancelled$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Cancelled$stableprop_getter|io_github_nativra_permissions_ContactPickerResult_Cancelled$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Error$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Error$stableprop_getter|io_github_nativra_permissions_ContactPickerResult_Error$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Success$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Success$stableprop_getter|io_github_nativra_permissions_ContactPickerResult_Success$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Unsupported$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_ContactPickerResult_Unsupported$stableprop_getter|io_github_nativra_permissions_ContactPickerResult_Unsupported$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_PickedContact$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_PickedContact$stableprop_getter|io_github_nativra_permissions_PickedContact$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/rememberContactPickerLauncher(kotlin/Function1<io.github.nativra.permissions/ContactPickerResult, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int): io.github.nativra.permissions/ContactPickerLauncher // io.github.nativra.permissions/rememberContactPickerLauncher|rememberContactPickerLauncher(kotlin.Function1<io.github.nativra.permissions.ContactPickerResult,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]

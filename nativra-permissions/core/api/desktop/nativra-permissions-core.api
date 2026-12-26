@@ -1,0 +1,333 @@
+public abstract interface annotation class io/github/nativra/permissions/ExperimentalPermissionsApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface class io/github/nativra/permissions/MultiplePermissionsState {
+	public abstract fun getAllPermissionsGranted ()Z
+	public abstract fun getPermissions ()Ljava/util/List;
+	public abstract fun getRevokedPermissions ()Ljava/util/List;
+	public abstract fun getShouldShowRationale ()Z
+	public abstract fun launchMultiplePermissionRequest ()V
+}
+
+public final class io/github/nativra/permissions/MultiplePermissionsStateKt {
+	public static final fun rememberMultiplePermissionsState (Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/permissions/MultiplePermissionsState;
+}
+
+public final class io/github/nativra/permissions/OtpAutofill : java/lang/Enum {
+	public static final field AndroidSmsOtpHint Lio/github/nativra/permissions/OtpAutofill;
+	public static final field IosKeyboardOneTimeCode Lio/github/nativra/permissions/OtpAutofill;
+	public static final field None Lio/github/nativra/permissions/OtpAutofill;
+	public static final field WebOneTimeCodeAutocomplete Lio/github/nativra/permissions/OtpAutofill;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/permissions/OtpAutofill;
+	public static fun values ()[Lio/github/nativra/permissions/OtpAutofill;
+}
+
+public final class io/github/nativra/permissions/OtpCapabilities {
+	public static final field $stable I
+	public fun <init> (ZLio/github/nativra/permissions/OtpAutofill;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lio/github/nativra/permissions/OtpAutofill;
+	public final fun copy (ZLio/github/nativra/permissions/OtpAutofill;)Lio/github/nativra/permissions/OtpCapabilities;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/OtpCapabilities;ZLio/github/nativra/permissions/OtpAutofill;ILjava/lang/Object;)Lio/github/nativra/permissions/OtpCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutofill ()Lio/github/nativra/permissions/OtpAutofill;
+	public final fun getCanRetrieveSms ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/OtpCodeMode : java/lang/Enum {
+	public static final field Alphanumeric Lio/github/nativra/permissions/OtpCodeMode;
+	public static final field Numeric Lio/github/nativra/permissions/OtpCodeMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/permissions/OtpCodeMode;
+	public static fun values ()[Lio/github/nativra/permissions/OtpCodeMode;
+}
+
+public final class io/github/nativra/permissions/OtpCodeParser {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lkotlin/ranges/IntRange;Lio/github/nativra/permissions/OtpCodeMode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlin/ranges/IntRange;Lio/github/nativra/permissions/OtpCodeMode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCodeLength ()Lkotlin/ranges/IntRange;
+	public final fun getMode ()Lio/github/nativra/permissions/OtpCodeMode;
+	public final fun parse (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun parse$default (Lio/github/nativra/permissions/OtpCodeParser;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/OtpRetrievalRequest {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lio/github/nativra/permissions/OtpCodeParser;ILjava/lang/String;)V
+	public synthetic fun <init> (Lio/github/nativra/permissions/OtpCodeParser;ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/nativra/permissions/OtpCodeParser;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lio/github/nativra/permissions/OtpCodeParser;ILjava/lang/String;)Lio/github/nativra/permissions/OtpRetrievalRequest;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/OtpRetrievalRequest;Lio/github/nativra/permissions/OtpCodeParser;ILjava/lang/String;ILjava/lang/Object;)Lio/github/nativra/permissions/OtpRetrievalRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getParser ()Lio/github/nativra/permissions/OtpCodeParser;
+	public final fun getSenderAddress ()Ljava/lang/String;
+	public final fun getTimeoutMillis ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/permissions/OtpRetrievalResult {
+}
+
+public final class io/github/nativra/permissions/OtpRetrievalResult$Cancelled : io/github/nativra/permissions/OtpRetrievalResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/permissions/OtpRetrievalResult$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/OtpRetrievalResult$Error : io/github/nativra/permissions/OtpRetrievalResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Throwable;)Lio/github/nativra/permissions/OtpRetrievalResult$Error;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/OtpRetrievalResult$Error;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lio/github/nativra/permissions/OtpRetrievalResult$Error;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/OtpRetrievalResult$Success : io/github/nativra/permissions/OtpRetrievalResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/nativra/permissions/OtpRetrievalResult$Success;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/OtpRetrievalResult$Success;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/permissions/OtpRetrievalResult$Success;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getRawMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/OtpRetrievalResult$TimedOut : io/github/nativra/permissions/OtpRetrievalResult {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/permissions/OtpRetrievalResult$TimedOut;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/OtpRetrievalResult$Unsupported : io/github/nativra/permissions/OtpRetrievalResult {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/nativra/permissions/OtpRetrievalResult$Unsupported;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/OtpRetrievalResult$Unsupported;Ljava/lang/String;ILjava/lang/Object;)Lio/github/nativra/permissions/OtpRetrievalResult$Unsupported;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/permissions/OtpRetrieverLauncher {
+	public abstract fun cancel ()V
+	public abstract fun getCapabilities ()Lio/github/nativra/permissions/OtpCapabilities;
+	public abstract fun launch (Lio/github/nativra/permissions/OtpRetrievalRequest;)V
+	public static synthetic fun launch$default (Lio/github/nativra/permissions/OtpRetrieverLauncher;Lio/github/nativra/permissions/OtpRetrievalRequest;ILjava/lang/Object;)V
+}
+
+public final class io/github/nativra/permissions/OtpRetrieverLauncher$DefaultImpls {
+	public static synthetic fun launch$default (Lio/github/nativra/permissions/OtpRetrieverLauncher;Lio/github/nativra/permissions/OtpRetrievalRequest;ILjava/lang/Object;)V
+}
+
+public final class io/github/nativra/permissions/OtpRetriever_desktopKt {
+	public static final fun rememberOtpRetrieverLauncher (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Lio/github/nativra/permissions/OtpRetrieverLauncher;
+}
+
+public class io/github/nativra/permissions/Permission {
+	public static final field $stable I
+	public static final field Companion Lio/github/nativra/permissions/Permission$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/Permission$Companion {
+}
+
+public final class io/github/nativra/permissions/PermissionAccess : java/lang/Enum {
+	public static final field Approximate Lio/github/nativra/permissions/PermissionAccess;
+	public static final field Ephemeral Lio/github/nativra/permissions/PermissionAccess;
+	public static final field Full Lio/github/nativra/permissions/PermissionAccess;
+	public static final field Limited Lio/github/nativra/permissions/PermissionAccess;
+	public static final field None Lio/github/nativra/permissions/PermissionAccess;
+	public static final field Provisional Lio/github/nativra/permissions/PermissionAccess;
+	public static final field Unknown Lio/github/nativra/permissions/PermissionAccess;
+	public static final field WriteOnly Lio/github/nativra/permissions/PermissionAccess;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/permissions/PermissionAccess;
+	public static fun values ()[Lio/github/nativra/permissions/PermissionAccess;
+}
+
+public final class io/github/nativra/permissions/PermissionAvailability : java/lang/Enum {
+	public static final field Available Lio/github/nativra/permissions/PermissionAvailability;
+	public static final field NotRequired Lio/github/nativra/permissions/PermissionAvailability;
+	public static final field Unknown Lio/github/nativra/permissions/PermissionAvailability;
+	public static final field Unsupported Lio/github/nativra/permissions/PermissionAvailability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/permissions/PermissionAvailability;
+	public static fun values ()[Lio/github/nativra/permissions/PermissionAvailability;
+}
+
+public final class io/github/nativra/permissions/PermissionDetails {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lio/github/nativra/permissions/PermissionAvailability;Lio/github/nativra/permissions/PermissionAccess;Lio/github/nativra/permissions/PermissionRequestability;Lio/github/nativra/permissions/PermissionRequestOutcome;Ljava/lang/String;Ljava/util/List;Ljava/lang/Boolean;Lio/github/nativra/permissions/PermissionRequestHistory;)V
+	public synthetic fun <init> (Lio/github/nativra/permissions/PermissionAvailability;Lio/github/nativra/permissions/PermissionAccess;Lio/github/nativra/permissions/PermissionRequestability;Lio/github/nativra/permissions/PermissionRequestOutcome;Ljava/lang/String;Ljava/util/List;Ljava/lang/Boolean;Lio/github/nativra/permissions/PermissionRequestHistory;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/nativra/permissions/PermissionAvailability;
+	public final fun component2 ()Lio/github/nativra/permissions/PermissionAccess;
+	public final fun component3 ()Lio/github/nativra/permissions/PermissionRequestability;
+	public final fun component4 ()Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/lang/Boolean;
+	public final fun component8 ()Lio/github/nativra/permissions/PermissionRequestHistory;
+	public final fun copy (Lio/github/nativra/permissions/PermissionAvailability;Lio/github/nativra/permissions/PermissionAccess;Lio/github/nativra/permissions/PermissionRequestability;Lio/github/nativra/permissions/PermissionRequestOutcome;Ljava/lang/String;Ljava/util/List;Ljava/lang/Boolean;Lio/github/nativra/permissions/PermissionRequestHistory;)Lio/github/nativra/permissions/PermissionDetails;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/PermissionDetails;Lio/github/nativra/permissions/PermissionAvailability;Lio/github/nativra/permissions/PermissionAccess;Lio/github/nativra/permissions/PermissionRequestability;Lio/github/nativra/permissions/PermissionRequestOutcome;Ljava/lang/String;Ljava/util/List;Ljava/lang/Boolean;Lio/github/nativra/permissions/PermissionRequestHistory;ILjava/lang/Object;)Lio/github/nativra/permissions/PermissionDetails;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccess ()Lio/github/nativra/permissions/PermissionAccess;
+	public final fun getAvailability ()Lio/github/nativra/permissions/PermissionAvailability;
+	public final fun getCapability ()Ljava/lang/String;
+	public final fun getLastRequest ()Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public final fun getLocationServicesEnabled ()Ljava/lang/Boolean;
+	public final fun getMissingManifestPermissions ()Ljava/util/List;
+	public final fun getRequestHistory ()Lio/github/nativra/permissions/PermissionRequestHistory;
+	public final fun getRequestability ()Lio/github/nativra/permissions/PermissionRequestability;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/PermissionDetailsKt {
+	public static final fun getDetails (Lio/github/nativra/permissions/PermissionState;)Lio/github/nativra/permissions/PermissionDetails;
+}
+
+public abstract interface class io/github/nativra/permissions/PermissionDetailsProvider {
+	public abstract fun getPermissionDetails ()Lio/github/nativra/permissions/PermissionDetails;
+}
+
+public final class io/github/nativra/permissions/PermissionRequestHistory : java/lang/Enum {
+	public static final field Denied Lio/github/nativra/permissions/PermissionRequestHistory;
+	public static final field Granted Lio/github/nativra/permissions/PermissionRequestHistory;
+	public static final field Unknown Lio/github/nativra/permissions/PermissionRequestHistory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/permissions/PermissionRequestHistory;
+	public static fun values ()[Lio/github/nativra/permissions/PermissionRequestHistory;
+}
+
+public final class io/github/nativra/permissions/PermissionRequestOutcome : java/lang/Enum {
+	public static final field AppInactive Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field ConfigurationError Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field Denied Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field Failed Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field Granted Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field NotRequired Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field RequiresForeground Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field RequiresSettings Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field Restricted Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field TimedOut Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static final field Unsupported Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/permissions/PermissionRequestOutcome;
+	public static fun values ()[Lio/github/nativra/permissions/PermissionRequestOutcome;
+}
+
+public final class io/github/nativra/permissions/PermissionRequestability : java/lang/Enum {
+	public static final field ConfigurationError Lio/github/nativra/permissions/PermissionRequestability;
+	public static final field NotRequired Lio/github/nativra/permissions/PermissionRequestability;
+	public static final field PrerequisiteRequired Lio/github/nativra/permissions/PermissionRequestability;
+	public static final field Requestable Lio/github/nativra/permissions/PermissionRequestability;
+	public static final field Restricted Lio/github/nativra/permissions/PermissionRequestability;
+	public static final field SettingsOnly Lio/github/nativra/permissions/PermissionRequestability;
+	public static final field Unknown Lio/github/nativra/permissions/PermissionRequestability;
+	public static final field Unsupported Lio/github/nativra/permissions/PermissionRequestability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/nativra/permissions/PermissionRequestability;
+	public static fun values ()[Lio/github/nativra/permissions/PermissionRequestability;
+}
+
+public final class io/github/nativra/permissions/PermissionSnapshot {
+	public static final field $stable I
+	public fun <init> (Lio/github/nativra/permissions/PermissionStatus;Lio/github/nativra/permissions/PermissionDetails;)V
+	public final fun component1 ()Lio/github/nativra/permissions/PermissionStatus;
+	public final fun component2 ()Lio/github/nativra/permissions/PermissionDetails;
+	public final fun copy (Lio/github/nativra/permissions/PermissionStatus;Lio/github/nativra/permissions/PermissionDetails;)Lio/github/nativra/permissions/PermissionSnapshot;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/PermissionSnapshot;Lio/github/nativra/permissions/PermissionStatus;Lio/github/nativra/permissions/PermissionDetails;ILjava/lang/Object;)Lio/github/nativra/permissions/PermissionSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDetails ()Lio/github/nativra/permissions/PermissionDetails;
+	public final fun getStatus ()Lio/github/nativra/permissions/PermissionStatus;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/nativra/permissions/PermissionState {
+	public abstract fun getPermission ()Lio/github/nativra/permissions/Permission;
+	public abstract fun getStatus ()Lio/github/nativra/permissions/PermissionStatus;
+	public abstract fun launchPermissionRequest ()V
+	public abstract fun openAppSettings ()V
+	public abstract fun setStatus (Lio/github/nativra/permissions/PermissionStatus;)V
+}
+
+public final class io/github/nativra/permissions/PermissionStateKt {
+	public static final fun rememberPermissionState (Lio/github/nativra/permissions/Permission;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/nativra/permissions/PermissionState;
+}
+
+public abstract interface class io/github/nativra/permissions/PermissionStatus {
+}
+
+public final class io/github/nativra/permissions/PermissionStatus$Denied : io/github/nativra/permissions/PermissionStatus {
+	public static final field $stable I
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lio/github/nativra/permissions/PermissionStatus$Denied;
+	public static synthetic fun copy$default (Lio/github/nativra/permissions/PermissionStatus$Denied;ZILjava/lang/Object;)Lio/github/nativra/permissions/PermissionStatus$Denied;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getShouldShowRationale ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/PermissionStatus$Granted : io/github/nativra/permissions/PermissionStatus {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/nativra/permissions/PermissionStatus$Granted;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/nativra/permissions/PermissionsUtilKt {
+	public static final fun getShouldShowRationale (Lio/github/nativra/permissions/PermissionStatus;)Z
+	public static final fun isDenied (Lio/github/nativra/permissions/PermissionStatus;)Z
+	public static final fun isGranted (Lio/github/nativra/permissions/PermissionStatus;)Z
+	public static final fun isNotGranted (Lio/github/nativra/permissions/PermissionStatus;)Z
+}
+
+public final class io/github/nativra/permissions/SmsPermissionsKt {
+	public static final fun getReadSms (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getReceiveSms (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getSendSms (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+
+public final class io/github/nativra/permissions/StoragePermissionsKt {
+	public static final fun getCall (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getReadAudio (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getReadStorage (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getWriteStorage (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+

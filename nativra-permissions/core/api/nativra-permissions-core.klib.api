@@ -1,0 +1,482 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-permissions-core>
+open annotation class io.github.nativra.permissions/ExperimentalPermissionsApi : kotlin/Annotation { // io.github.nativra.permissions/ExperimentalPermissionsApi|null[0]
+    constructor <init>() // io.github.nativra.permissions/ExperimentalPermissionsApi.<init>|<init>(){}[0]
+}
+
+final enum class io.github.nativra.permissions/OtpAutofill : kotlin/Enum<io.github.nativra.permissions/OtpAutofill> { // io.github.nativra.permissions/OtpAutofill|null[0]
+    enum entry AndroidSmsOtpHint // io.github.nativra.permissions/OtpAutofill.AndroidSmsOtpHint|null[0]
+    enum entry IosKeyboardOneTimeCode // io.github.nativra.permissions/OtpAutofill.IosKeyboardOneTimeCode|null[0]
+    enum entry None // io.github.nativra.permissions/OtpAutofill.None|null[0]
+    enum entry WebOneTimeCodeAutocomplete // io.github.nativra.permissions/OtpAutofill.WebOneTimeCodeAutocomplete|null[0]
+
+    final val entries // io.github.nativra.permissions/OtpAutofill.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.permissions/OtpAutofill> // io.github.nativra.permissions/OtpAutofill.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.permissions/OtpAutofill // io.github.nativra.permissions/OtpAutofill.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.permissions/OtpAutofill> // io.github.nativra.permissions/OtpAutofill.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.permissions/OtpCodeMode : kotlin/Enum<io.github.nativra.permissions/OtpCodeMode> { // io.github.nativra.permissions/OtpCodeMode|null[0]
+    enum entry Alphanumeric // io.github.nativra.permissions/OtpCodeMode.Alphanumeric|null[0]
+    enum entry Numeric // io.github.nativra.permissions/OtpCodeMode.Numeric|null[0]
+
+    final val entries // io.github.nativra.permissions/OtpCodeMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.permissions/OtpCodeMode> // io.github.nativra.permissions/OtpCodeMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.permissions/OtpCodeMode // io.github.nativra.permissions/OtpCodeMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.permissions/OtpCodeMode> // io.github.nativra.permissions/OtpCodeMode.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.permissions/PermissionAccess : kotlin/Enum<io.github.nativra.permissions/PermissionAccess> { // io.github.nativra.permissions/PermissionAccess|null[0]
+    enum entry Approximate // io.github.nativra.permissions/PermissionAccess.Approximate|null[0]
+    enum entry Ephemeral // io.github.nativra.permissions/PermissionAccess.Ephemeral|null[0]
+    enum entry Full // io.github.nativra.permissions/PermissionAccess.Full|null[0]
+    enum entry Limited // io.github.nativra.permissions/PermissionAccess.Limited|null[0]
+    enum entry None // io.github.nativra.permissions/PermissionAccess.None|null[0]
+    enum entry Provisional // io.github.nativra.permissions/PermissionAccess.Provisional|null[0]
+    enum entry Unknown // io.github.nativra.permissions/PermissionAccess.Unknown|null[0]
+    enum entry WriteOnly // io.github.nativra.permissions/PermissionAccess.WriteOnly|null[0]
+
+    final val entries // io.github.nativra.permissions/PermissionAccess.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.permissions/PermissionAccess> // io.github.nativra.permissions/PermissionAccess.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.permissions/PermissionAccess // io.github.nativra.permissions/PermissionAccess.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.permissions/PermissionAccess> // io.github.nativra.permissions/PermissionAccess.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.permissions/PermissionAvailability : kotlin/Enum<io.github.nativra.permissions/PermissionAvailability> { // io.github.nativra.permissions/PermissionAvailability|null[0]
+    enum entry Available // io.github.nativra.permissions/PermissionAvailability.Available|null[0]
+    enum entry NotRequired // io.github.nativra.permissions/PermissionAvailability.NotRequired|null[0]
+    enum entry Unknown // io.github.nativra.permissions/PermissionAvailability.Unknown|null[0]
+    enum entry Unsupported // io.github.nativra.permissions/PermissionAvailability.Unsupported|null[0]
+
+    final val entries // io.github.nativra.permissions/PermissionAvailability.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.permissions/PermissionAvailability> // io.github.nativra.permissions/PermissionAvailability.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.permissions/PermissionAvailability // io.github.nativra.permissions/PermissionAvailability.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.permissions/PermissionAvailability> // io.github.nativra.permissions/PermissionAvailability.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.permissions/PermissionRequestHistory : kotlin/Enum<io.github.nativra.permissions/PermissionRequestHistory> { // io.github.nativra.permissions/PermissionRequestHistory|null[0]
+    enum entry Denied // io.github.nativra.permissions/PermissionRequestHistory.Denied|null[0]
+    enum entry Granted // io.github.nativra.permissions/PermissionRequestHistory.Granted|null[0]
+    enum entry Unknown // io.github.nativra.permissions/PermissionRequestHistory.Unknown|null[0]
+
+    final val entries // io.github.nativra.permissions/PermissionRequestHistory.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.permissions/PermissionRequestHistory> // io.github.nativra.permissions/PermissionRequestHistory.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.permissions/PermissionRequestHistory // io.github.nativra.permissions/PermissionRequestHistory.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.permissions/PermissionRequestHistory> // io.github.nativra.permissions/PermissionRequestHistory.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.permissions/PermissionRequestOutcome : kotlin/Enum<io.github.nativra.permissions/PermissionRequestOutcome> { // io.github.nativra.permissions/PermissionRequestOutcome|null[0]
+    enum entry AppInactive // io.github.nativra.permissions/PermissionRequestOutcome.AppInactive|null[0]
+    enum entry ConfigurationError // io.github.nativra.permissions/PermissionRequestOutcome.ConfigurationError|null[0]
+    enum entry Denied // io.github.nativra.permissions/PermissionRequestOutcome.Denied|null[0]
+    enum entry Failed // io.github.nativra.permissions/PermissionRequestOutcome.Failed|null[0]
+    enum entry Granted // io.github.nativra.permissions/PermissionRequestOutcome.Granted|null[0]
+    enum entry NotRequired // io.github.nativra.permissions/PermissionRequestOutcome.NotRequired|null[0]
+    enum entry RequiresForeground // io.github.nativra.permissions/PermissionRequestOutcome.RequiresForeground|null[0]
+    enum entry RequiresSettings // io.github.nativra.permissions/PermissionRequestOutcome.RequiresSettings|null[0]
+    enum entry Restricted // io.github.nativra.permissions/PermissionRequestOutcome.Restricted|null[0]
+    enum entry TimedOut // io.github.nativra.permissions/PermissionRequestOutcome.TimedOut|null[0]
+    enum entry Unsupported // io.github.nativra.permissions/PermissionRequestOutcome.Unsupported|null[0]
+
+    final val entries // io.github.nativra.permissions/PermissionRequestOutcome.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.permissions/PermissionRequestOutcome> // io.github.nativra.permissions/PermissionRequestOutcome.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.permissions/PermissionRequestOutcome // io.github.nativra.permissions/PermissionRequestOutcome.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.permissions/PermissionRequestOutcome> // io.github.nativra.permissions/PermissionRequestOutcome.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.permissions/PermissionRequestability : kotlin/Enum<io.github.nativra.permissions/PermissionRequestability> { // io.github.nativra.permissions/PermissionRequestability|null[0]
+    enum entry ConfigurationError // io.github.nativra.permissions/PermissionRequestability.ConfigurationError|null[0]
+    enum entry NotRequired // io.github.nativra.permissions/PermissionRequestability.NotRequired|null[0]
+    enum entry PrerequisiteRequired // io.github.nativra.permissions/PermissionRequestability.PrerequisiteRequired|null[0]
+    enum entry Requestable // io.github.nativra.permissions/PermissionRequestability.Requestable|null[0]
+    enum entry Restricted // io.github.nativra.permissions/PermissionRequestability.Restricted|null[0]
+    enum entry SettingsOnly // io.github.nativra.permissions/PermissionRequestability.SettingsOnly|null[0]
+    enum entry Unknown // io.github.nativra.permissions/PermissionRequestability.Unknown|null[0]
+    enum entry Unsupported // io.github.nativra.permissions/PermissionRequestability.Unsupported|null[0]
+
+    final val entries // io.github.nativra.permissions/PermissionRequestability.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.permissions/PermissionRequestability> // io.github.nativra.permissions/PermissionRequestability.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.permissions/PermissionRequestability // io.github.nativra.permissions/PermissionRequestability.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.permissions/PermissionRequestability> // io.github.nativra.permissions/PermissionRequestability.values|values#static(){}[0]
+}
+
+abstract interface io.github.nativra.permissions/MultiplePermissionsState { // io.github.nativra.permissions/MultiplePermissionsState|null[0]
+    abstract val allPermissionsGranted // io.github.nativra.permissions/MultiplePermissionsState.allPermissionsGranted|{}allPermissionsGranted[0]
+        abstract fun <get-allPermissionsGranted>(): kotlin/Boolean // io.github.nativra.permissions/MultiplePermissionsState.allPermissionsGranted.<get-allPermissionsGranted>|<get-allPermissionsGranted>(){}[0]
+    abstract val permissions // io.github.nativra.permissions/MultiplePermissionsState.permissions|{}permissions[0]
+        abstract fun <get-permissions>(): kotlin.collections/List<io.github.nativra.permissions/PermissionState> // io.github.nativra.permissions/MultiplePermissionsState.permissions.<get-permissions>|<get-permissions>(){}[0]
+    abstract val revokedPermissions // io.github.nativra.permissions/MultiplePermissionsState.revokedPermissions|{}revokedPermissions[0]
+        abstract fun <get-revokedPermissions>(): kotlin.collections/List<io.github.nativra.permissions/PermissionState> // io.github.nativra.permissions/MultiplePermissionsState.revokedPermissions.<get-revokedPermissions>|<get-revokedPermissions>(){}[0]
+    abstract val shouldShowRationale // io.github.nativra.permissions/MultiplePermissionsState.shouldShowRationale|{}shouldShowRationale[0]
+        abstract fun <get-shouldShowRationale>(): kotlin/Boolean // io.github.nativra.permissions/MultiplePermissionsState.shouldShowRationale.<get-shouldShowRationale>|<get-shouldShowRationale>(){}[0]
+
+    abstract fun launchMultiplePermissionRequest() // io.github.nativra.permissions/MultiplePermissionsState.launchMultiplePermissionRequest|launchMultiplePermissionRequest(){}[0]
+}
+
+abstract interface io.github.nativra.permissions/OtpRetrieverLauncher { // io.github.nativra.permissions/OtpRetrieverLauncher|null[0]
+    abstract val capabilities // io.github.nativra.permissions/OtpRetrieverLauncher.capabilities|{}capabilities[0]
+        abstract fun <get-capabilities>(): io.github.nativra.permissions/OtpCapabilities // io.github.nativra.permissions/OtpRetrieverLauncher.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+
+    abstract fun cancel() // io.github.nativra.permissions/OtpRetrieverLauncher.cancel|cancel(){}[0]
+    abstract fun launch(io.github.nativra.permissions/OtpRetrievalRequest = ...) // io.github.nativra.permissions/OtpRetrieverLauncher.launch|launch(io.github.nativra.permissions.OtpRetrievalRequest){}[0]
+}
+
+abstract interface io.github.nativra.permissions/PermissionDetailsProvider { // io.github.nativra.permissions/PermissionDetailsProvider|null[0]
+    abstract val permissionDetails // io.github.nativra.permissions/PermissionDetailsProvider.permissionDetails|{}permissionDetails[0]
+        abstract fun <get-permissionDetails>(): io.github.nativra.permissions/PermissionDetails // io.github.nativra.permissions/PermissionDetailsProvider.permissionDetails.<get-permissionDetails>|<get-permissionDetails>(){}[0]
+}
+
+abstract interface io.github.nativra.permissions/PermissionState { // io.github.nativra.permissions/PermissionState|null[0]
+    abstract val permission // io.github.nativra.permissions/PermissionState.permission|{}permission[0]
+        abstract fun <get-permission>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/PermissionState.permission.<get-permission>|<get-permission>(){}[0]
+
+    abstract var status // io.github.nativra.permissions/PermissionState.status|{}status[0]
+        abstract fun <get-status>(): io.github.nativra.permissions/PermissionStatus // io.github.nativra.permissions/PermissionState.status.<get-status>|<get-status>(){}[0]
+        abstract fun <set-status>(io.github.nativra.permissions/PermissionStatus) // io.github.nativra.permissions/PermissionState.status.<set-status>|<set-status>(io.github.nativra.permissions.PermissionStatus){}[0]
+
+    abstract fun launchPermissionRequest() // io.github.nativra.permissions/PermissionState.launchPermissionRequest|launchPermissionRequest(){}[0]
+    abstract fun openAppSettings() // io.github.nativra.permissions/PermissionState.openAppSettings|openAppSettings(){}[0]
+}
+
+sealed interface io.github.nativra.permissions/OtpRetrievalResult { // io.github.nativra.permissions/OtpRetrievalResult|null[0]
+    final class Error : io.github.nativra.permissions/OtpRetrievalResult { // io.github.nativra.permissions/OtpRetrievalResult.Error|null[0]
+        constructor <init>(kotlin/String, kotlin/Throwable? = ...) // io.github.nativra.permissions/OtpRetrievalResult.Error.<init>|<init>(kotlin.String;kotlin.Throwable?){}[0]
+
+        final val cause // io.github.nativra.permissions/OtpRetrievalResult.Error.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // io.github.nativra.permissions/OtpRetrievalResult.Error.cause.<get-cause>|<get-cause>(){}[0]
+        final val message // io.github.nativra.permissions/OtpRetrievalResult.Error.message|{}message[0]
+            final fun <get-message>(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Error.message.<get-message>|<get-message>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Error.component1|component1(){}[0]
+        final fun component2(): kotlin/Throwable? // io.github.nativra.permissions/OtpRetrievalResult.Error.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/Throwable? = ...): io.github.nativra.permissions/OtpRetrievalResult.Error // io.github.nativra.permissions/OtpRetrievalResult.Error.copy|copy(kotlin.String;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/OtpRetrievalResult.Error.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/OtpRetrievalResult.Error.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Error.toString|toString(){}[0]
+    }
+
+    final class Success : io.github.nativra.permissions/OtpRetrievalResult { // io.github.nativra.permissions/OtpRetrievalResult.Success|null[0]
+        constructor <init>(kotlin/String, kotlin/String?) // io.github.nativra.permissions/OtpRetrievalResult.Success.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+        final val code // io.github.nativra.permissions/OtpRetrievalResult.Success.code|{}code[0]
+            final fun <get-code>(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Success.code.<get-code>|<get-code>(){}[0]
+        final val rawMessage // io.github.nativra.permissions/OtpRetrievalResult.Success.rawMessage|{}rawMessage[0]
+            final fun <get-rawMessage>(): kotlin/String? // io.github.nativra.permissions/OtpRetrievalResult.Success.rawMessage.<get-rawMessage>|<get-rawMessage>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Success.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // io.github.nativra.permissions/OtpRetrievalResult.Success.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String? = ...): io.github.nativra.permissions/OtpRetrievalResult.Success // io.github.nativra.permissions/OtpRetrievalResult.Success.copy|copy(kotlin.String;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/OtpRetrievalResult.Success.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/OtpRetrievalResult.Success.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Success.toString|toString(){}[0]
+    }
+
+    final class Unsupported : io.github.nativra.permissions/OtpRetrievalResult { // io.github.nativra.permissions/OtpRetrievalResult.Unsupported|null[0]
+        constructor <init>(kotlin/String) // io.github.nativra.permissions/OtpRetrievalResult.Unsupported.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // io.github.nativra.permissions/OtpRetrievalResult.Unsupported.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Unsupported.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Unsupported.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.nativra.permissions/OtpRetrievalResult.Unsupported // io.github.nativra.permissions/OtpRetrievalResult.Unsupported.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/OtpRetrievalResult.Unsupported.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/OtpRetrievalResult.Unsupported.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Unsupported.toString|toString(){}[0]
+    }
+
+    final object Cancelled : io.github.nativra.permissions/OtpRetrievalResult { // io.github.nativra.permissions/OtpRetrievalResult.Cancelled|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/OtpRetrievalResult.Cancelled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/OtpRetrievalResult.Cancelled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.Cancelled.toString|toString(){}[0]
+    }
+
+    final object TimedOut : io.github.nativra.permissions/OtpRetrievalResult { // io.github.nativra.permissions/OtpRetrievalResult.TimedOut|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/OtpRetrievalResult.TimedOut.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/OtpRetrievalResult.TimedOut.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/OtpRetrievalResult.TimedOut.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.nativra.permissions/PermissionStatus { // io.github.nativra.permissions/PermissionStatus|null[0]
+    final class Denied : io.github.nativra.permissions/PermissionStatus { // io.github.nativra.permissions/PermissionStatus.Denied|null[0]
+        constructor <init>(kotlin/Boolean) // io.github.nativra.permissions/PermissionStatus.Denied.<init>|<init>(kotlin.Boolean){}[0]
+
+        final val shouldShowRationale // io.github.nativra.permissions/PermissionStatus.Denied.shouldShowRationale|{}shouldShowRationale[0]
+            final fun <get-shouldShowRationale>(): kotlin/Boolean // io.github.nativra.permissions/PermissionStatus.Denied.shouldShowRationale.<get-shouldShowRationale>|<get-shouldShowRationale>(){}[0]
+
+        final fun component1(): kotlin/Boolean // io.github.nativra.permissions/PermissionStatus.Denied.component1|component1(){}[0]
+        final fun copy(kotlin/Boolean = ...): io.github.nativra.permissions/PermissionStatus.Denied // io.github.nativra.permissions/PermissionStatus.Denied.copy|copy(kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/PermissionStatus.Denied.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/PermissionStatus.Denied.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/PermissionStatus.Denied.toString|toString(){}[0]
+    }
+
+    final object Granted : io.github.nativra.permissions/PermissionStatus { // io.github.nativra.permissions/PermissionStatus.Granted|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/PermissionStatus.Granted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.permissions/PermissionStatus.Granted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.permissions/PermissionStatus.Granted.toString|toString(){}[0]
+    }
+}
+
+final class io.github.nativra.permissions/OtpCapabilities { // io.github.nativra.permissions/OtpCapabilities|null[0]
+    constructor <init>(kotlin/Boolean, io.github.nativra.permissions/OtpAutofill) // io.github.nativra.permissions/OtpCapabilities.<init>|<init>(kotlin.Boolean;io.github.nativra.permissions.OtpAutofill){}[0]
+
+    final val autofill // io.github.nativra.permissions/OtpCapabilities.autofill|{}autofill[0]
+        final fun <get-autofill>(): io.github.nativra.permissions/OtpAutofill // io.github.nativra.permissions/OtpCapabilities.autofill.<get-autofill>|<get-autofill>(){}[0]
+    final val canRetrieveSms // io.github.nativra.permissions/OtpCapabilities.canRetrieveSms|{}canRetrieveSms[0]
+        final fun <get-canRetrieveSms>(): kotlin/Boolean // io.github.nativra.permissions/OtpCapabilities.canRetrieveSms.<get-canRetrieveSms>|<get-canRetrieveSms>(){}[0]
+
+    final fun component1(): kotlin/Boolean // io.github.nativra.permissions/OtpCapabilities.component1|component1(){}[0]
+    final fun component2(): io.github.nativra.permissions/OtpAutofill // io.github.nativra.permissions/OtpCapabilities.component2|component2(){}[0]
+    final fun copy(kotlin/Boolean = ..., io.github.nativra.permissions/OtpAutofill = ...): io.github.nativra.permissions/OtpCapabilities // io.github.nativra.permissions/OtpCapabilities.copy|copy(kotlin.Boolean;io.github.nativra.permissions.OtpAutofill){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/OtpCapabilities.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.permissions/OtpCapabilities.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.permissions/OtpCapabilities.toString|toString(){}[0]
+}
+
+final class io.github.nativra.permissions/OtpCodeParser { // io.github.nativra.permissions/OtpCodeParser|null[0]
+    constructor <init>(kotlin.ranges/IntRange = ..., io.github.nativra.permissions/OtpCodeMode = ..., kotlin/Function1<kotlin/String, kotlin/Boolean>? = ..., kotlin/Function1<kotlin/String, kotlin/Boolean>? = ..., kotlin/Function1<kotlin/String, kotlin/Boolean>? = ...) // io.github.nativra.permissions/OtpCodeParser.<init>|<init>(kotlin.ranges.IntRange;io.github.nativra.permissions.OtpCodeMode;kotlin.Function1<kotlin.String,kotlin.Boolean>?;kotlin.Function1<kotlin.String,kotlin.Boolean>?;kotlin.Function1<kotlin.String,kotlin.Boolean>?){}[0]
+
+    final val codeLength // io.github.nativra.permissions/OtpCodeParser.codeLength|{}codeLength[0]
+        final fun <get-codeLength>(): kotlin.ranges/IntRange // io.github.nativra.permissions/OtpCodeParser.codeLength.<get-codeLength>|<get-codeLength>(){}[0]
+    final val mode // io.github.nativra.permissions/OtpCodeParser.mode|{}mode[0]
+        final fun <get-mode>(): io.github.nativra.permissions/OtpCodeMode // io.github.nativra.permissions/OtpCodeParser.mode.<get-mode>|<get-mode>(){}[0]
+
+    final fun parse(kotlin/String, kotlin/String? = ..., kotlin/String? = ...): kotlin/String? // io.github.nativra.permissions/OtpCodeParser.parse|parse(kotlin.String;kotlin.String?;kotlin.String?){}[0]
+}
+
+final class io.github.nativra.permissions/OtpRetrievalRequest { // io.github.nativra.permissions/OtpRetrievalRequest|null[0]
+    constructor <init>(io.github.nativra.permissions/OtpCodeParser = ..., kotlin/Int = ..., kotlin/String? = ...) // io.github.nativra.permissions/OtpRetrievalRequest.<init>|<init>(io.github.nativra.permissions.OtpCodeParser;kotlin.Int;kotlin.String?){}[0]
+
+    final val parser // io.github.nativra.permissions/OtpRetrievalRequest.parser|{}parser[0]
+        final fun <get-parser>(): io.github.nativra.permissions/OtpCodeParser // io.github.nativra.permissions/OtpRetrievalRequest.parser.<get-parser>|<get-parser>(){}[0]
+    final val senderAddress // io.github.nativra.permissions/OtpRetrievalRequest.senderAddress|{}senderAddress[0]
+        final fun <get-senderAddress>(): kotlin/String? // io.github.nativra.permissions/OtpRetrievalRequest.senderAddress.<get-senderAddress>|<get-senderAddress>(){}[0]
+    final val timeoutMillis // io.github.nativra.permissions/OtpRetrievalRequest.timeoutMillis|{}timeoutMillis[0]
+        final fun <get-timeoutMillis>(): kotlin/Int // io.github.nativra.permissions/OtpRetrievalRequest.timeoutMillis.<get-timeoutMillis>|<get-timeoutMillis>(){}[0]
+
+    final fun component1(): io.github.nativra.permissions/OtpCodeParser // io.github.nativra.permissions/OtpRetrievalRequest.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // io.github.nativra.permissions/OtpRetrievalRequest.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // io.github.nativra.permissions/OtpRetrievalRequest.component3|component3(){}[0]
+    final fun copy(io.github.nativra.permissions/OtpCodeParser = ..., kotlin/Int = ..., kotlin/String? = ...): io.github.nativra.permissions/OtpRetrievalRequest // io.github.nativra.permissions/OtpRetrievalRequest.copy|copy(io.github.nativra.permissions.OtpCodeParser;kotlin.Int;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/OtpRetrievalRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.permissions/OtpRetrievalRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.permissions/OtpRetrievalRequest.toString|toString(){}[0]
+}
+
+final class io.github.nativra.permissions/PermissionDetails { // io.github.nativra.permissions/PermissionDetails|null[0]
+    constructor <init>(io.github.nativra.permissions/PermissionAvailability = ..., io.github.nativra.permissions/PermissionAccess = ..., io.github.nativra.permissions/PermissionRequestability = ..., io.github.nativra.permissions/PermissionRequestOutcome? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/Boolean? = ..., io.github.nativra.permissions/PermissionRequestHistory = ...) // io.github.nativra.permissions/PermissionDetails.<init>|<init>(io.github.nativra.permissions.PermissionAvailability;io.github.nativra.permissions.PermissionAccess;io.github.nativra.permissions.PermissionRequestability;io.github.nativra.permissions.PermissionRequestOutcome?;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.Boolean?;io.github.nativra.permissions.PermissionRequestHistory){}[0]
+
+    final val access // io.github.nativra.permissions/PermissionDetails.access|{}access[0]
+        final fun <get-access>(): io.github.nativra.permissions/PermissionAccess // io.github.nativra.permissions/PermissionDetails.access.<get-access>|<get-access>(){}[0]
+    final val availability // io.github.nativra.permissions/PermissionDetails.availability|{}availability[0]
+        final fun <get-availability>(): io.github.nativra.permissions/PermissionAvailability // io.github.nativra.permissions/PermissionDetails.availability.<get-availability>|<get-availability>(){}[0]
+    final val capability // io.github.nativra.permissions/PermissionDetails.capability|{}capability[0]
+        final fun <get-capability>(): kotlin/String? // io.github.nativra.permissions/PermissionDetails.capability.<get-capability>|<get-capability>(){}[0]
+    final val lastRequest // io.github.nativra.permissions/PermissionDetails.lastRequest|{}lastRequest[0]
+        final fun <get-lastRequest>(): io.github.nativra.permissions/PermissionRequestOutcome? // io.github.nativra.permissions/PermissionDetails.lastRequest.<get-lastRequest>|<get-lastRequest>(){}[0]
+    final val locationServicesEnabled // io.github.nativra.permissions/PermissionDetails.locationServicesEnabled|{}locationServicesEnabled[0]
+        final fun <get-locationServicesEnabled>(): kotlin/Boolean? // io.github.nativra.permissions/PermissionDetails.locationServicesEnabled.<get-locationServicesEnabled>|<get-locationServicesEnabled>(){}[0]
+    final val missingManifestPermissions // io.github.nativra.permissions/PermissionDetails.missingManifestPermissions|{}missingManifestPermissions[0]
+        final fun <get-missingManifestPermissions>(): kotlin.collections/List<kotlin/String>? // io.github.nativra.permissions/PermissionDetails.missingManifestPermissions.<get-missingManifestPermissions>|<get-missingManifestPermissions>(){}[0]
+    final val requestHistory // io.github.nativra.permissions/PermissionDetails.requestHistory|{}requestHistory[0]
+        final fun <get-requestHistory>(): io.github.nativra.permissions/PermissionRequestHistory // io.github.nativra.permissions/PermissionDetails.requestHistory.<get-requestHistory>|<get-requestHistory>(){}[0]
+    final val requestability // io.github.nativra.permissions/PermissionDetails.requestability|{}requestability[0]
+        final fun <get-requestability>(): io.github.nativra.permissions/PermissionRequestability // io.github.nativra.permissions/PermissionDetails.requestability.<get-requestability>|<get-requestability>(){}[0]
+
+    final fun component1(): io.github.nativra.permissions/PermissionAvailability // io.github.nativra.permissions/PermissionDetails.component1|component1(){}[0]
+    final fun component2(): io.github.nativra.permissions/PermissionAccess // io.github.nativra.permissions/PermissionDetails.component2|component2(){}[0]
+    final fun component3(): io.github.nativra.permissions/PermissionRequestability // io.github.nativra.permissions/PermissionDetails.component3|component3(){}[0]
+    final fun component4(): io.github.nativra.permissions/PermissionRequestOutcome? // io.github.nativra.permissions/PermissionDetails.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // io.github.nativra.permissions/PermissionDetails.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/List<kotlin/String>? // io.github.nativra.permissions/PermissionDetails.component6|component6(){}[0]
+    final fun component7(): kotlin/Boolean? // io.github.nativra.permissions/PermissionDetails.component7|component7(){}[0]
+    final fun component8(): io.github.nativra.permissions/PermissionRequestHistory // io.github.nativra.permissions/PermissionDetails.component8|component8(){}[0]
+    final fun copy(io.github.nativra.permissions/PermissionAvailability = ..., io.github.nativra.permissions/PermissionAccess = ..., io.github.nativra.permissions/PermissionRequestability = ..., io.github.nativra.permissions/PermissionRequestOutcome? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/Boolean? = ..., io.github.nativra.permissions/PermissionRequestHistory = ...): io.github.nativra.permissions/PermissionDetails // io.github.nativra.permissions/PermissionDetails.copy|copy(io.github.nativra.permissions.PermissionAvailability;io.github.nativra.permissions.PermissionAccess;io.github.nativra.permissions.PermissionRequestability;io.github.nativra.permissions.PermissionRequestOutcome?;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.Boolean?;io.github.nativra.permissions.PermissionRequestHistory){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/PermissionDetails.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.permissions/PermissionDetails.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.permissions/PermissionDetails.toString|toString(){}[0]
+}
+
+final class io.github.nativra.permissions/PermissionSnapshot { // io.github.nativra.permissions/PermissionSnapshot|null[0]
+    constructor <init>(io.github.nativra.permissions/PermissionStatus, io.github.nativra.permissions/PermissionDetails) // io.github.nativra.permissions/PermissionSnapshot.<init>|<init>(io.github.nativra.permissions.PermissionStatus;io.github.nativra.permissions.PermissionDetails){}[0]
+
+    final val details // io.github.nativra.permissions/PermissionSnapshot.details|{}details[0]
+        final fun <get-details>(): io.github.nativra.permissions/PermissionDetails // io.github.nativra.permissions/PermissionSnapshot.details.<get-details>|<get-details>(){}[0]
+    final val status // io.github.nativra.permissions/PermissionSnapshot.status|{}status[0]
+        final fun <get-status>(): io.github.nativra.permissions/PermissionStatus // io.github.nativra.permissions/PermissionSnapshot.status.<get-status>|<get-status>(){}[0]
+
+    final fun component1(): io.github.nativra.permissions/PermissionStatus // io.github.nativra.permissions/PermissionSnapshot.component1|component1(){}[0]
+    final fun component2(): io.github.nativra.permissions/PermissionDetails // io.github.nativra.permissions/PermissionSnapshot.component2|component2(){}[0]
+    final fun copy(io.github.nativra.permissions/PermissionStatus = ..., io.github.nativra.permissions/PermissionDetails = ...): io.github.nativra.permissions/PermissionSnapshot // io.github.nativra.permissions/PermissionSnapshot.copy|copy(io.github.nativra.permissions.PermissionStatus;io.github.nativra.permissions.PermissionDetails){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/PermissionSnapshot.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.permissions/PermissionSnapshot.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.permissions/PermissionSnapshot.toString|toString(){}[0]
+}
+
+open class io.github.nativra.permissions/Permission { // io.github.nativra.permissions/Permission|null[0]
+    constructor <init>(kotlin/String) // io.github.nativra.permissions/Permission.<init>|<init>(kotlin.String){}[0]
+
+    final val name // io.github.nativra.permissions/Permission.name|{}name[0]
+        final fun <get-name>(): kotlin/String // io.github.nativra.permissions/Permission.name.<get-name>|<get-name>(){}[0]
+
+    open fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.permissions/Permission.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // io.github.nativra.permissions/Permission.hashCode|hashCode(){}[0]
+    open fun toString(): kotlin/String // io.github.nativra.permissions/Permission.toString|toString(){}[0]
+
+    final object Companion // io.github.nativra.permissions/Permission.Companion|null[0]
+}
+
+final val io.github.nativra.permissions/Call // io.github.nativra.permissions/Call|@io.github.nativra.permissions.Permission.Companion{}Call[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-Call>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/Call.<get-Call>|<get-Call>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/ReadAudio // io.github.nativra.permissions/ReadAudio|@io.github.nativra.permissions.Permission.Companion{}ReadAudio[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-ReadAudio>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/ReadAudio.<get-ReadAudio>|<get-ReadAudio>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/ReadSms // io.github.nativra.permissions/ReadSms|@io.github.nativra.permissions.Permission.Companion{}ReadSms[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-ReadSms>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/ReadSms.<get-ReadSms>|<get-ReadSms>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/ReadStorage // io.github.nativra.permissions/ReadStorage|@io.github.nativra.permissions.Permission.Companion{}ReadStorage[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-ReadStorage>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/ReadStorage.<get-ReadStorage>|<get-ReadStorage>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/ReceiveSms // io.github.nativra.permissions/ReceiveSms|@io.github.nativra.permissions.Permission.Companion{}ReceiveSms[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-ReceiveSms>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/ReceiveSms.<get-ReceiveSms>|<get-ReceiveSms>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/SendSms // io.github.nativra.permissions/SendSms|@io.github.nativra.permissions.Permission.Companion{}SendSms[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-SendSms>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/SendSms.<get-SendSms>|<get-SendSms>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/WriteStorage // io.github.nativra.permissions/WriteStorage|@io.github.nativra.permissions.Permission.Companion{}WriteStorage[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-WriteStorage>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/WriteStorage.<get-WriteStorage>|<get-WriteStorage>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/details // io.github.nativra.permissions/details|@io.github.nativra.permissions.PermissionState{}details[0]
+    final fun (io.github.nativra.permissions/PermissionState).<get-details>(): io.github.nativra.permissions/PermissionDetails // io.github.nativra.permissions/details.<get-details>|<get-details>@io.github.nativra.permissions.PermissionState(){}[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_OtpCapabilities$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_OtpCapabilities$stableprop|#static{}io_github_nativra_permissions_OtpCapabilities$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_OtpCodeParser$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_OtpCodeParser$stableprop|#static{}io_github_nativra_permissions_OtpCodeParser$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalRequest$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalRequest$stableprop|#static{}io_github_nativra_permissions_OtpRetrievalRequest$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Cancelled$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Cancelled$stableprop|#static{}io_github_nativra_permissions_OtpRetrievalResult_Cancelled$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Error$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Error$stableprop|#static{}io_github_nativra_permissions_OtpRetrievalResult_Error$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Success$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Success$stableprop|#static{}io_github_nativra_permissions_OtpRetrievalResult_Success$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_TimedOut$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_TimedOut$stableprop|#static{}io_github_nativra_permissions_OtpRetrievalResult_TimedOut$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Unsupported$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Unsupported$stableprop|#static{}io_github_nativra_permissions_OtpRetrievalResult_Unsupported$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_Permission$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_Permission$stableprop|#static{}io_github_nativra_permissions_Permission$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_PermissionBatchPlan_Step$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_PermissionBatchPlan_Step$stableprop|#static{}io_github_nativra_permissions_PermissionBatchPlan_Step$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_PermissionDetails$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_PermissionDetails$stableprop|#static{}io_github_nativra_permissions_PermissionDetails$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_PermissionSnapshot$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_PermissionSnapshot$stableprop|#static{}io_github_nativra_permissions_PermissionSnapshot$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_PermissionStatus_Denied$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_PermissionStatus_Denied$stableprop|#static{}io_github_nativra_permissions_PermissionStatus_Denied$stableprop[0]
+final val io.github.nativra.permissions/io_github_nativra_permissions_PermissionStatus_Granted$stableprop // io.github.nativra.permissions/io_github_nativra_permissions_PermissionStatus_Granted$stableprop|#static{}io_github_nativra_permissions_PermissionStatus_Granted$stableprop[0]
+final val io.github.nativra.permissions/isDenied // io.github.nativra.permissions/isDenied|@io.github.nativra.permissions.PermissionStatus{}isDenied[0]
+    final fun (io.github.nativra.permissions/PermissionStatus).<get-isDenied>(): kotlin/Boolean // io.github.nativra.permissions/isDenied.<get-isDenied>|<get-isDenied>@io.github.nativra.permissions.PermissionStatus(){}[0]
+final val io.github.nativra.permissions/isGranted // io.github.nativra.permissions/isGranted|@io.github.nativra.permissions.PermissionStatus{}isGranted[0]
+    final fun (io.github.nativra.permissions/PermissionStatus).<get-isGranted>(): kotlin/Boolean // io.github.nativra.permissions/isGranted.<get-isGranted>|<get-isGranted>@io.github.nativra.permissions.PermissionStatus(){}[0]
+final val io.github.nativra.permissions/isNotGranted // io.github.nativra.permissions/isNotGranted|@io.github.nativra.permissions.PermissionStatus{}isNotGranted[0]
+    final fun (io.github.nativra.permissions/PermissionStatus).<get-isNotGranted>(): kotlin/Boolean // io.github.nativra.permissions/isNotGranted.<get-isNotGranted>|<get-isNotGranted>@io.github.nativra.permissions.PermissionStatus(){}[0]
+final val io.github.nativra.permissions/shouldShowRationale // io.github.nativra.permissions/shouldShowRationale|@io.github.nativra.permissions.PermissionStatus{}shouldShowRationale[0]
+    final fun (io.github.nativra.permissions/PermissionStatus).<get-shouldShowRationale>(): kotlin/Boolean // io.github.nativra.permissions/shouldShowRationale.<get-shouldShowRationale>|<get-shouldShowRationale>@io.github.nativra.permissions.PermissionStatus(){}[0]
+
+final fun io.github.nativra.permissions/io_github_nativra_permissions_OtpCapabilities$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_OtpCapabilities$stableprop_getter|io_github_nativra_permissions_OtpCapabilities$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_OtpCodeParser$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_OtpCodeParser$stableprop_getter|io_github_nativra_permissions_OtpCodeParser$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalRequest$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalRequest$stableprop_getter|io_github_nativra_permissions_OtpRetrievalRequest$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Cancelled$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Cancelled$stableprop_getter|io_github_nativra_permissions_OtpRetrievalResult_Cancelled$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Error$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Error$stableprop_getter|io_github_nativra_permissions_OtpRetrievalResult_Error$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Success$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Success$stableprop_getter|io_github_nativra_permissions_OtpRetrievalResult_Success$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_TimedOut$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_TimedOut$stableprop_getter|io_github_nativra_permissions_OtpRetrievalResult_TimedOut$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Unsupported$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_OtpRetrievalResult_Unsupported$stableprop_getter|io_github_nativra_permissions_OtpRetrievalResult_Unsupported$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_Permission$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_Permission$stableprop_getter|io_github_nativra_permissions_Permission$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_PermissionBatchPlan_Step$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_PermissionBatchPlan_Step$stableprop_getter|io_github_nativra_permissions_PermissionBatchPlan_Step$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_PermissionDetails$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_PermissionDetails$stableprop_getter|io_github_nativra_permissions_PermissionDetails$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_PermissionSnapshot$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_PermissionSnapshot$stableprop_getter|io_github_nativra_permissions_PermissionSnapshot$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_PermissionStatus_Denied$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_PermissionStatus_Denied$stableprop_getter|io_github_nativra_permissions_PermissionStatus_Denied$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/io_github_nativra_permissions_PermissionStatus_Granted$stableprop_getter(): kotlin/Int // io.github.nativra.permissions/io_github_nativra_permissions_PermissionStatus_Granted$stableprop_getter|io_github_nativra_permissions_PermissionStatus_Granted$stableprop_getter(){}[0]
+final fun io.github.nativra.permissions/rememberMultiplePermissionsState(kotlin.collections/List<io.github.nativra.permissions/Permission>, kotlin/Function1<kotlin.collections/Map<io.github.nativra.permissions/Permission, kotlin/Boolean>, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.permissions/MultiplePermissionsState // io.github.nativra.permissions/rememberMultiplePermissionsState|rememberMultiplePermissionsState(kotlin.collections.List<io.github.nativra.permissions.Permission>;kotlin.Function1<kotlin.collections.Map<io.github.nativra.permissions.Permission,kotlin.Boolean>,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.nativra.permissions/rememberOtpRetrieverLauncher(kotlin/Function1<io.github.nativra.permissions/OtpRetrievalResult, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int): io.github.nativra.permissions/OtpRetrieverLauncher // io.github.nativra.permissions/rememberOtpRetrieverLauncher|rememberOtpRetrieverLauncher(kotlin.Function1<io.github.nativra.permissions.OtpRetrievalResult,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.github.nativra.permissions/rememberPermissionState(io.github.nativra.permissions/Permission, kotlin/Function1<kotlin/Boolean, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.permissions/PermissionState // io.github.nativra.permissions/rememberPermissionState|rememberPermissionState(io.github.nativra.permissions.Permission;kotlin.Function1<kotlin.Boolean,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+
+// Targets: [ios]
+abstract interface io.github.nativra.permissions.helper/PermissionHelper { // io.github.nativra.permissions.helper/PermissionHelper|null[0]
+    abstract fun getPermissionStatus(kotlin/Function1<io.github.nativra.permissions/PermissionStatus, kotlin/Unit>) // io.github.nativra.permissions.helper/PermissionHelper.getPermissionStatus|getPermissionStatus(kotlin.Function1<io.github.nativra.permissions.PermissionStatus,kotlin.Unit>){}[0]
+    abstract fun launchPermissionRequest(kotlin/Function1<kotlin/Boolean, kotlin/Unit>) // io.github.nativra.permissions.helper/PermissionHelper.launchPermissionRequest|launchPermissionRequest(kotlin.Function1<kotlin.Boolean,kotlin.Unit>){}[0]
+}
+
+// Targets: [ios]
+abstract interface io.github.nativra.permissions.helper/PermissionLifecycleHelper { // io.github.nativra.permissions.helper/PermissionLifecycleHelper|null[0]
+    open fun dispose() // io.github.nativra.permissions.helper/PermissionLifecycleHelper.dispose|dispose(){}[0]
+    open fun onRefresh() // io.github.nativra.permissions.helper/PermissionLifecycleHelper.onRefresh|onRefresh(){}[0]
+}
+
+// Targets: [ios]
+abstract interface io.github.nativra.permissions.helper/PermissionSnapshotHelper : io.github.nativra.permissions.helper/PermissionHelper { // io.github.nativra.permissions.helper/PermissionSnapshotHelper|null[0]
+    abstract fun getPermissionSnapshot(kotlin/Function1<io.github.nativra.permissions/PermissionSnapshot, kotlin/Unit>) // io.github.nativra.permissions.helper/PermissionSnapshotHelper.getPermissionSnapshot|getPermissionSnapshot(kotlin.Function1<io.github.nativra.permissions.PermissionSnapshot,kotlin.Unit>){}[0]
+    open fun getPermissionStatus(kotlin/Function1<io.github.nativra.permissions/PermissionStatus, kotlin/Unit>) // io.github.nativra.permissions.helper/PermissionSnapshotHelper.getPermissionStatus|getPermissionStatus(kotlin.Function1<io.github.nativra.permissions.PermissionStatus,kotlin.Unit>){}[0]
+}
+
+// Targets: [ios]
+final class io.github.nativra.permissions.helper/GrantedPermissionHelper : io.github.nativra.permissions.helper/PermissionSnapshotHelper { // io.github.nativra.permissions.helper/GrantedPermissionHelper|null[0]
+    constructor <init>() // io.github.nativra.permissions.helper/GrantedPermissionHelper.<init>|<init>(){}[0]
+
+    final fun getPermissionSnapshot(kotlin/Function1<io.github.nativra.permissions/PermissionSnapshot, kotlin/Unit>) // io.github.nativra.permissions.helper/GrantedPermissionHelper.getPermissionSnapshot|getPermissionSnapshot(kotlin.Function1<io.github.nativra.permissions.PermissionSnapshot,kotlin.Unit>){}[0]
+    final fun getPermissionStatus(kotlin/Function1<io.github.nativra.permissions/PermissionStatus, kotlin/Unit>) // io.github.nativra.permissions.helper/GrantedPermissionHelper.getPermissionStatus|getPermissionStatus(kotlin.Function1<io.github.nativra.permissions.PermissionStatus,kotlin.Unit>){}[0]
+    final fun launchPermissionRequest(kotlin/Function1<kotlin/Boolean, kotlin/Unit>) // io.github.nativra.permissions.helper/GrantedPermissionHelper.launchPermissionRequest|launchPermissionRequest(kotlin.Function1<kotlin.Boolean,kotlin.Unit>){}[0]
+}
+
+// Targets: [ios]
+final class io.github.nativra.permissions.helper/NotGrantedPermissionHelper : io.github.nativra.permissions.helper/PermissionSnapshotHelper { // io.github.nativra.permissions.helper/NotGrantedPermissionHelper|null[0]
+    constructor <init>() // io.github.nativra.permissions.helper/NotGrantedPermissionHelper.<init>|<init>(){}[0]
+
+    final fun getPermissionSnapshot(kotlin/Function1<io.github.nativra.permissions/PermissionSnapshot, kotlin/Unit>) // io.github.nativra.permissions.helper/NotGrantedPermissionHelper.getPermissionSnapshot|getPermissionSnapshot(kotlin.Function1<io.github.nativra.permissions.PermissionSnapshot,kotlin.Unit>){}[0]
+    final fun getPermissionStatus(kotlin/Function1<io.github.nativra.permissions/PermissionStatus, kotlin/Unit>) // io.github.nativra.permissions.helper/NotGrantedPermissionHelper.getPermissionStatus|getPermissionStatus(kotlin.Function1<io.github.nativra.permissions.PermissionStatus,kotlin.Unit>){}[0]
+    final fun launchPermissionRequest(kotlin/Function1<kotlin/Boolean, kotlin/Unit>) // io.github.nativra.permissions.helper/NotGrantedPermissionHelper.launchPermissionRequest|launchPermissionRequest(kotlin.Function1<kotlin.Boolean,kotlin.Unit>){}[0]
+}
+
+// Targets: [ios]
+final object io.github.nativra.permissions.helper/PermissionDelegateRegistry { // io.github.nativra.permissions.helper/PermissionDelegateRegistry|null[0]
+    final fun getDelegate(io.github.nativra.permissions/Permission): io.github.nativra.permissions.helper/PermissionHelper // io.github.nativra.permissions.helper/PermissionDelegateRegistry.getDelegate|getDelegate(io.github.nativra.permissions.Permission){}[0]
+    final fun register(io.github.nativra.permissions/Permission, kotlin/Function0<io.github.nativra.permissions.helper/PermissionHelper>) // io.github.nativra.permissions.helper/PermissionDelegateRegistry.register|register(io.github.nativra.permissions.Permission;kotlin.Function0<io.github.nativra.permissions.helper.PermissionHelper>){}[0]
+    final fun register(io.github.nativra.permissions/Permission, kotlin/String, kotlin.collections/Set<kotlin/String> = ..., kotlin/Int = ..., kotlin/Function0<io.github.nativra.permissions.helper/PermissionHelper>) // io.github.nativra.permissions.helper/PermissionDelegateRegistry.register|register(io.github.nativra.permissions.Permission;kotlin.String;kotlin.collections.Set<kotlin.String>;kotlin.Int;kotlin.Function0<io.github.nativra.permissions.helper.PermissionHelper>){}[0]
+}
+
+// Targets: [ios]
+final val io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_GrantedPermissionHelper$stableprop // io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_GrantedPermissionHelper$stableprop|#static{}io_github_nativra_permissions_helper_GrantedPermissionHelper$stableprop[0]
+
+// Targets: [ios]
+final val io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_NotGrantedPermissionHelper$stableprop // io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_NotGrantedPermissionHelper$stableprop|#static{}io_github_nativra_permissions_helper_NotGrantedPermissionHelper$stableprop[0]
+
+// Targets: [ios]
+final val io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_PermissionDelegateRegistry$stableprop // io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_PermissionDelegateRegistry$stableprop|#static{}io_github_nativra_permissions_helper_PermissionDelegateRegistry$stableprop[0]
+
+// Targets: [ios]
+final fun (io.github.nativra.permissions.helper/PermissionHelper).io.github.nativra.permissions.helper/getPermissionSnapshotCompat(kotlin/Function1<io.github.nativra.permissions/PermissionSnapshot, kotlin/Unit>) // io.github.nativra.permissions.helper/getPermissionSnapshotCompat|getPermissionSnapshotCompat@io.github.nativra.permissions.helper.PermissionHelper(kotlin.Function1<io.github.nativra.permissions.PermissionSnapshot,kotlin.Unit>){}[0]
+
+// Targets: [ios]
+final fun (io.github.nativra.permissions.helper/PermissionHelper).io.github.nativra.permissions.helper/handleLaunchPermissionRequest(kotlin/Function1<kotlin/Boolean, kotlin/Unit>, kotlin/Function0<kotlin/Unit>) // io.github.nativra.permissions.helper/handleLaunchPermissionRequest|handleLaunchPermissionRequest@io.github.nativra.permissions.helper.PermissionHelper(kotlin.Function1<kotlin.Boolean,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+
+// Targets: [ios]
+final fun (io.github.nativra.permissions/PermissionSnapshot).io.github.nativra.permissions.helper/withOutcome(io.github.nativra.permissions/PermissionRequestOutcome?): io.github.nativra.permissions/PermissionSnapshot // io.github.nativra.permissions.helper/withOutcome|withOutcome@io.github.nativra.permissions.PermissionSnapshot(io.github.nativra.permissions.PermissionRequestOutcome?){}[0]
+
+// Targets: [ios]
+final fun (platform.UIKit/UITextField).io.github.nativra.permissions/enableOneTimeCodeAutofill() // io.github.nativra.permissions/enableOneTimeCodeAutofill|enableOneTimeCodeAutofill@platform.UIKit.UITextField(){}[0]
+
+// Targets: [ios]
+final fun io.github.nativra.permissions.helper/hasUsageDescription(kotlin/Array<out kotlin/String>..., platform.Foundation/NSBundle = ...): kotlin/Boolean // io.github.nativra.permissions.helper/hasUsageDescription|hasUsageDescription(kotlin.Array<out|kotlin.String>...;platform.Foundation.NSBundle){}[0]
+
+// Targets: [ios]
+final fun io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_GrantedPermissionHelper$stableprop_getter(): kotlin/Int // io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_GrantedPermissionHelper$stableprop_getter|io_github_nativra_permissions_helper_GrantedPermissionHelper$stableprop_getter(){}[0]
+
+// Targets: [ios]
+final fun io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_NotGrantedPermissionHelper$stableprop_getter(): kotlin/Int // io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_NotGrantedPermissionHelper$stableprop_getter|io_github_nativra_permissions_helper_NotGrantedPermissionHelper$stableprop_getter(){}[0]
+
+// Targets: [ios]
+final fun io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_PermissionDelegateRegistry$stableprop_getter(): kotlin/Int // io.github.nativra.permissions.helper/io_github_nativra_permissions_helper_PermissionDelegateRegistry$stableprop_getter|io_github_nativra_permissions_helper_PermissionDelegateRegistry$stableprop_getter(){}[0]
+
+// Targets: [ios]
+final fun io.github.nativra.permissions.helper/runOnPermissionMainThread(kotlin/Function0<kotlin/Unit>) // io.github.nativra.permissions.helper/runOnPermissionMainThread|runOnPermissionMainThread(kotlin.Function0<kotlin.Unit>){}[0]
+
+// Targets: [js, wasmJs]
+final const val io.github.nativra.permissions/OTP_AUTOCOMPLETE // io.github.nativra.permissions/OTP_AUTOCOMPLETE|{}OTP_AUTOCOMPLETE[0]
+    final fun <get-OTP_AUTOCOMPLETE>(): kotlin/String // io.github.nativra.permissions/OTP_AUTOCOMPLETE.<get-OTP_AUTOCOMPLETE>|<get-OTP_AUTOCOMPLETE>(){}[0]

@@ -1,0 +1,7 @@
+public final class io/github/nativra/permissions/BluetoothPermissionsKt {
+	public static final fun getBluetoothAdvertise (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getBluetoothConnect (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getBluetoothLe (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getBluetoothScan (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+

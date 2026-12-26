@@ -1,0 +1,84 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-io>
+final class io.github.nativra.io/KmpFile { // io.github.nativra.io/KmpFile|null[0]
+    final object Companion // io.github.nativra.io/KmpFile.Companion|null[0]
+
+    // Targets: [ios]
+    constructor <init>(platform.Foundation/NSURL) // io.github.nativra.io/KmpFile.<init>|<init>(platform.Foundation.NSURL){}[0]
+
+    // Targets: [ios]
+    constructor <init>(platform.Foundation/NSURL, platform.Foundation/NSURL) // io.github.nativra.io/KmpFile.<init>|<init>(platform.Foundation.NSURL;platform.Foundation.NSURL){}[0]
+
+    // Targets: [ios]
+    constructor <init>(platform.Foundation/NSURL, platform.Foundation/NSURL, kotlin/Function0<kotlin/Boolean>) // io.github.nativra.io/KmpFile.<init>|<init>(platform.Foundation.NSURL;platform.Foundation.NSURL;kotlin.Function0<kotlin.Boolean>){}[0]
+
+    // Targets: [ios]
+    final val originalUrl // io.github.nativra.io/KmpFile.originalUrl|{}originalUrl[0]
+        final fun <get-originalUrl>(): platform.Foundation/NSURL // io.github.nativra.io/KmpFile.originalUrl.<get-originalUrl>|<get-originalUrl>(){}[0]
+
+    // Targets: [ios]
+    final val url // io.github.nativra.io/KmpFile.url|{}url[0]
+        final fun <get-url>(): platform.Foundation/NSURL // io.github.nativra.io/KmpFile.url.<get-url>|<get-url>(){}[0]
+
+    // Targets: [js, wasmJs]
+    constructor <init>(org.w3c.files/File) // io.github.nativra.io/KmpFile.<init>|<init>(org.w3c.files.File){}[0]
+
+    // Targets: [js, wasmJs]
+    final val file // io.github.nativra.io/KmpFile.file|{}file[0]
+        final fun <get-file>(): org.w3c.files/File // io.github.nativra.io/KmpFile.file.<get-file>|<get-file>(){}[0]
+}
+
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/createBookmark(): kotlin/String? // io.github.nativra.io/createBookmark|createBookmark@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/createBookmark(io.github.nativra.core/PlatformContext): kotlin/String? // io.github.nativra.io/createBookmark|createBookmark@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/exists(): kotlin/Boolean // io.github.nativra.io/exists|exists@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/exists(io.github.nativra.core/PlatformContext): kotlin/Boolean // io.github.nativra.io/exists|exists@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/getMimeType(): kotlin/String? // io.github.nativra.io/getMimeType|getMimeType@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/getMimeType(io.github.nativra.core/PlatformContext): kotlin/String? // io.github.nativra.io/getMimeType|getMimeType@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/getName(): kotlin/String? // io.github.nativra.io/getName|getName@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/getName(io.github.nativra.core/PlatformContext): kotlin/String? // io.github.nativra.io/getName|getName@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/getPath(): kotlin/String? // io.github.nativra.io/getPath|getPath@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/getPath(io.github.nativra.core/PlatformContext): kotlin/String? // io.github.nativra.io/getPath|getPath@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/getSize(): kotlin/Long? // io.github.nativra.io/getSize|getSize@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/getSize(io.github.nativra.core/PlatformContext): kotlin/Long? // io.github.nativra.io/getSize|getSize@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/isDirectory(): kotlin/Boolean // io.github.nativra.io/isDirectory|isDirectory@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/isDirectory(io.github.nativra.core/PlatformContext): kotlin/Boolean // io.github.nativra.io/isDirectory|isDirectory@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/isFile(): kotlin/Boolean // io.github.nativra.io/isFile|isFile@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/isFile(io.github.nativra.core/PlatformContext): kotlin/Boolean // io.github.nativra.io/isFile|isFile@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/releaseBookmark() // io.github.nativra.io/releaseBookmark|releaseBookmark@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/releaseBookmark(io.github.nativra.core/PlatformContext) // io.github.nativra.io/releaseBookmark|releaseBookmark@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/releaseTemporaryCopy(): kotlin/Boolean // io.github.nativra.io/releaseTemporaryCopy|releaseTemporaryCopy@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/releaseTemporaryCopy(io.github.nativra.core/PlatformContext): kotlin/Boolean // io.github.nativra.io/releaseTemporaryCopy|releaseTemporaryCopy@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile).io.github.nativra.io/toUriString(): kotlin/String? // io.github.nativra.io/toUriString|toUriString@io.github.nativra.io.KmpFile(){}[0]
+final fun (io.github.nativra.io/KmpFile.Companion).io.github.nativra.io/fromBookmark(kotlin/String): io.github.nativra.io/KmpFile? // io.github.nativra.io/fromBookmark|fromBookmark@io.github.nativra.io.KmpFile.Companion(kotlin.String){}[0]
+final fun (io.github.nativra.io/KmpFile.Companion).io.github.nativra.io/fromBookmark(kotlin/String, io.github.nativra.core/PlatformContext): io.github.nativra.io/KmpFile? // io.github.nativra.io/fromBookmark|fromBookmark@io.github.nativra.io.KmpFile.Companion(kotlin.String;io.github.nativra.core.PlatformContext){}[0]
+final fun (io.github.nativra.io/KmpFile.Companion).io.github.nativra.io/fromUriString(kotlin/String): io.github.nativra.io/KmpFile? // io.github.nativra.io/fromUriString|fromUriString@io.github.nativra.io.KmpFile.Companion(kotlin.String){}[0]
+final suspend fun (io.github.nativra.io/KmpFile).io.github.nativra.io/readByteArray(): kotlin/ByteArray // io.github.nativra.io/readByteArray|readByteArray@io.github.nativra.io.KmpFile(){}[0]
+final suspend fun (io.github.nativra.io/KmpFile).io.github.nativra.io/readByteArray(io.github.nativra.core/PlatformContext): kotlin/ByteArray // io.github.nativra.io/readByteArray|readByteArray@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+final suspend fun (io.github.nativra.io/KmpFile).io.github.nativra.io/readByteArray(io.github.nativra.core/PlatformContext, kotlin/Int): kotlin/ByteArray // io.github.nativra.io/readByteArray|readByteArray@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext;kotlin.Int){}[0]
+final suspend fun (io.github.nativra.io/KmpFile).io.github.nativra.io/readByteArray(kotlin/Int): kotlin/ByteArray // io.github.nativra.io/readByteArray|readByteArray@io.github.nativra.io.KmpFile(kotlin.Int){}[0]
+final suspend fun (io.github.nativra.io/KmpFile).io.github.nativra.io/source(): kotlinx.io/RawSource // io.github.nativra.io/source|source@io.github.nativra.io.KmpFile(){}[0]
+final suspend fun (io.github.nativra.io/KmpFile).io.github.nativra.io/source(io.github.nativra.core/PlatformContext): kotlinx.io/RawSource // io.github.nativra.io/source|source@io.github.nativra.io.KmpFile(io.github.nativra.core.PlatformContext){}[0]
+
+// Targets: [ios]
+final class io.github.nativra.io/SecurityScopedAccess : kotlin/AutoCloseable { // io.github.nativra.io/SecurityScopedAccess|null[0]
+    final fun close() // io.github.nativra.io/SecurityScopedAccess.close|close(){}[0]
+}
+
+// Targets: [ios]
+final fun (platform.Foundation/NSURL).io.github.nativra.io/acquireSecurityScopedAccess(): io.github.nativra.io/SecurityScopedAccess // io.github.nativra.io/acquireSecurityScopedAccess|acquireSecurityScopedAccess@platform.Foundation.NSURL(){}[0]
+
+// Targets: [ios]
+final fun (platform.Foundation/NSURL).io.github.nativra.io/toKmpFile(): io.github.nativra.io/KmpFile // io.github.nativra.io/toKmpFile|toKmpFile@platform.Foundation.NSURL(){}[0]
+
+// Targets: [ios]
+final inline fun <#A: kotlin/Any?> (platform.Foundation/NSURL).io.github.nativra.io/withSecurityScopedAccess(kotlin/Function0<#A>): #A // io.github.nativra.io/withSecurityScopedAccess|withSecurityScopedAccess@platform.Foundation.NSURL(kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
+
+// Targets: [js, wasmJs]
+final fun (org.w3c.files/File).io.github.nativra.io/toKmpFile(): io.github.nativra.io/KmpFile // io.github.nativra.io/toKmpFile|toKmpFile@org.w3c.files.File(){}[0]

@@ -1,0 +1,340 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-file-picker>
+final enum class io.github.nativra.picker/FileSaverCapability : kotlin/Enum<io.github.nativra.picker/FileSaverCapability> { // io.github.nativra.picker/FileSaverCapability|null[0]
+    enum entry DownloadOnly // io.github.nativra.picker/FileSaverCapability.DownloadOnly|null[0]
+    enum entry SaveDestination // io.github.nativra.picker/FileSaverCapability.SaveDestination|null[0]
+
+    final val entries // io.github.nativra.picker/FileSaverCapability.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.picker/FileSaverCapability> // io.github.nativra.picker/FileSaverCapability.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.picker/FileSaverCapability // io.github.nativra.picker/FileSaverCapability.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.picker/FileSaverCapability> // io.github.nativra.picker/FileSaverCapability.values|values#static(){}[0]
+}
+
+final enum class io.github.nativra.picker/ImageRepresentationMode : kotlin/Enum<io.github.nativra.picker/ImageRepresentationMode> { // io.github.nativra.picker/ImageRepresentationMode|null[0]
+    enum entry Compatible // io.github.nativra.picker/ImageRepresentationMode.Compatible|null[0]
+    enum entry Current // io.github.nativra.picker/ImageRepresentationMode.Current|null[0]
+
+    final val entries // io.github.nativra.picker/ImageRepresentationMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.picker/ImageRepresentationMode> // io.github.nativra.picker/ImageRepresentationMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.picker/ImageRepresentationMode // io.github.nativra.picker/ImageRepresentationMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.picker/ImageRepresentationMode> // io.github.nativra.picker/ImageRepresentationMode.values|values#static(){}[0]
+}
+
+abstract interface io.github.nativra.picker/FilePickerSettings { // io.github.nativra.picker/FilePickerSettings|null[0]
+    abstract val initialDirectory // io.github.nativra.picker/FilePickerSettings.initialDirectory|{}initialDirectory[0]
+        abstract fun <get-initialDirectory>(): kotlin/String? // io.github.nativra.picker/FilePickerSettings.initialDirectory.<get-initialDirectory>|<get-initialDirectory>(){}[0]
+    abstract val title // io.github.nativra.picker/FilePickerSettings.title|{}title[0]
+        abstract fun <get-title>(): kotlin/String? // io.github.nativra.picker/FilePickerSettings.title.<get-title>|<get-title>(){}[0]
+    open val imageRepresentationMode // io.github.nativra.picker/FilePickerSettings.imageRepresentationMode|{}imageRepresentationMode[0]
+        open fun <get-imageRepresentationMode>(): io.github.nativra.picker/ImageRepresentationMode // io.github.nativra.picker/FilePickerSettings.imageRepresentationMode.<get-imageRepresentationMode>|<get-imageRepresentationMode>(){}[0]
+}
+
+sealed interface io.github.nativra.picker/FileSaverEvent { // io.github.nativra.picker/FileSaverEvent|null[0]
+    final class DownloadStarted : io.github.nativra.picker/FileSaverEvent { // io.github.nativra.picker/FileSaverEvent.DownloadStarted|null[0]
+        constructor <init>(kotlin/String) // io.github.nativra.picker/FileSaverEvent.DownloadStarted.<init>|<init>(kotlin.String){}[0]
+
+        final val fileName // io.github.nativra.picker/FileSaverEvent.DownloadStarted.fileName|{}fileName[0]
+            final fun <get-fileName>(): kotlin/String // io.github.nativra.picker/FileSaverEvent.DownloadStarted.fileName.<get-fileName>|<get-fileName>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.picker/FileSaverEvent.DownloadStarted.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.nativra.picker/FileSaverEvent.DownloadStarted // io.github.nativra.picker/FileSaverEvent.DownloadStarted.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FileSaverEvent.DownloadStarted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FileSaverEvent.DownloadStarted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FileSaverEvent.DownloadStarted.toString|toString(){}[0]
+    }
+
+    final class Failed : io.github.nativra.picker/FileSaverEvent { // io.github.nativra.picker/FileSaverEvent.Failed|null[0]
+        constructor <init>(io.github.nativra.picker/FilePickerException) // io.github.nativra.picker/FileSaverEvent.Failed.<init>|<init>(io.github.nativra.picker.FilePickerException){}[0]
+
+        final val error // io.github.nativra.picker/FileSaverEvent.Failed.error|{}error[0]
+            final fun <get-error>(): io.github.nativra.picker/FilePickerException // io.github.nativra.picker/FileSaverEvent.Failed.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): io.github.nativra.picker/FilePickerException // io.github.nativra.picker/FileSaverEvent.Failed.component1|component1(){}[0]
+        final fun copy(io.github.nativra.picker/FilePickerException = ...): io.github.nativra.picker/FileSaverEvent.Failed // io.github.nativra.picker/FileSaverEvent.Failed.copy|copy(io.github.nativra.picker.FilePickerException){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FileSaverEvent.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FileSaverEvent.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FileSaverEvent.Failed.toString|toString(){}[0]
+    }
+
+    final class Saved : io.github.nativra.picker/FileSaverEvent { // io.github.nativra.picker/FileSaverEvent.Saved|null[0]
+        constructor <init>(io.github.nativra.io/KmpFile) // io.github.nativra.picker/FileSaverEvent.Saved.<init>|<init>(io.github.nativra.io.KmpFile){}[0]
+
+        final val file // io.github.nativra.picker/FileSaverEvent.Saved.file|{}file[0]
+            final fun <get-file>(): io.github.nativra.io/KmpFile // io.github.nativra.picker/FileSaverEvent.Saved.file.<get-file>|<get-file>(){}[0]
+
+        final fun component1(): io.github.nativra.io/KmpFile // io.github.nativra.picker/FileSaverEvent.Saved.component1|component1(){}[0]
+        final fun copy(io.github.nativra.io/KmpFile = ...): io.github.nativra.picker/FileSaverEvent.Saved // io.github.nativra.picker/FileSaverEvent.Saved.copy|copy(io.github.nativra.io.KmpFile){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FileSaverEvent.Saved.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FileSaverEvent.Saved.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FileSaverEvent.Saved.toString|toString(){}[0]
+    }
+
+    final object Cancelled : io.github.nativra.picker/FileSaverEvent { // io.github.nativra.picker/FileSaverEvent.Cancelled|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FileSaverEvent.Cancelled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FileSaverEvent.Cancelled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FileSaverEvent.Cancelled.toString|toString(){}[0]
+    }
+}
+
+final class io.github.nativra.picker/FilePickerException : kotlin/Exception { // io.github.nativra.picker/FilePickerException|null[0]
+    constructor <init>(kotlin/String, kotlin/Throwable? = ...) // io.github.nativra.picker/FilePickerException.<init>|<init>(kotlin.String;kotlin.Throwable?){}[0]
+}
+
+final class io.github.nativra.picker/FilePickerLauncher { // io.github.nativra.picker/FilePickerLauncher|null[0]
+    constructor <init>(io.github.nativra.picker/FilePickerFileType, io.github.nativra.picker/FilePickerSelectionMode, kotlin/Function0<kotlin/Unit>) // io.github.nativra.picker/FilePickerLauncher.<init>|<init>(io.github.nativra.picker.FilePickerFileType;io.github.nativra.picker.FilePickerSelectionMode;kotlin.Function0<kotlin.Unit>){}[0]
+
+    final fun launch() // io.github.nativra.picker/FilePickerLauncher.launch|launch(){}[0]
+}
+
+final class io.github.nativra.picker/FileSaverLauncher { // io.github.nativra.picker/FileSaverLauncher|null[0]
+    final fun launch(io.github.nativra.io/KmpFile, kotlin/String, kotlin/String, kotlin/String? = ...) // io.github.nativra.picker/FileSaverLauncher.launch|launch(io.github.nativra.io.KmpFile;kotlin.String;kotlin.String;kotlin.String?){}[0]
+    final fun launch(kotlin/ByteArray?, kotlin/String, kotlin/String, kotlin/String? = ...) // io.github.nativra.picker/FileSaverLauncher.launch|launch(kotlin.ByteArray?;kotlin.String;kotlin.String;kotlin.String?){}[0]
+
+    // Targets: [ios]
+    constructor <init>(kotlin/Function4<kotlin/ByteArray?, kotlin/String, kotlin/String, kotlin/String?, kotlin/Unit>, kotlin/Function4<io.github.nativra.io/KmpFile, kotlin/String, kotlin/String, kotlin/String?, kotlin/Unit>, kotlin/Function4<platform.Foundation/NSData, kotlin/String, kotlin/String, kotlin/String?, kotlin/Unit>) // io.github.nativra.picker/FileSaverLauncher.<init>|<init>(kotlin.Function4<kotlin.ByteArray?,kotlin.String,kotlin.String,kotlin.String?,kotlin.Unit>;kotlin.Function4<io.github.nativra.io.KmpFile,kotlin.String,kotlin.String,kotlin.String?,kotlin.Unit>;kotlin.Function4<platform.Foundation.NSData,kotlin.String,kotlin.String,kotlin.String?,kotlin.Unit>){}[0]
+
+    // Targets: [ios]
+    final fun launch(platform.Foundation/NSData, kotlin/String, kotlin/String, kotlin/String? = ...) // io.github.nativra.picker/FileSaverLauncher.launch|launch(platform.Foundation.NSData;kotlin.String;kotlin.String;kotlin.String?){}[0]
+
+    // Targets: [ios]
+    final fun launch(platform.Foundation/NSURL, kotlin/String, kotlin/String, kotlin/String? = ...) // io.github.nativra.picker/FileSaverLauncher.launch|launch(platform.Foundation.NSURL;kotlin.String;kotlin.String;kotlin.String?){}[0]
+
+    // Targets: [js, wasmJs]
+    constructor <init>(kotlin/Function4<kotlin/ByteArray?, kotlin/String, kotlin/String, kotlin/String?, kotlin/Unit>, kotlin/Function4<io.github.nativra.io/KmpFile, kotlin/String, kotlin/String, kotlin/String?, kotlin/Unit>, kotlin/Function4<org.w3c.files/Blob, kotlin/String, kotlin/String, kotlin/String?, kotlin/Unit>) // io.github.nativra.picker/FileSaverLauncher.<init>|<init>(kotlin.Function4<kotlin.ByteArray?,kotlin.String,kotlin.String,kotlin.String?,kotlin.Unit>;kotlin.Function4<io.github.nativra.io.KmpFile,kotlin.String,kotlin.String,kotlin.String?,kotlin.Unit>;kotlin.Function4<org.w3c.files.Blob,kotlin.String,kotlin.String,kotlin.String?,kotlin.Unit>){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun launch(org.w3c.files/Blob, kotlin/String, kotlin/String, kotlin/String? = ...) // io.github.nativra.picker/FileSaverLauncher.launch|launch(org.w3c.files.Blob;kotlin.String;kotlin.String;kotlin.String?){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun launch(org.w3c.files/File, kotlin/String, kotlin/String, kotlin/String? = ...) // io.github.nativra.picker/FileSaverLauncher.launch|launch(org.w3c.files.File;kotlin.String;kotlin.String;kotlin.String?){}[0]
+}
+
+sealed class io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType|null[0]
+    final val value // io.github.nativra.picker/FilePickerFileType.value|{}value[0]
+        final fun <get-value>(): kotlin/Array<out kotlin/String> // io.github.nativra.picker/FilePickerFileType.value.<get-value>|<get-value>(){}[0]
+
+    final class Custom : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Custom|null[0]
+        constructor <init>(kotlin.collections/List<kotlin/String>) // io.github.nativra.picker/FilePickerFileType.Custom.<init>|<init>(kotlin.collections.List<kotlin.String>){}[0]
+
+        final val contentType // io.github.nativra.picker/FilePickerFileType.Custom.contentType|{}contentType[0]
+            final fun <get-contentType>(): kotlin.collections/List<kotlin/String> // io.github.nativra.picker/FilePickerFileType.Custom.contentType.<get-contentType>|<get-contentType>(){}[0]
+
+        final fun component1(): kotlin.collections/List<kotlin/String> // io.github.nativra.picker/FilePickerFileType.Custom.component1|component1(){}[0]
+        final fun copy(kotlin.collections/List<kotlin/String> = ...): io.github.nativra.picker/FilePickerFileType.Custom // io.github.nativra.picker/FilePickerFileType.Custom.copy|copy(kotlin.collections.List<kotlin.String>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Custom.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Custom.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Custom.toString|toString(){}[0]
+    }
+
+    final class Extension : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Extension|null[0]
+        constructor <init>(kotlin.collections/List<kotlin/String>) // io.github.nativra.picker/FilePickerFileType.Extension.<init>|<init>(kotlin.collections.List<kotlin.String>){}[0]
+
+        final val extensions // io.github.nativra.picker/FilePickerFileType.Extension.extensions|{}extensions[0]
+            final fun <get-extensions>(): kotlin.collections/List<kotlin/String> // io.github.nativra.picker/FilePickerFileType.Extension.extensions.<get-extensions>|<get-extensions>(){}[0]
+
+        final fun component1(): kotlin.collections/List<kotlin/String> // io.github.nativra.picker/FilePickerFileType.Extension.component1|component1(){}[0]
+        final fun copy(kotlin.collections/List<kotlin/String> = ...): io.github.nativra.picker/FilePickerFileType.Extension // io.github.nativra.picker/FilePickerFileType.Extension.copy|copy(kotlin.collections.List<kotlin.String>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Extension.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Extension.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Extension.toString|toString(){}[0]
+    }
+
+    final object All : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.All|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.All.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.All.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.All.toString|toString(){}[0]
+    }
+
+    final object Audio : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Audio|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Audio.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Audio.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Audio.toString|toString(){}[0]
+    }
+
+    final object Companion { // io.github.nativra.picker/FilePickerFileType.Companion|null[0]
+        final const val AllContentType // io.github.nativra.picker/FilePickerFileType.Companion.AllContentType|{}AllContentType[0]
+            final fun <get-AllContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.AllContentType.<get-AllContentType>|<get-AllContentType>(){}[0]
+        final const val AudioContentType // io.github.nativra.picker/FilePickerFileType.Companion.AudioContentType|{}AudioContentType[0]
+            final fun <get-AudioContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.AudioContentType.<get-AudioContentType>|<get-AudioContentType>(){}[0]
+        final const val DocumentContentType // io.github.nativra.picker/FilePickerFileType.Companion.DocumentContentType|{}DocumentContentType[0]
+            final fun <get-DocumentContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.DocumentContentType.<get-DocumentContentType>|<get-DocumentContentType>(){}[0]
+        final const val ExcelSpreadsheetContentType // io.github.nativra.picker/FilePickerFileType.Companion.ExcelSpreadsheetContentType|{}ExcelSpreadsheetContentType[0]
+            final fun <get-ExcelSpreadsheetContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.ExcelSpreadsheetContentType.<get-ExcelSpreadsheetContentType>|<get-ExcelSpreadsheetContentType>(){}[0]
+        final const val ExcelSpreadsheetOpenXmlContentType // io.github.nativra.picker/FilePickerFileType.Companion.ExcelSpreadsheetOpenXmlContentType|{}ExcelSpreadsheetOpenXmlContentType[0]
+            final fun <get-ExcelSpreadsheetOpenXmlContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.ExcelSpreadsheetOpenXmlContentType.<get-ExcelSpreadsheetOpenXmlContentType>|<get-ExcelSpreadsheetOpenXmlContentType>(){}[0]
+        final const val FolderContentType // io.github.nativra.picker/FilePickerFileType.Companion.FolderContentType|{}FolderContentType[0]
+            final fun <get-FolderContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.FolderContentType.<get-FolderContentType>|<get-FolderContentType>(){}[0]
+        final const val ImageContentType // io.github.nativra.picker/FilePickerFileType.Companion.ImageContentType|{}ImageContentType[0]
+            final fun <get-ImageContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.ImageContentType.<get-ImageContentType>|<get-ImageContentType>(){}[0]
+        final const val OpenDocumentPresentationContentType // io.github.nativra.picker/FilePickerFileType.Companion.OpenDocumentPresentationContentType|{}OpenDocumentPresentationContentType[0]
+            final fun <get-OpenDocumentPresentationContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.OpenDocumentPresentationContentType.<get-OpenDocumentPresentationContentType>|<get-OpenDocumentPresentationContentType>(){}[0]
+        final const val OpenDocumentSpreadsheetContentType // io.github.nativra.picker/FilePickerFileType.Companion.OpenDocumentSpreadsheetContentType|{}OpenDocumentSpreadsheetContentType[0]
+            final fun <get-OpenDocumentSpreadsheetContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.OpenDocumentSpreadsheetContentType.<get-OpenDocumentSpreadsheetContentType>|<get-OpenDocumentSpreadsheetContentType>(){}[0]
+        final const val OpenDocumentTextContentType // io.github.nativra.picker/FilePickerFileType.Companion.OpenDocumentTextContentType|{}OpenDocumentTextContentType[0]
+            final fun <get-OpenDocumentTextContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.OpenDocumentTextContentType.<get-OpenDocumentTextContentType>|<get-OpenDocumentTextContentType>(){}[0]
+        final const val PdfContentType // io.github.nativra.picker/FilePickerFileType.Companion.PdfContentType|{}PdfContentType[0]
+            final fun <get-PdfContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.PdfContentType.<get-PdfContentType>|<get-PdfContentType>(){}[0]
+        final const val PowerPointOpenXmlPresentationContentType // io.github.nativra.picker/FilePickerFileType.Companion.PowerPointOpenXmlPresentationContentType|{}PowerPointOpenXmlPresentationContentType[0]
+            final fun <get-PowerPointOpenXmlPresentationContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.PowerPointOpenXmlPresentationContentType.<get-PowerPointOpenXmlPresentationContentType>|<get-PowerPointOpenXmlPresentationContentType>(){}[0]
+        final const val PowerPointPresentationContentType // io.github.nativra.picker/FilePickerFileType.Companion.PowerPointPresentationContentType|{}PowerPointPresentationContentType[0]
+            final fun <get-PowerPointPresentationContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.PowerPointPresentationContentType.<get-PowerPointPresentationContentType>|<get-PowerPointPresentationContentType>(){}[0]
+        final const val TextContentType // io.github.nativra.picker/FilePickerFileType.Companion.TextContentType|{}TextContentType[0]
+            final fun <get-TextContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.TextContentType.<get-TextContentType>|<get-TextContentType>(){}[0]
+        final const val VideoContentType // io.github.nativra.picker/FilePickerFileType.Companion.VideoContentType|{}VideoContentType[0]
+            final fun <get-VideoContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.VideoContentType.<get-VideoContentType>|<get-VideoContentType>(){}[0]
+        final const val WordDocumentContentType // io.github.nativra.picker/FilePickerFileType.Companion.WordDocumentContentType|{}WordDocumentContentType[0]
+            final fun <get-WordDocumentContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.WordDocumentContentType.<get-WordDocumentContentType>|<get-WordDocumentContentType>(){}[0]
+        final const val WordOpenXmlDocumentContentType // io.github.nativra.picker/FilePickerFileType.Companion.WordOpenXmlDocumentContentType|{}WordOpenXmlDocumentContentType[0]
+            final fun <get-WordOpenXmlDocumentContentType>(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Companion.WordOpenXmlDocumentContentType.<get-WordOpenXmlDocumentContentType>|<get-WordOpenXmlDocumentContentType>(){}[0]
+    }
+
+    final object Document : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Document|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Document.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Document.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Document.toString|toString(){}[0]
+    }
+
+    final object Folder : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Folder|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Folder.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Folder.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Folder.toString|toString(){}[0]
+    }
+
+    final object Image : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Image|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Image.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Image.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Image.toString|toString(){}[0]
+    }
+
+    final object ImageVideo : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.ImageVideo|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.ImageVideo.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.ImageVideo.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.ImageVideo.toString|toString(){}[0]
+    }
+
+    final object Pdf : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Pdf|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Pdf.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Pdf.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Pdf.toString|toString(){}[0]
+    }
+
+    final object Presentation : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Presentation|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Presentation.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Presentation.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Presentation.toString|toString(){}[0]
+    }
+
+    final object Spreadsheet : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Spreadsheet|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Spreadsheet.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Spreadsheet.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Spreadsheet.toString|toString(){}[0]
+    }
+
+    final object Text : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Text|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Text.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Text.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Text.toString|toString(){}[0]
+    }
+
+    final object Video : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Video|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Video.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Video.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Video.toString|toString(){}[0]
+    }
+
+    final object Word : io.github.nativra.picker/FilePickerFileType { // io.github.nativra.picker/FilePickerFileType.Word|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerFileType.Word.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerFileType.Word.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerFileType.Word.toString|toString(){}[0]
+    }
+}
+
+sealed class io.github.nativra.picker/FilePickerSelectionMode { // io.github.nativra.picker/FilePickerSelectionMode|null[0]
+    open class Multiple : io.github.nativra.picker/FilePickerSelectionMode { // io.github.nativra.picker/FilePickerSelectionMode.Multiple|null[0]
+        constructor <init>(kotlin/Int? = ...) // io.github.nativra.picker/FilePickerSelectionMode.Multiple.<init>|<init>(kotlin.Int?){}[0]
+
+        final val maxItems // io.github.nativra.picker/FilePickerSelectionMode.Multiple.maxItems|{}maxItems[0]
+            final fun <get-maxItems>(): kotlin/Int? // io.github.nativra.picker/FilePickerSelectionMode.Multiple.maxItems.<get-maxItems>|<get-maxItems>(){}[0]
+
+        final object Companion : io.github.nativra.picker/FilePickerSelectionMode.Multiple // io.github.nativra.picker/FilePickerSelectionMode.Multiple.Companion|null[0]
+    }
+
+    final object Single : io.github.nativra.picker/FilePickerSelectionMode { // io.github.nativra.picker/FilePickerSelectionMode.Single|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.picker/FilePickerSelectionMode.Single.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.picker/FilePickerSelectionMode.Single.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.picker/FilePickerSelectionMode.Single.toString|toString(){}[0]
+    }
+}
+
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerException$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerException$stableprop|#static{}io_github_nativra_picker_FilePickerException$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType$stableprop|#static{}io_github_nativra_picker_FilePickerFileType$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_All$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_All$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_All$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Audio$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Audio$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Audio$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Custom$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Custom$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Custom$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Document$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Document$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Document$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Extension$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Extension$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Extension$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Folder$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Folder$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Folder$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Image$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Image$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Image$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_ImageVideo$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_ImageVideo$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_ImageVideo$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Pdf$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Pdf$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Pdf$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Presentation$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Presentation$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Presentation$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Spreadsheet$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Spreadsheet$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Spreadsheet$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Text$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Text$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Text$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Video$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Video$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Video$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Word$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Word$stableprop|#static{}io_github_nativra_picker_FilePickerFileType_Word$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerLauncher$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerLauncher$stableprop|#static{}io_github_nativra_picker_FilePickerLauncher$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode$stableprop|#static{}io_github_nativra_picker_FilePickerSelectionMode$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode_Multiple$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode_Multiple$stableprop|#static{}io_github_nativra_picker_FilePickerSelectionMode_Multiple$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode_Single$stableprop // io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode_Single$stableprop|#static{}io_github_nativra_picker_FilePickerSelectionMode_Single$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Cancelled$stableprop // io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Cancelled$stableprop|#static{}io_github_nativra_picker_FileSaverEvent_Cancelled$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_DownloadStarted$stableprop // io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_DownloadStarted$stableprop|#static{}io_github_nativra_picker_FileSaverEvent_DownloadStarted$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Failed$stableprop // io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Failed$stableprop|#static{}io_github_nativra_picker_FileSaverEvent_Failed$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Saved$stableprop // io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Saved$stableprop|#static{}io_github_nativra_picker_FileSaverEvent_Saved$stableprop[0]
+final val io.github.nativra.picker/io_github_nativra_picker_FileSaverLauncher$stableprop // io.github.nativra.picker/io_github_nativra_picker_FileSaverLauncher$stableprop|#static{}io_github_nativra_picker_FileSaverLauncher$stableprop[0]
+
+final fun (kotlin/ByteArray).io.github.nativra.picker/toImageBitmap(): androidx.compose.ui.graphics/ImageBitmap // io.github.nativra.picker/toImageBitmap|toImageBitmap@kotlin.ByteArray(){}[0]
+final fun io.github.nativra.picker/FilePickerSettings(io.github.nativra.io/KmpFile?, kotlin/String? = ..., io.github.nativra.picker/ImageRepresentationMode = ...): io.github.nativra.picker/FilePickerSettings // io.github.nativra.picker/FilePickerSettings|FilePickerSettings(io.github.nativra.io.KmpFile?;kotlin.String?;io.github.nativra.picker.ImageRepresentationMode){}[0]
+final fun io.github.nativra.picker/FilePickerSettings(kotlin/String? = ..., kotlin/String? = ..., io.github.nativra.picker/ImageRepresentationMode = ...): io.github.nativra.picker/FilePickerSettings // io.github.nativra.picker/FilePickerSettings|FilePickerSettings(kotlin.String?;kotlin.String?;io.github.nativra.picker.ImageRepresentationMode){}[0]
+final fun io.github.nativra.picker/defaultFilePickerSettings(): io.github.nativra.picker/FilePickerSettings // io.github.nativra.picker/defaultFilePickerSettings|defaultFilePickerSettings(){}[0]
+final fun io.github.nativra.picker/fileSaverCapability(): io.github.nativra.picker/FileSaverCapability // io.github.nativra.picker/fileSaverCapability|fileSaverCapability(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerException$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerException$stableprop_getter|io_github_nativra_picker_FilePickerException$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType$stableprop_getter|io_github_nativra_picker_FilePickerFileType$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_All$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_All$stableprop_getter|io_github_nativra_picker_FilePickerFileType_All$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Audio$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Audio$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Audio$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Custom$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Custom$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Custom$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Document$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Document$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Document$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Extension$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Extension$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Extension$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Folder$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Folder$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Folder$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Image$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Image$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Image$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_ImageVideo$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_ImageVideo$stableprop_getter|io_github_nativra_picker_FilePickerFileType_ImageVideo$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Pdf$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Pdf$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Pdf$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Presentation$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Presentation$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Presentation$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Spreadsheet$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Spreadsheet$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Spreadsheet$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Text$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Text$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Text$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Video$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Video$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Video$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Word$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerFileType_Word$stableprop_getter|io_github_nativra_picker_FilePickerFileType_Word$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerLauncher$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerLauncher$stableprop_getter|io_github_nativra_picker_FilePickerLauncher$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode$stableprop_getter|io_github_nativra_picker_FilePickerSelectionMode$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode_Multiple$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode_Multiple$stableprop_getter|io_github_nativra_picker_FilePickerSelectionMode_Multiple$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode_Single$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FilePickerSelectionMode_Single$stableprop_getter|io_github_nativra_picker_FilePickerSelectionMode_Single$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Cancelled$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Cancelled$stableprop_getter|io_github_nativra_picker_FileSaverEvent_Cancelled$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_DownloadStarted$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_DownloadStarted$stableprop_getter|io_github_nativra_picker_FileSaverEvent_DownloadStarted$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Failed$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Failed$stableprop_getter|io_github_nativra_picker_FileSaverEvent_Failed$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Saved$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FileSaverEvent_Saved$stableprop_getter|io_github_nativra_picker_FileSaverEvent_Saved$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/io_github_nativra_picker_FileSaverLauncher$stableprop_getter(): kotlin/Int // io.github.nativra.picker/io_github_nativra_picker_FileSaverLauncher$stableprop_getter|io_github_nativra_picker_FileSaverLauncher$stableprop_getter(){}[0]
+final fun io.github.nativra.picker/rememberFilePickerLauncher(io.github.nativra.picker/FilePickerFileType?, io.github.nativra.picker/FilePickerSelectionMode?, io.github.nativra.picker/FilePickerSettings?, kotlin/Function1<io.github.nativra.picker/FilePickerException, kotlin/Unit>, kotlin/Function1<kotlin.collections/List<io.github.nativra.io/KmpFile>, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.picker/FilePickerLauncher // io.github.nativra.picker/rememberFilePickerLauncher|rememberFilePickerLauncher(io.github.nativra.picker.FilePickerFileType?;io.github.nativra.picker.FilePickerSelectionMode?;io.github.nativra.picker.FilePickerSettings?;kotlin.Function1<io.github.nativra.picker.FilePickerException,kotlin.Unit>;kotlin.Function1<kotlin.collections.List<io.github.nativra.io.KmpFile>,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.nativra.picker/rememberFilePickerLauncher(io.github.nativra.picker/FilePickerFileType?, io.github.nativra.picker/FilePickerSelectionMode?, io.github.nativra.picker/FilePickerSettings?, kotlin/Function1<kotlin.collections/List<io.github.nativra.io/KmpFile>, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.picker/FilePickerLauncher // io.github.nativra.picker/rememberFilePickerLauncher|rememberFilePickerLauncher(io.github.nativra.picker.FilePickerFileType?;io.github.nativra.picker.FilePickerSelectionMode?;io.github.nativra.picker.FilePickerSettings?;kotlin.Function1<kotlin.collections.List<io.github.nativra.io.KmpFile>,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.nativra.picker/rememberFilePickerSettings(io.github.nativra.io/KmpFile?, kotlin/String?, io.github.nativra.picker/ImageRepresentationMode?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.picker/FilePickerSettings // io.github.nativra.picker/rememberFilePickerSettings|rememberFilePickerSettings(io.github.nativra.io.KmpFile?;kotlin.String?;io.github.nativra.picker.ImageRepresentationMode?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.nativra.picker/rememberFilePickerSettings(kotlin/String?, kotlin/String?, io.github.nativra.picker/ImageRepresentationMode?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.picker/FilePickerSettings // io.github.nativra.picker/rememberFilePickerSettings|rememberFilePickerSettings(kotlin.String?;kotlin.String?;io.github.nativra.picker.ImageRepresentationMode?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.nativra.picker/rememberFileSaverEventLauncher(io.github.nativra.picker/FilePickerSettings?, kotlin/Function1<io.github.nativra.picker/FileSaverEvent, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.picker/FileSaverLauncher // io.github.nativra.picker/rememberFileSaverEventLauncher|rememberFileSaverEventLauncher(io.github.nativra.picker.FilePickerSettings?;kotlin.Function1<io.github.nativra.picker.FileSaverEvent,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.nativra.picker/rememberFileSaverLauncher(io.github.nativra.picker/FilePickerSettings?, kotlin/Function1<io.github.nativra.io/KmpFile?, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.picker/FileSaverLauncher // io.github.nativra.picker/rememberFileSaverLauncher|rememberFileSaverLauncher(io.github.nativra.picker.FilePickerSettings?;kotlin.Function1<io.github.nativra.io.KmpFile?,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.nativra.picker/rememberFileSaverLauncher(io.github.nativra.picker/FilePickerSettings?, kotlin/Function1<io.github.nativra.picker/FilePickerException, kotlin/Unit>, kotlin/Function1<io.github.nativra.io/KmpFile?, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.picker/FileSaverLauncher // io.github.nativra.picker/rememberFileSaverLauncher|rememberFileSaverLauncher(io.github.nativra.picker.FilePickerSettings?;kotlin.Function1<io.github.nativra.picker.FilePickerException,kotlin.Unit>;kotlin.Function1<io.github.nativra.io.KmpFile?,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]

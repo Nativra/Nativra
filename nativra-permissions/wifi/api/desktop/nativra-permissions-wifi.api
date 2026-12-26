@@ -1,0 +1,6 @@
+public final class io/github/nativra/permissions/WifiPermissionsKt {
+	public static final fun getWifiAccessState (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getWifiChangeState (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+	public static final fun getWifiNearbyDevices (Lio/github/nativra/permissions/Permission$Companion;)Lio/github/nativra/permissions/Permission;
+}
+

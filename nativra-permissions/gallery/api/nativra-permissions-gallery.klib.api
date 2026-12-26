@@ -1,0 +1,14 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-permissions-gallery>
+final val io.github.nativra.permissions/Gallery // io.github.nativra.permissions/Gallery|@io.github.nativra.permissions.Permission.Companion{}Gallery[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-Gallery>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/Gallery.<get-Gallery>|<get-Gallery>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/ReadImage // io.github.nativra.permissions/ReadImage|@io.github.nativra.permissions.Permission.Companion{}ReadImage[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-ReadImage>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/ReadImage.<get-ReadImage>|<get-ReadImage>@io.github.nativra.permissions.Permission.Companion(){}[0]
+final val io.github.nativra.permissions/ReadVideo // io.github.nativra.permissions/ReadVideo|@io.github.nativra.permissions.Permission.Companion{}ReadVideo[0]
+    final fun (io.github.nativra.permissions/Permission.Companion).<get-ReadVideo>(): io.github.nativra.permissions/Permission // io.github.nativra.permissions/ReadVideo.<get-ReadVideo>|<get-ReadVideo>@io.github.nativra.permissions.Permission.Companion(){}[0]

@@ -1,0 +1,10 @@
+public abstract interface annotation class io/github/nativra/core/ExperimentalNativraApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class io/github/nativra/core/InternalNativraApi : java/lang/annotation/Annotation {
+}
+
+public final class io/github/nativra/core/LocalPlatformContext_androidKt {
+	public static final fun getLocalPlatformContext ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+

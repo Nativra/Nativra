@@ -1,0 +1,358 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.nativra:nativra-share>
+final enum class io.github.nativra.share/ShareFailureReason : kotlin/Enum<io.github.nativra.share/ShareFailureReason> { // io.github.nativra.share/ShareFailureReason|null[0]
+    enum entry Configuration // io.github.nativra.share/ShareFailureReason.Configuration|null[0]
+    enum entry InvalidContent // io.github.nativra.share/ShareFailureReason.InvalidContent|null[0]
+    enum entry Permission // io.github.nativra.share/ShareFailureReason.Permission|null[0]
+    enum entry Platform // io.github.nativra.share/ShareFailureReason.Platform|null[0]
+    enum entry TimedOut // io.github.nativra.share/ShareFailureReason.TimedOut|null[0]
+
+    final val entries // io.github.nativra.share/ShareFailureReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.nativra.share/ShareFailureReason> // io.github.nativra.share/ShareFailureReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.nativra.share/ShareFailureReason // io.github.nativra.share/ShareFailureReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.nativra.share/ShareFailureReason> // io.github.nativra.share/ShareFailureReason.values|values#static(){}[0]
+}
+
+sealed interface io.github.nativra.share/PreviewResult { // io.github.nativra.share/PreviewResult|null[0]
+    final class Error : io.github.nativra.share/PreviewResult { // io.github.nativra.share/PreviewResult.Error|null[0]
+        constructor <init>(kotlin/String, kotlin/Throwable? = ...) // io.github.nativra.share/PreviewResult.Error.<init>|<init>(kotlin.String;kotlin.Throwable?){}[0]
+
+        final val cause // io.github.nativra.share/PreviewResult.Error.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // io.github.nativra.share/PreviewResult.Error.cause.<get-cause>|<get-cause>(){}[0]
+        final val message // io.github.nativra.share/PreviewResult.Error.message|{}message[0]
+            final fun <get-message>(): kotlin/String // io.github.nativra.share/PreviewResult.Error.message.<get-message>|<get-message>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.share/PreviewResult.Error.component1|component1(){}[0]
+        final fun component2(): kotlin/Throwable? // io.github.nativra.share/PreviewResult.Error.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/Throwable? = ...): io.github.nativra.share/PreviewResult.Error // io.github.nativra.share/PreviewResult.Error.copy|copy(kotlin.String;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/PreviewResult.Error.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/PreviewResult.Error.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/PreviewResult.Error.toString|toString(){}[0]
+    }
+
+    final class Unsupported : io.github.nativra.share/PreviewResult { // io.github.nativra.share/PreviewResult.Unsupported|null[0]
+        constructor <init>(kotlin/String) // io.github.nativra.share/PreviewResult.Unsupported.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // io.github.nativra.share/PreviewResult.Unsupported.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // io.github.nativra.share/PreviewResult.Unsupported.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.share/PreviewResult.Unsupported.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.nativra.share/PreviewResult.Unsupported // io.github.nativra.share/PreviewResult.Unsupported.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/PreviewResult.Unsupported.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/PreviewResult.Unsupported.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/PreviewResult.Unsupported.toString|toString(){}[0]
+    }
+
+    final object Cancelled : io.github.nativra.share/PreviewResult { // io.github.nativra.share/PreviewResult.Cancelled|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/PreviewResult.Cancelled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/PreviewResult.Cancelled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/PreviewResult.Cancelled.toString|toString(){}[0]
+    }
+
+    final object Dismissed : io.github.nativra.share/PreviewResult { // io.github.nativra.share/PreviewResult.Dismissed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/PreviewResult.Dismissed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/PreviewResult.Dismissed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/PreviewResult.Dismissed.toString|toString(){}[0]
+    }
+
+    final object Opened : io.github.nativra.share/PreviewResult { // io.github.nativra.share/PreviewResult.Opened|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/PreviewResult.Opened.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/PreviewResult.Opened.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/PreviewResult.Opened.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.nativra.share/ShareContent { // io.github.nativra.share/ShareContent|null[0]
+    final class File : io.github.nativra.share/ShareContent { // io.github.nativra.share/ShareContent.File|null[0]
+        constructor <init>(io.github.nativra.io/KmpFile, kotlin/String, kotlin/String? = ...) // io.github.nativra.share/ShareContent.File.<init>|<init>(io.github.nativra.io.KmpFile;kotlin.String;kotlin.String?){}[0]
+
+        final val file // io.github.nativra.share/ShareContent.File.file|{}file[0]
+            final fun <get-file>(): io.github.nativra.io/KmpFile // io.github.nativra.share/ShareContent.File.file.<get-file>|<get-file>(){}[0]
+        final val mimeType // io.github.nativra.share/ShareContent.File.mimeType|{}mimeType[0]
+            final fun <get-mimeType>(): kotlin/String // io.github.nativra.share/ShareContent.File.mimeType.<get-mimeType>|<get-mimeType>(){}[0]
+        final val subject // io.github.nativra.share/ShareContent.File.subject|{}subject[0]
+            final fun <get-subject>(): kotlin/String? // io.github.nativra.share/ShareContent.File.subject.<get-subject>|<get-subject>(){}[0]
+
+        final fun component1(): io.github.nativra.io/KmpFile // io.github.nativra.share/ShareContent.File.component1|component1(){}[0]
+        final fun component2(): kotlin/String // io.github.nativra.share/ShareContent.File.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // io.github.nativra.share/ShareContent.File.component3|component3(){}[0]
+        final fun copy(io.github.nativra.io/KmpFile = ..., kotlin/String = ..., kotlin/String? = ...): io.github.nativra.share/ShareContent.File // io.github.nativra.share/ShareContent.File.copy|copy(io.github.nativra.io.KmpFile;kotlin.String;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareContent.File.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareContent.File.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareContent.File.toString|toString(){}[0]
+    }
+
+    final class Files : io.github.nativra.share/ShareContent { // io.github.nativra.share/ShareContent.Files|null[0]
+        constructor <init>(kotlin.collections/List<io.github.nativra.io/KmpFile>, kotlin/String, kotlin/String? = ...) // io.github.nativra.share/ShareContent.Files.<init>|<init>(kotlin.collections.List<io.github.nativra.io.KmpFile>;kotlin.String;kotlin.String?){}[0]
+
+        final val files // io.github.nativra.share/ShareContent.Files.files|{}files[0]
+            final fun <get-files>(): kotlin.collections/List<io.github.nativra.io/KmpFile> // io.github.nativra.share/ShareContent.Files.files.<get-files>|<get-files>(){}[0]
+        final val mimeType // io.github.nativra.share/ShareContent.Files.mimeType|{}mimeType[0]
+            final fun <get-mimeType>(): kotlin/String // io.github.nativra.share/ShareContent.Files.mimeType.<get-mimeType>|<get-mimeType>(){}[0]
+        final val subject // io.github.nativra.share/ShareContent.Files.subject|{}subject[0]
+            final fun <get-subject>(): kotlin/String? // io.github.nativra.share/ShareContent.Files.subject.<get-subject>|<get-subject>(){}[0]
+
+        final fun component1(): kotlin.collections/List<io.github.nativra.io/KmpFile> // io.github.nativra.share/ShareContent.Files.component1|component1(){}[0]
+        final fun component2(): kotlin/String // io.github.nativra.share/ShareContent.Files.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // io.github.nativra.share/ShareContent.Files.component3|component3(){}[0]
+        final fun copy(kotlin.collections/List<io.github.nativra.io/KmpFile> = ..., kotlin/String = ..., kotlin/String? = ...): io.github.nativra.share/ShareContent.Files // io.github.nativra.share/ShareContent.Files.copy|copy(kotlin.collections.List<io.github.nativra.io.KmpFile>;kotlin.String;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareContent.Files.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareContent.Files.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareContent.Files.toString|toString(){}[0]
+    }
+
+    final class Text : io.github.nativra.share/ShareContent { // io.github.nativra.share/ShareContent.Text|null[0]
+        constructor <init>(kotlin/String, kotlin/String? = ...) // io.github.nativra.share/ShareContent.Text.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+        final val subject // io.github.nativra.share/ShareContent.Text.subject|{}subject[0]
+            final fun <get-subject>(): kotlin/String? // io.github.nativra.share/ShareContent.Text.subject.<get-subject>|<get-subject>(){}[0]
+        final val text // io.github.nativra.share/ShareContent.Text.text|{}text[0]
+            final fun <get-text>(): kotlin/String // io.github.nativra.share/ShareContent.Text.text.<get-text>|<get-text>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.share/ShareContent.Text.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // io.github.nativra.share/ShareContent.Text.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String? = ...): io.github.nativra.share/ShareContent.Text // io.github.nativra.share/ShareContent.Text.copy|copy(kotlin.String;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareContent.Text.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareContent.Text.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareContent.Text.toString|toString(){}[0]
+    }
+
+    final class Url : io.github.nativra.share/ShareContent { // io.github.nativra.share/ShareContent.Url|null[0]
+        constructor <init>(kotlin/String, kotlin/String? = ...) // io.github.nativra.share/ShareContent.Url.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+        final val subject // io.github.nativra.share/ShareContent.Url.subject|{}subject[0]
+            final fun <get-subject>(): kotlin/String? // io.github.nativra.share/ShareContent.Url.subject.<get-subject>|<get-subject>(){}[0]
+        final val url // io.github.nativra.share/ShareContent.Url.url|{}url[0]
+            final fun <get-url>(): kotlin/String // io.github.nativra.share/ShareContent.Url.url.<get-url>|<get-url>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.share/ShareContent.Url.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // io.github.nativra.share/ShareContent.Url.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String? = ...): io.github.nativra.share/ShareContent.Url // io.github.nativra.share/ShareContent.Url.copy|copy(kotlin.String;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareContent.Url.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareContent.Url.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareContent.Url.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.nativra.share/ShareOutcome { // io.github.nativra.share/ShareOutcome|null[0]
+    final class Failed : io.github.nativra.share/ShareOutcome { // io.github.nativra.share/ShareOutcome.Failed|null[0]
+        constructor <init>(io.github.nativra.share/ShareFailureReason, kotlin/String) // io.github.nativra.share/ShareOutcome.Failed.<init>|<init>(io.github.nativra.share.ShareFailureReason;kotlin.String){}[0]
+
+        final val message // io.github.nativra.share/ShareOutcome.Failed.message|{}message[0]
+            final fun <get-message>(): kotlin/String // io.github.nativra.share/ShareOutcome.Failed.message.<get-message>|<get-message>(){}[0]
+        final val reason // io.github.nativra.share/ShareOutcome.Failed.reason|{}reason[0]
+            final fun <get-reason>(): io.github.nativra.share/ShareFailureReason // io.github.nativra.share/ShareOutcome.Failed.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): io.github.nativra.share/ShareFailureReason // io.github.nativra.share/ShareOutcome.Failed.component1|component1(){}[0]
+        final fun component2(): kotlin/String // io.github.nativra.share/ShareOutcome.Failed.component2|component2(){}[0]
+        final fun copy(io.github.nativra.share/ShareFailureReason = ..., kotlin/String = ...): io.github.nativra.share/ShareOutcome.Failed // io.github.nativra.share/ShareOutcome.Failed.copy|copy(io.github.nativra.share.ShareFailureReason;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareOutcome.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareOutcome.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareOutcome.Failed.toString|toString(){}[0]
+    }
+
+    final class Unavailable : io.github.nativra.share/ShareOutcome { // io.github.nativra.share/ShareOutcome.Unavailable|null[0]
+        constructor <init>(kotlin/String) // io.github.nativra.share/ShareOutcome.Unavailable.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // io.github.nativra.share/ShareOutcome.Unavailable.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // io.github.nativra.share/ShareOutcome.Unavailable.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.nativra.share/ShareOutcome.Unavailable.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.nativra.share/ShareOutcome.Unavailable // io.github.nativra.share/ShareOutcome.Unavailable.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareOutcome.Unavailable.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareOutcome.Unavailable.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareOutcome.Unavailable.toString|toString(){}[0]
+    }
+
+    final object Busy : io.github.nativra.share/ShareOutcome { // io.github.nativra.share/ShareOutcome.Busy|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareOutcome.Busy.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareOutcome.Busy.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareOutcome.Busy.toString|toString(){}[0]
+    }
+
+    final object Completed : io.github.nativra.share/ShareOutcome { // io.github.nativra.share/ShareOutcome.Completed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareOutcome.Completed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareOutcome.Completed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareOutcome.Completed.toString|toString(){}[0]
+    }
+
+    final object CopiedToClipboard : io.github.nativra.share/ShareOutcome { // io.github.nativra.share/ShareOutcome.CopiedToClipboard|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareOutcome.CopiedToClipboard.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareOutcome.CopiedToClipboard.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareOutcome.CopiedToClipboard.toString|toString(){}[0]
+    }
+
+    final object Dismissed : io.github.nativra.share/ShareOutcome { // io.github.nativra.share/ShareOutcome.Dismissed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareOutcome.Dismissed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareOutcome.Dismissed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareOutcome.Dismissed.toString|toString(){}[0]
+    }
+
+    final object Presented : io.github.nativra.share/ShareOutcome { // io.github.nativra.share/ShareOutcome.Presented|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareOutcome.Presented.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareOutcome.Presented.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareOutcome.Presented.toString|toString(){}[0]
+    }
+
+    final object Selected : io.github.nativra.share/ShareOutcome { // io.github.nativra.share/ShareOutcome.Selected|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareOutcome.Selected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareOutcome.Selected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareOutcome.Selected.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.nativra.share/ShareResult { // io.github.nativra.share/ShareResult|null[0]
+    final object Dismissed : io.github.nativra.share/ShareResult { // io.github.nativra.share/ShareResult.Dismissed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareResult.Dismissed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareResult.Dismissed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareResult.Dismissed.toString|toString(){}[0]
+    }
+
+    final object Success : io.github.nativra.share/ShareResult { // io.github.nativra.share/ShareResult.Success|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareResult.Success.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareResult.Success.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareResult.Success.toString|toString(){}[0]
+    }
+
+    final object Unavailable : io.github.nativra.share/ShareResult { // io.github.nativra.share/ShareResult.Unavailable|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareResult.Unavailable.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareResult.Unavailable.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.nativra.share/ShareResult.Unavailable.toString|toString(){}[0]
+    }
+}
+
+final class io.github.nativra.share/FilePreviewLauncher { // io.github.nativra.share/FilePreviewLauncher|null[0]
+    final val capabilities // io.github.nativra.share/FilePreviewLauncher.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): io.github.nativra.share/PreviewCapabilities // io.github.nativra.share/FilePreviewLauncher.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+
+    final fun cancel() // io.github.nativra.share/FilePreviewLauncher.cancel|cancel(){}[0]
+    final fun launch(io.github.nativra.io/KmpFile) // io.github.nativra.share/FilePreviewLauncher.launch|launch(io.github.nativra.io.KmpFile){}[0]
+    final fun launch(io.github.nativra.share/PreviewContent) // io.github.nativra.share/FilePreviewLauncher.launch|launch(io.github.nativra.share.PreviewContent){}[0]
+}
+
+final class io.github.nativra.share/PreviewCapabilities { // io.github.nativra.share/PreviewCapabilities|null[0]
+    constructor <init>(kotlin/Boolean, kotlin/Boolean = ..., kotlin/Boolean = ...) // io.github.nativra.share/PreviewCapabilities.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val isAvailable // io.github.nativra.share/PreviewCapabilities.isAvailable|{}isAvailable[0]
+        final fun <get-isAvailable>(): kotlin/Boolean // io.github.nativra.share/PreviewCapabilities.isAvailable.<get-isAvailable>|<get-isAvailable>(){}[0]
+    final val observesDismissal // io.github.nativra.share/PreviewCapabilities.observesDismissal|{}observesDismissal[0]
+        final fun <get-observesDismissal>(): kotlin/Boolean // io.github.nativra.share/PreviewCapabilities.observesDismissal.<get-observesDismissal>|<get-observesDismissal>(){}[0]
+    final val requiresUserGesture // io.github.nativra.share/PreviewCapabilities.requiresUserGesture|{}requiresUserGesture[0]
+        final fun <get-requiresUserGesture>(): kotlin/Boolean // io.github.nativra.share/PreviewCapabilities.requiresUserGesture.<get-requiresUserGesture>|<get-requiresUserGesture>(){}[0]
+
+    final fun component1(): kotlin/Boolean // io.github.nativra.share/PreviewCapabilities.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // io.github.nativra.share/PreviewCapabilities.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // io.github.nativra.share/PreviewCapabilities.component3|component3(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): io.github.nativra.share/PreviewCapabilities // io.github.nativra.share/PreviewCapabilities.copy|copy(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/PreviewCapabilities.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.share/PreviewCapabilities.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.share/PreviewCapabilities.toString|toString(){}[0]
+}
+
+final class io.github.nativra.share/PreviewContent { // io.github.nativra.share/PreviewContent|null[0]
+    constructor <init>(io.github.nativra.io/KmpFile, kotlin/String? = ..., kotlin/String? = ...) // io.github.nativra.share/PreviewContent.<init>|<init>(io.github.nativra.io.KmpFile;kotlin.String?;kotlin.String?){}[0]
+
+    final val file // io.github.nativra.share/PreviewContent.file|{}file[0]
+        final fun <get-file>(): io.github.nativra.io/KmpFile // io.github.nativra.share/PreviewContent.file.<get-file>|<get-file>(){}[0]
+    final val mimeType // io.github.nativra.share/PreviewContent.mimeType|{}mimeType[0]
+        final fun <get-mimeType>(): kotlin/String? // io.github.nativra.share/PreviewContent.mimeType.<get-mimeType>|<get-mimeType>(){}[0]
+    final val title // io.github.nativra.share/PreviewContent.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // io.github.nativra.share/PreviewContent.title.<get-title>|<get-title>(){}[0]
+
+    final fun component1(): io.github.nativra.io/KmpFile // io.github.nativra.share/PreviewContent.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // io.github.nativra.share/PreviewContent.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // io.github.nativra.share/PreviewContent.component3|component3(){}[0]
+    final fun copy(io.github.nativra.io/KmpFile = ..., kotlin/String? = ..., kotlin/String? = ...): io.github.nativra.share/PreviewContent // io.github.nativra.share/PreviewContent.copy|copy(io.github.nativra.io.KmpFile;kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/PreviewContent.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.share/PreviewContent.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.share/PreviewContent.toString|toString(){}[0]
+}
+
+final class io.github.nativra.share/ShareLauncher { // io.github.nativra.share/ShareLauncher|null[0]
+    constructor <init>(kotlin/Function1<io.github.nativra.share/ShareContent, kotlin/Unit>) // io.github.nativra.share/ShareLauncher.<init>|<init>(kotlin.Function1<io.github.nativra.share.ShareContent,kotlin.Unit>){}[0]
+
+    final fun launch(io.github.nativra.share/ShareContent) // io.github.nativra.share/ShareLauncher.launch|launch(io.github.nativra.share.ShareContent){}[0]
+}
+
+final class io.github.nativra.share/ShareOptions { // io.github.nativra.share/ShareOptions|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/Boolean = ..., kotlin/Long = ...) // io.github.nativra.share/ShareOptions.<init>|<init>(kotlin.String?;kotlin.Boolean;kotlin.Long){}[0]
+
+    final val allowClipboardFallback // io.github.nativra.share/ShareOptions.allowClipboardFallback|{}allowClipboardFallback[0]
+        final fun <get-allowClipboardFallback>(): kotlin/Boolean // io.github.nativra.share/ShareOptions.allowClipboardFallback.<get-allowClipboardFallback>|<get-allowClipboardFallback>(){}[0]
+    final val androidFileProviderAuthority // io.github.nativra.share/ShareOptions.androidFileProviderAuthority|{}androidFileProviderAuthority[0]
+        final fun <get-androidFileProviderAuthority>(): kotlin/String? // io.github.nativra.share/ShareOptions.androidFileProviderAuthority.<get-androidFileProviderAuthority>|<get-androidFileProviderAuthority>(){}[0]
+    final val desktopTimeoutMillis // io.github.nativra.share/ShareOptions.desktopTimeoutMillis|{}desktopTimeoutMillis[0]
+        final fun <get-desktopTimeoutMillis>(): kotlin/Long // io.github.nativra.share/ShareOptions.desktopTimeoutMillis.<get-desktopTimeoutMillis>|<get-desktopTimeoutMillis>(){}[0]
+
+    final fun component1(): kotlin/String? // io.github.nativra.share/ShareOptions.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // io.github.nativra.share/ShareOptions.component2|component2(){}[0]
+    final fun component3(): kotlin/Long // io.github.nativra.share/ShareOptions.component3|component3(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/Boolean = ..., kotlin/Long = ...): io.github.nativra.share/ShareOptions // io.github.nativra.share/ShareOptions.copy|copy(kotlin.String?;kotlin.Boolean;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.nativra.share/ShareOptions.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.nativra.share/ShareOptions.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.nativra.share/ShareOptions.toString|toString(){}[0]
+}
+
+final val io.github.nativra.share/io_github_nativra_share_FilePreviewLauncher$stableprop // io.github.nativra.share/io_github_nativra_share_FilePreviewLauncher$stableprop|#static{}io_github_nativra_share_FilePreviewLauncher$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_PreviewCapabilities$stableprop // io.github.nativra.share/io_github_nativra_share_PreviewCapabilities$stableprop|#static{}io_github_nativra_share_PreviewCapabilities$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_PreviewContent$stableprop // io.github.nativra.share/io_github_nativra_share_PreviewContent$stableprop|#static{}io_github_nativra_share_PreviewContent$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_PreviewResult_Cancelled$stableprop // io.github.nativra.share/io_github_nativra_share_PreviewResult_Cancelled$stableprop|#static{}io_github_nativra_share_PreviewResult_Cancelled$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_PreviewResult_Dismissed$stableprop // io.github.nativra.share/io_github_nativra_share_PreviewResult_Dismissed$stableprop|#static{}io_github_nativra_share_PreviewResult_Dismissed$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_PreviewResult_Error$stableprop // io.github.nativra.share/io_github_nativra_share_PreviewResult_Error$stableprop|#static{}io_github_nativra_share_PreviewResult_Error$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_PreviewResult_Opened$stableprop // io.github.nativra.share/io_github_nativra_share_PreviewResult_Opened$stableprop|#static{}io_github_nativra_share_PreviewResult_Opened$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_PreviewResult_Unsupported$stableprop // io.github.nativra.share/io_github_nativra_share_PreviewResult_Unsupported$stableprop|#static{}io_github_nativra_share_PreviewResult_Unsupported$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareContent_File$stableprop // io.github.nativra.share/io_github_nativra_share_ShareContent_File$stableprop|#static{}io_github_nativra_share_ShareContent_File$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareContent_Files$stableprop // io.github.nativra.share/io_github_nativra_share_ShareContent_Files$stableprop|#static{}io_github_nativra_share_ShareContent_Files$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareContent_Text$stableprop // io.github.nativra.share/io_github_nativra_share_ShareContent_Text$stableprop|#static{}io_github_nativra_share_ShareContent_Text$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareContent_Url$stableprop // io.github.nativra.share/io_github_nativra_share_ShareContent_Url$stableprop|#static{}io_github_nativra_share_ShareContent_Url$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareLauncher$stableprop // io.github.nativra.share/io_github_nativra_share_ShareLauncher$stableprop|#static{}io_github_nativra_share_ShareLauncher$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareOptions$stableprop // io.github.nativra.share/io_github_nativra_share_ShareOptions$stableprop|#static{}io_github_nativra_share_ShareOptions$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareOutcome_Busy$stableprop // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Busy$stableprop|#static{}io_github_nativra_share_ShareOutcome_Busy$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareOutcome_Completed$stableprop // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Completed$stableprop|#static{}io_github_nativra_share_ShareOutcome_Completed$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareOutcome_CopiedToClipboard$stableprop // io.github.nativra.share/io_github_nativra_share_ShareOutcome_CopiedToClipboard$stableprop|#static{}io_github_nativra_share_ShareOutcome_CopiedToClipboard$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareOutcome_Dismissed$stableprop // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Dismissed$stableprop|#static{}io_github_nativra_share_ShareOutcome_Dismissed$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareOutcome_Failed$stableprop // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Failed$stableprop|#static{}io_github_nativra_share_ShareOutcome_Failed$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareOutcome_Presented$stableprop // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Presented$stableprop|#static{}io_github_nativra_share_ShareOutcome_Presented$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareOutcome_Selected$stableprop // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Selected$stableprop|#static{}io_github_nativra_share_ShareOutcome_Selected$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareOutcome_Unavailable$stableprop // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Unavailable$stableprop|#static{}io_github_nativra_share_ShareOutcome_Unavailable$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareRequestGate_Token$stableprop // io.github.nativra.share/io_github_nativra_share_ShareRequestGate_Token$stableprop|#static{}io_github_nativra_share_ShareRequestGate_Token$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareResult_Dismissed$stableprop // io.github.nativra.share/io_github_nativra_share_ShareResult_Dismissed$stableprop|#static{}io_github_nativra_share_ShareResult_Dismissed$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareResult_Success$stableprop // io.github.nativra.share/io_github_nativra_share_ShareResult_Success$stableprop|#static{}io_github_nativra_share_ShareResult_Success$stableprop[0]
+final val io.github.nativra.share/io_github_nativra_share_ShareResult_Unavailable$stableprop // io.github.nativra.share/io_github_nativra_share_ShareResult_Unavailable$stableprop|#static{}io_github_nativra_share_ShareResult_Unavailable$stableprop[0]
+
+final fun io.github.nativra.share/io_github_nativra_share_FilePreviewLauncher$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_FilePreviewLauncher$stableprop_getter|io_github_nativra_share_FilePreviewLauncher$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_PreviewCapabilities$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_PreviewCapabilities$stableprop_getter|io_github_nativra_share_PreviewCapabilities$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_PreviewContent$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_PreviewContent$stableprop_getter|io_github_nativra_share_PreviewContent$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_PreviewResult_Cancelled$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_PreviewResult_Cancelled$stableprop_getter|io_github_nativra_share_PreviewResult_Cancelled$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_PreviewResult_Dismissed$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_PreviewResult_Dismissed$stableprop_getter|io_github_nativra_share_PreviewResult_Dismissed$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_PreviewResult_Error$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_PreviewResult_Error$stableprop_getter|io_github_nativra_share_PreviewResult_Error$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_PreviewResult_Opened$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_PreviewResult_Opened$stableprop_getter|io_github_nativra_share_PreviewResult_Opened$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_PreviewResult_Unsupported$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_PreviewResult_Unsupported$stableprop_getter|io_github_nativra_share_PreviewResult_Unsupported$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareContent_File$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareContent_File$stableprop_getter|io_github_nativra_share_ShareContent_File$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareContent_Files$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareContent_Files$stableprop_getter|io_github_nativra_share_ShareContent_Files$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareContent_Text$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareContent_Text$stableprop_getter|io_github_nativra_share_ShareContent_Text$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareContent_Url$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareContent_Url$stableprop_getter|io_github_nativra_share_ShareContent_Url$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareLauncher$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareLauncher$stableprop_getter|io_github_nativra_share_ShareLauncher$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareOptions$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareOptions$stableprop_getter|io_github_nativra_share_ShareOptions$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareOutcome_Busy$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Busy$stableprop_getter|io_github_nativra_share_ShareOutcome_Busy$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareOutcome_Completed$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Completed$stableprop_getter|io_github_nativra_share_ShareOutcome_Completed$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareOutcome_CopiedToClipboard$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareOutcome_CopiedToClipboard$stableprop_getter|io_github_nativra_share_ShareOutcome_CopiedToClipboard$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareOutcome_Dismissed$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Dismissed$stableprop_getter|io_github_nativra_share_ShareOutcome_Dismissed$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareOutcome_Failed$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Failed$stableprop_getter|io_github_nativra_share_ShareOutcome_Failed$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareOutcome_Presented$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Presented$stableprop_getter|io_github_nativra_share_ShareOutcome_Presented$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareOutcome_Selected$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Selected$stableprop_getter|io_github_nativra_share_ShareOutcome_Selected$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareOutcome_Unavailable$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareOutcome_Unavailable$stableprop_getter|io_github_nativra_share_ShareOutcome_Unavailable$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareRequestGate_Token$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareRequestGate_Token$stableprop_getter|io_github_nativra_share_ShareRequestGate_Token$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareResult_Dismissed$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareResult_Dismissed$stableprop_getter|io_github_nativra_share_ShareResult_Dismissed$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareResult_Success$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareResult_Success$stableprop_getter|io_github_nativra_share_ShareResult_Success$stableprop_getter(){}[0]
+final fun io.github.nativra.share/io_github_nativra_share_ShareResult_Unavailable$stableprop_getter(): kotlin/Int // io.github.nativra.share/io_github_nativra_share_ShareResult_Unavailable$stableprop_getter|io_github_nativra_share_ShareResult_Unavailable$stableprop_getter(){}[0]
+final fun io.github.nativra.share/rememberFilePreviewLauncher(kotlin/Function1<io.github.nativra.share/PreviewResult, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int): io.github.nativra.share/FilePreviewLauncher // io.github.nativra.share/rememberFilePreviewLauncher|rememberFilePreviewLauncher(kotlin.Function1<io.github.nativra.share.PreviewResult,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.github.nativra.share/rememberShareLauncher(kotlin/Function1<io.github.nativra.share/ShareResult, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int): io.github.nativra.share/ShareLauncher // io.github.nativra.share/rememberShareLauncher|rememberShareLauncher(kotlin.Function1<io.github.nativra.share.ShareResult,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.github.nativra.share/rememberShareOutcomeLauncher(io.github.nativra.share/ShareOptions?, kotlin/Function1<io.github.nativra.share/ShareOutcome, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.nativra.share/ShareLauncher // io.github.nativra.share/rememberShareOutcomeLauncher|rememberShareOutcomeLauncher(io.github.nativra.share.ShareOptions?;kotlin.Function1<io.github.nativra.share.ShareOutcome,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]

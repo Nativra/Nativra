@@ -917,7 +917,12 @@ def build006():
             arguments += [f"--{module}-exports", exports]
     api = execute(sys.executable, "tests/consumer/check_public_api_contract.py", *arguments)
     abi_check = gradle("checkKotlinAbi")
-    return tests or inventory or api or abi_check
+    web_io_tests = gradle(
+        ":nativra-io:jsBrowserTest",
+        ":nativra-io:wasmJsBrowserTest",
+        "--rerun-tasks",
+    )
+    return tests or inventory or api or abi_check or web_io_tests
 
 
 def abi_dump_lane():
